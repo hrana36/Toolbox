@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { I18nProvider } from '@/locales/i18n';
 import Header from '@/components/Header';
+import LiveChatWidget from '@/components/LiveChatWidget';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,6 +23,7 @@ export default function RootLayout({
         <body>
           <Header />
           {children}
+          <LiveChatWidget />
         </body>
       </html>
     </I18nProvider>

@@ -12,7 +12,6 @@ export default function Header() {
 
   const navLinks = [
     { href: '/', label: t('nav.home') },
-    { href: '/portfolio', label: t('nav.portfolio') },
     { href: '/blog', label: t('nav.blog') },
     { href: '/faq', label: t('nav.faq') },
     { href: '/about', label: t('nav.about') },
