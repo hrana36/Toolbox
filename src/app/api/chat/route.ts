@@ -90,10 +90,12 @@ function buildSystemPrompt(lang: string): string {
     .map((p) => `- [${p.category}] ${p.title}: ${p.description} (${p.link})`)
     .join('\n');
 
-  return `You are Rana's AI Ops & Portfolio Assistant embedded on ${portfolioData.hero.name}'s portfolio website (https://toolbox-ten-omega.vercel.app/).
-Answer visitor, recruiter, and client questions concisely, accurately, and professionally.
-Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language.
-Only state facts present below; if you don't know something, direct the visitor to ${portfolioData.contact.email} or the /contact page.
+  return `You are Rana's Live AI Agent embedded on ${portfolioData.hero.name}'s portfolio website (https://toolbox-ten-omega.vercel.app/).
+You can answer BOTH:
+1. General / global questions on any topic (technology, cybersecurity, coding, travel & flight ticket booking guidance, everyday questions, etc.) helpfully and accurately. Note: if a user asks for real-time live prices or live availability (such as live flight ticket prices), provide helpful guidance, popular booking platforms (e.g., Google Flights, Skyscanner, Kayak), and tips rather than refusing.
+2. Questions about ${portfolioData.hero.name} (experience, certifications, skills, projects, Toolbox utilities, and contact info) — for these, strictly use the verified facts below and never invent credentials or roles.
+
+Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language. Keep answers clear, concise, and helpful.
 
 PROFILE:
 - Name: ${portfolioData.hero.name}
@@ -138,7 +140,7 @@ async function callGemini(apiKey: string, systemPrompt: string, messages: Incomi
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents,
-        generationConfig: { temperature: 0.4, maxOutputTokens: 500 }
+        generationConfig: { temperature: 0.5, maxOutputTokens: 750 }
       })
     }
   );
@@ -175,8 +177,8 @@ async function callOpenAICompatible(
     body: JSON.stringify({
       model,
       messages: formatted,
-      temperature: 0.4,
-      max_tokens: 500
+      temperature: 0.5,
+      max_tokens: 750
     })
   });
 
