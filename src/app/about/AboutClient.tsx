@@ -60,9 +60,26 @@ export default function About() {
             <h2 className="text-lg font-bold font-mono text-emerald-400 mb-4 uppercase tracking-wider">{t('about.section_credentials')}</h2>
             <div className="space-y-2.5">
               {portfolioData.educationAndCertifications.certifications.map((cert, idx) => (
-                <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800/60 pb-2 last:border-b-0 last:pb-0">
-                  <span className="text-xs font-mono text-slate-200">{cert.name}</span>
-                  <span className="text-[11px] font-mono text-cyan-400">{cert.date}</span>
+                <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/60 pb-2.5 last:border-b-0 last:pb-0">
+                  <div>
+                    <span className="text-xs font-mono text-slate-200 block">{cert.name}</span>
+                    {cert.credentialId && (
+                      <span className="text-[10px] font-mono text-slate-500">ID: {cert.credentialId}</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-[11px] font-mono text-cyan-400">{cert.date}</span>
+                    {cert.url && (
+                      <a
+                        href={cert.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded border border-emerald-500/40 bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-400 hover:text-emerald-300 transition-colors"
+                      >
+                        Verify &rarr;
+                      </a>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

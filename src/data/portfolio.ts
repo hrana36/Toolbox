@@ -290,27 +290,39 @@ export const portfolioData = {
     certifications: [
       {
         name: 'Meta Front-End Developer Professional Certificate (Meta)',
-        date: 'July 2026'
+        date: 'July 2026',
+        credentialId: 'CIIZGBQ7PQJH',
+        url: 'https://www.coursera.org/account/accomplishments/specialization/CIIZGBQ7PQJH'
       },
       {
-        name: 'Microsoft Certified: Azure Administrator Associate (AZ-104) [Active]',
-        date: 'May 2026 – May 2027'
+        name: 'Microsoft Certified: Azure Administrator Associate (AZ-104)',
+        date: 'May 2026',
+        credentialId: '0A7978-527TB1',
+        url: 'https://learn.microsoft.com/api/credentials/share/en-us/hrana36/905350CF839DE8BE?sharingId=3471F03E37FD9D1A'
       },
       {
         name: 'Microsoft Cybersecurity Analyst Specialization (Coursera)',
-        date: 'December 2025'
+        date: 'December 2025',
+        credentialId: 'GTLZYAVJFR81',
+        url: 'https://www.coursera.org/account/accomplishments/specialization/GTLZYAVJFR81'
       },
       {
         name: 'Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)',
-        date: 'May 2024 – May 2025'
+        date: 'May 2024',
+        credentialId: '4D6346B6185D668B',
+        url: 'https://learn.microsoft.com/api/credentials/share/en-us/hrana36/4D6346B6185D668B?sharingId=3471F03E37FD9D1A'
       },
       {
         name: 'Google IT Support Specialization (Coursera)',
-        date: 'January 2021'
+        date: 'January 2021',
+        credentialId: 'VLE2JXSZWF8H',
+        url: 'https://www.coursera.org/account/accomplishments/specialization/certificate/VLE2JXSZWF8H'
       },
       {
         name: 'Python 3 Programming Specialization (Coursera)',
-        date: 'November 2020'
+        date: 'November 2020',
+        credentialId: 'NNP427FEWB4S',
+        url: 'https://www.coursera.org/account/accomplishments/specialization/certificate/NNP427FEWB4S'
       }
     ],
     education: [
