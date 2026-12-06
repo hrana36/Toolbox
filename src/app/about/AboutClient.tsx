@@ -107,9 +107,25 @@ export default function About() {
                 <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800/60 pb-2 last:border-b-0 last:pb-0">
                   <div>
                     <div className="text-xs font-mono font-bold text-slate-200">{edu.degree}</div>
-                    <div className="text-[11px] text-slate-400">{edu.institution}</div>
+                    {edu.institutionUrl ? (
+                      <a
+                        href={edu.institutionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-cyan-500/40 underline-offset-4 transition-colors inline-block"
+                      >
+                        {edu.institution} &#8599;
+                      </a>
+                    ) : (
+                      <div className="text-[11px] text-slate-400">{edu.institution}</div>
+                    )}
                   </div>
-                  <span className="text-[11px] font-mono text-slate-400">{edu.year}</span>
+                  <div className="sm:text-right shrink-0">
+                    <div className="text-[11px] font-mono text-cyan-400">{edu.year}</div>
+                    {edu.location && (
+                      <div className="text-[11px] text-slate-400">{edu.location}</div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

@@ -332,19 +332,25 @@ export const portfolioData = {
     education: [
       {
         degree: 'Bachelor of Science in Computer Science (Hons)',
-        institution: 'Al Madinah International University, Kuala Lumpur, Malaysia',
+        institution: 'Al Madinah International University',
+        institutionUrl: 'https://www.mediu.edu.my/',
+        location: 'Kuala Lumpur, Malaysia',
         year: '2020',
         cgpa: '3.57'
       },
       {
         degree: 'Higher Secondary School Certificate',
-        institution: 'St. Joseph Higher Secondary School, Mohammadpur, Dhaka',
+        institution: 'St. Joseph Higher Secondary School',
+        institutionUrl: 'https://www.sjs.edu.bd/',
+        location: 'Mohammadpur, Dhaka',
         year: '2014',
         gpa: '4.90'
       },
       {
         degree: 'Secondary School Certificate',
-        institution: 'Mirpur Bangla High School, Mirpur, Dhaka',
+        institution: 'Mirpur Bangla High School',
+        institutionUrl: 'https://mbsc.edu.bd/',
+        location: 'Mirpur, Dhaka',
         year: '2012',
         gpa: '5.00'
       }
