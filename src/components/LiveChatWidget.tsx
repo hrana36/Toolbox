@@ -229,6 +229,7 @@ export default function LiveChatWidget() {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<string>('auto');
+  const [activeModelName, setActiveModelName] = useState<string>('');
   const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -352,13 +353,16 @@ export default function LiveChatWidget() {
       const data = await res.json();
       const isAi = Boolean(data?.reply && !data.fallback);
       const replyText = isAi ? data.reply : getBotReply(trimmed, lang).text;
-      if (isAi && typeof data.tokenPct === 'number') {
-        setActiveTokenPct(data.tokenPct);
-        setAvailableModels((prev) =>
-          prev.map((m) =>
-            m.provider === data.provider ? { ...m, tokenPct: data.tokenPct } : m
-          )
-        );
+      if (isAi) {
+        if (data.model) setActiveModelName(data.model);
+        if (typeof data.tokenPct === 'number') {
+          setActiveTokenPct(data.tokenPct);
+          setAvailableModels((prev) =>
+            prev.map((m) =>
+              m.provider === data.provider ? { ...m, tokenPct: data.tokenPct } : m
+            )
+          );
+        }
       }
       const meta = isAi
         ? `${data.model || data.provider}${typeof data.tokenPct === 'number' ? ` · ${data.tokenPct}% avail` : ''}`
@@ -439,12 +443,18 @@ export default function LiveChatWidget() {
               </div>
               <div>
                 <div className="text-xs font-mono font-bold text-white tracking-wider">
-                  {lang === 'en' ? 'RANA · LIVE AGENT' : 'রানা · লাইভ এজেন্ট'}
+                  {lang === 'en' ? 'LIVE AGENT' : 'লাইভ এজেন্ট'}
                 </div>
-                <div className="text-[10px] font-mono text-emerald-400 flex items-center gap-1.5">
-                  <span>ONLINE</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-cyan-400/80">guest@rana-ops:~$</span>
+                <div className="text-[10px] font-mono text-emerald-400 truncate max-w-[210px]">
+                  {(() => {
+                    const chosen = availableModels.find((m) => m.provider === selectedProvider);
+                    const modelLabel =
+                      selectedProvider === 'auto'
+                        ? activeModelName || 'Auto'
+                        : chosen?.model || selectedProvider;
+                    const pct = chosen?.tokenPct ?? activeTokenPct;
+                    return `${modelLabel} · ${pct !== null ? `${pct}% tokens left` : 'Ready'}`;
+                  })()}
                 </div>
               </div>
             </div>
@@ -461,7 +471,7 @@ export default function LiveChatWidget() {
             </button>
           </div>
 
-          {/* Model & Token Availability Bar */}
+          {/* Model Selector Bar */}
           <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/80 flex items-center justify-between gap-2 font-mono text-[10px]">
             <select
               aria-label="Select AI Model"
@@ -469,12 +479,10 @@ export default function LiveChatWidget() {
               onChange={(e) => setSelectedProvider(e.target.value)}
               className="flex-1 min-w-0 bg-slate-950/90 border border-slate-800 rounded-md px-2.5 py-1 text-slate-200 focus:outline-none focus:border-cyan-400/60 truncate"
             >
-              <option value="auto">
-                Auto ({availableModels.length > 0 ? `${availableModels.length} model${availableModels.length > 1 ? 's' : ''}` : 'Local'})
-              </option>
+              <option value="auto">Auto</option>
               {availableModels.map((m) => (
                 <option key={m.provider} value={m.provider}>
-                  {m.label} {m.tokenPct !== null ? `(${m.tokenPct}%)` : '(Ready)'}
+                  {m.model}
                 </option>
               ))}
             </select>
@@ -482,7 +490,7 @@ export default function LiveChatWidget() {
               {(() => {
                 const chosen = availableModels.find((m) => m.provider === selectedProvider);
                 const pct = chosen?.tokenPct ?? activeTokenPct;
-                return pct !== null ? `${pct}% TOKENS` : availableModels.length > 0 ? 'AI READY' : 'LOCAL';
+                return pct !== null ? `${pct}% LEFT` : availableModels.length > 0 ? 'AUTO' : 'LOCAL';
               })()}
             </span>
           </div>

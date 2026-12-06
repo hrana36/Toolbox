@@ -279,7 +279,16 @@ export async function POST(request: Request) {
     const zaiKey = process.env.ZAI_API_KEY;
     const openaiKey = process.env.OPENAI_API_KEY;
     const anthropicKey = process.env.ANTHROPIC_API_KEY;
-    const preferred = requestedProvider || process.env.LLM_PROVIDER?.toLowerCase();
+    const lastUserText =
+      [...messages].reverse().find((m) => m.sender === 'user')?.text || '';
+    const isCodingQuery =
+      /(```|\b(code|coding|script|function|class|bug|debug|error|exception|compile|python|javascript|typescript|tsx|jsx|react|nextjs|next\.js|node|html|css|tailwind|sql|postgres|bash|powershell|shell|regex|api|endpoint|docker|kubernetes|terraform|ansible|yaml|json|algorithm|refactor|snippet|program)\b)/i.test(
+        lastUserText
+      );
+
+    // Smart Auto routing: NVIDIA NIM for coding/technical queries, DeepSeek for normal queries
+    const autoPreferred = isCodingQuery ? 'nvidia' : 'deepseek';
+    const preferred = requestedProvider || autoPreferred || process.env.LLM_PROVIDER?.toLowerCase();
 
     const systemPrompt = buildSystemPrompt(lang);
 
