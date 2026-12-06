@@ -156,6 +156,10 @@ function ToolboxContent() {
   const [mathSubTab, setMathSubTab] = useState<'gpa' | 'emi' | 'pct' | 'land' | 'sci_calc' | 'age'>('gpa');
   const [calcInput, setCalcInput] = useState('');
   const [calcOutput, setCalcOutput] = useState('');
+  const [calcAngleMode, setCalcAngleMode] = useState<'DEG' | 'RAD'>('DEG');
+  const [calcMemory, setCalcMemory] = useState<number>(0);
+  const [calcAns, setCalcAns] = useState<string>('');
+  const [calcHistory, setCalcHistory] = useState<{ expr: string; res: string }[]>([]);
   const [gpaCourses, setGpaCourses] = useState<{ credit: number; grade: number }[]>([
     { credit: 3, grade: 4.0 },
     { credit: 3, grade: 3.75 }
@@ -1354,24 +1358,49 @@ function ToolboxContent() {
       return;
     }
     try {
-      const sanitized = formula.replace(/π/g, 'Math.PI')
-                               .replace(/e/g, 'Math.E')
-                               .replace(/sin\(/g, 'Math.sin(')
-                               .replace(/cos\(/g, 'Math.cos(')
-                               .replace(/tan\(/g, 'Math.tan(')
-                               .replace(/sqrt\(/g, 'Math.sqrt(')
-                               .replace(/log\(/g, 'Math.log10(')
-                               .replace(/ln\(/g, 'Math.log(')
-                               .replace(/\^/g, '**');
+      const toRad = (deg: number) => (deg * Math.PI) / 180;
+      const toDeg = (rad: number) => (rad * 180) / Math.PI;
+      const helpers = {
+        sin: (x: number) => (calcAngleMode === 'DEG' ? Math.sin(toRad(x)) : Math.sin(x)),
+        cos: (x: number) => (calcAngleMode === 'DEG' ? Math.cos(toRad(x)) : Math.cos(x)),
+        tan: (x: number) => (calcAngleMode === 'DEG' ? Math.tan(toRad(x)) : Math.tan(x)),
+        asin: (x: number) => (calcAngleMode === 'DEG' ? toDeg(Math.asin(x)) : Math.asin(x)),
+        acos: (x: number) => (calcAngleMode === 'DEG' ? toDeg(Math.acos(x)) : Math.acos(x)),
+        atan: (x: number) => (calcAngleMode === 'DEG' ? toDeg(Math.atan(x)) : Math.atan(x)),
+        sqrt: Math.sqrt,
+        cbrt: Math.cbrt,
+        abs: Math.abs,
+        log: Math.log10,
+        ln: Math.log,
+        exp: Math.exp,
+        fact: (n: number) => {
+          if (n < 0 || !Number.isInteger(n) || n > 170) throw new Error('Invalid factorial');
+          let acc = 1;
+          for (let i = 2; i <= n; i++) acc *= i;
+          return acc;
+        }
+      };
 
-      const validationStr = sanitized.replace(/Math\.(PI|E|sin|cos|tan|sqrt|log10|log)/g, '1');
-      if (!/^[0-9+\-*/().\s*]+$/.test(validationStr)) {
+      const sanitized = formula
+        .replace(/π/g, 'Math.PI')
+        .replace(/\bANS\b/g, calcAns ? `(${calcAns})` : '0')
+        .replace(/\be\b/g, 'Math.E')
+        .replace(/\b(asin|acos|atan|sin|cos|tan|sqrt|cbrt|abs|log|ln|exp|fact)\(/g, 'fn.$1(')
+        .replace(/\^/g, '**');
+
+      const validationStr = sanitized
+        .replace(/Math\.(PI|E)/g, '1')
+        .replace(/fn\.(asin|acos|atan|sin|cos|tan|sqrt|cbrt|abs|log|ln|exp|fact)/g, '1');
+      if (!/^[0-9+\-*/%().\s]+$/.test(validationStr)) {
         throw new Error('Invalid Input');
       }
 
-      const result = new Function(`return (${sanitized})`)();
-      if (typeof result === 'number' && !isNaN(result)) {
-        setCalcOutput(Number(result.toFixed(8)).toString());
+      const result = new Function('fn', `return (${sanitized})`)(helpers);
+      if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
+        const formatted = Number(result.toFixed(8)).toString();
+        setCalcOutput(formatted);
+        setCalcAns(formatted);
+        setCalcHistory((prev) => [{ expr: formula, res: formatted }, ...prev.slice(0, 7)]);
       } else {
         setCalcOutput('Error');
       }
@@ -2127,11 +2156,70 @@ function ToolboxContent() {
               )}
 
               {mathSubTab === 'sci_calc' && (
-                <div className="space-y-4 max-w-md mx-auto">
+                <div className="space-y-4 max-w-lg mx-auto">
+                  {/* Mode & Memory Bar */}
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setCalcAngleMode('DEG')}
+                        className={`px-2.5 py-1 rounded border transition-all ${calcAngleMode === 'DEG' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-slate-800 text-slate-400 hover:text-slate-200'}`}
+                      >
+                        DEG
+                      </button>
+                      <button
+                        onClick={() => setCalcAngleMode('RAD')}
+                        className={`px-2.5 py-1 rounded border transition-all ${calcAngleMode === 'RAD' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-slate-800 text-slate-400 hover:text-slate-200'}`}
+                      >
+                        RAD
+                      </button>
+                      {calcMemory !== 0 && (
+                        <span className="ml-2 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+                          MEM: {calcMemory}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setCalcMemory(0)}
+                        className="px-2 py-1 rounded border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                      >
+                        MC
+                      </button>
+                      <button
+                        onClick={() => setCalcInput((prev) => prev + String(calcMemory))}
+                        className="px-2 py-1 rounded border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                      >
+                        MR
+                      </button>
+                      <button
+                        onClick={() => { const val = Number(calcOutput); if (!isNaN(val)) setCalcMemory((m) => m + val); }}
+                        className="px-2 py-1 rounded border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                      >
+                        M+
+                      </button>
+                      <button
+                        onClick={() => { const val = Number(calcOutput); if (!isNaN(val)) setCalcMemory((m) => m - val); }}
+                        className="px-2 py-1 rounded border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                      >
+                        M-
+                      </button>
+                    </div>
+                  </div>
+
                   {/* Display Screen */}
-                  <div className="bg-slate-950 border border-slate-800 rounded p-4 text-right font-mono min-h-[80px] flex flex-col justify-between">
+                  <div className="bg-slate-950 border border-slate-800 rounded p-4 text-right font-mono min-h-[84px] flex flex-col justify-between">
                     <div className="text-slate-500 text-xs break-all tracking-wider min-h-[1.5em]">{calcInput || '0'}</div>
-                    <div className="text-cyan-400 text-lg font-bold break-all select-all tracking-widest">{calcOutput || ' '}</div>
+                    <div className="flex items-center justify-end gap-2">
+                      <div className="text-cyan-400 text-lg font-bold break-all select-all tracking-widest">{calcOutput || ' '}</div>
+                      {calcOutput && calcOutput !== 'Error' && (
+                        <button
+                          onClick={() => copyWithFeedback(calcOutput, 'calc')}
+                          className="text-[10px] text-slate-500 hover:text-cyan-400 shrink-0"
+                        >
+                          {copiedKey === 'calc' ? 'COPIED ✓' : '📋'}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Buttons Grid */}
@@ -2143,33 +2231,47 @@ function ToolboxContent() {
                       { label: 'log', action: () => setCalcInput(prev => prev + 'log(') },
                       { label: 'ln', action: () => setCalcInput(prev => prev + 'ln(') },
 
+                      { label: 'asin', action: () => setCalcInput(prev => prev + 'asin(') },
+                      { label: 'acos', action: () => setCalcInput(prev => prev + 'acos(') },
+                      { label: 'atan', action: () => setCalcInput(prev => prev + 'atan(') },
+                      { label: '10^x', action: () => setCalcInput(prev => prev + '10^') },
+                      { label: 'e^x', action: () => setCalcInput(prev => prev + 'exp(') },
+
                       { label: '√', action: () => setCalcInput(prev => prev + 'sqrt(') },
+                      { label: '∛', action: () => setCalcInput(prev => prev + 'cbrt(') },
+                      { label: 'x²', action: () => setCalcInput(prev => prev + '^2') },
+                      { label: 'x³', action: () => setCalcInput(prev => prev + '^3') },
                       { label: '^', action: () => setCalcInput(prev => prev + '^') },
+
+                      { label: 'n!', action: () => setCalcInput(prev => prev + 'fact(') },
+                      { label: '|x|', action: () => setCalcInput(prev => prev + 'abs(') },
+                      { label: '1/x', action: () => setCalcInput(prev => prev + '1/(') },
                       { label: 'π', action: () => setCalcInput(prev => prev + 'π') },
                       { label: 'e', action: () => setCalcInput(prev => prev + 'e') },
+
                       { label: '(', action: () => setCalcInput(prev => prev + '(') },
+                      { label: ')', action: () => setCalcInput(prev => prev + ')') },
+                      { label: 'mod', action: () => setCalcInput(prev => prev + '%') },
+                      { label: 'ANS', action: () => setCalcInput(prev => prev + 'ANS'), className: 'text-cyan-400 border-cyan-500/30' },
+                      { label: 'C', action: () => { setCalcInput(''); setCalcOutput(''); }, className: 'bg-red-950/30 hover:bg-red-900/30 text-red-400 border-red-900/50' },
 
                       { label: '7', action: () => setCalcInput(prev => prev + '7') },
                       { label: '8', action: () => setCalcInput(prev => prev + '8') },
                       { label: '9', action: () => setCalcInput(prev => prev + '9') },
-                      { label: ')', action: () => setCalcInput(prev => prev + ')') },
-                      { label: 'C', action: () => { setCalcInput(''); setCalcOutput(''); }, className: 'bg-red-950/30 hover:bg-red-900/30 text-red-400 border-red-900/50' },
+                      { label: '*', action: () => setCalcInput(prev => prev + '*') },
+                      { label: '/', action: () => setCalcInput(prev => prev + '/') },
 
                       { label: '4', action: () => setCalcInput(prev => prev + '4') },
                       { label: '5', action: () => setCalcInput(prev => prev + '5') },
                       { label: '6', action: () => setCalcInput(prev => prev + '6') },
-                      { label: '*', action: () => setCalcInput(prev => prev + '*') },
-                      { label: '/', action: () => setCalcInput(prev => prev + '/') },
+                      { label: '+', action: () => setCalcInput(prev => prev + '+') },
+                      { label: '-', action: () => setCalcInput(prev => prev + '-') },
 
                       { label: '1', action: () => setCalcInput(prev => prev + '1') },
                       { label: '2', action: () => setCalcInput(prev => prev + '2') },
                       { label: '3', action: () => setCalcInput(prev => prev + '3') },
-                      { label: '+', action: () => setCalcInput(prev => prev + '+') },
-                      { label: '-', action: () => setCalcInput(prev => prev + '-') },
-
                       { label: '0', action: () => setCalcInput(prev => prev + '0') },
                       { label: '.', action: () => setCalcInput(prev => prev + '.') },
-                      { label: '⌫', action: () => setCalcInput(prev => prev.slice(0, -1)) },
                     ].map((btn, idx) => (
                       <button
                         key={idx}
@@ -2179,14 +2281,40 @@ function ToolboxContent() {
                         {btn.label}
                       </button>
                     ))}
-                    
+
+                    <button
+                      onClick={() => setCalcInput(prev => prev.slice(0, -1))}
+                      className="col-span-2 py-2 text-xs font-mono border border-slate-800 rounded bg-slate-900 hover:bg-slate-850 text-slate-300 hover:text-white transition-all shadow-sm"
+                    >
+                      ⌫ DEL
+                    </button>
                     <button
                       onClick={() => evaluateCalculatorFormula(calcInput)}
-                      className="col-span-2 py-2 text-xs font-mono font-bold border border-cyan-400/50 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 transition-all shadow-sm"
+                      className="col-span-3 py-2 text-xs font-mono font-bold border border-cyan-400/50 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 transition-all shadow-sm"
                     >
                       =
                     </button>
                   </div>
+
+                  {/* Recent History */}
+                  {calcHistory.length > 0 && (
+                    <div className="bg-slate-950 border border-slate-800 rounded p-3 font-mono text-xs space-y-1.5">
+                      <div className="flex items-center justify-between text-slate-500 text-[10px] mb-1">
+                        <span>// RECENT HISTORY (CLICK TO REUSE)</span>
+                        <button onClick={() => setCalcHistory([])} className="hover:text-red-400">CLEAR</button>
+                      </div>
+                      {calcHistory.map((item, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => { setCalcInput(item.expr); setCalcOutput(item.res); }}
+                          className="w-full flex items-center justify-between text-left hover:bg-slate-900 px-2 py-1 rounded transition-colors"
+                        >
+                          <span className="text-slate-400 truncate mr-2">{item.expr}</span>
+                          <span className="text-cyan-400 font-bold shrink-0">= {item.res}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
               {mathSubTab === 'age' && (
