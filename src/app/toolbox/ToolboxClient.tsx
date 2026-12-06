@@ -161,8 +161,9 @@ function ToolboxContent() {
     { credit: 3, grade: 3.75 }
   ]);
   const [gpaResult, setGpaResult] = useState('');
+  const [emiBank, setEmiBank] = useState('brac');
   const [emiPrincipal, setEmiPrincipal] = useState('1000000');
-  const [emiRate, setEmiRate] = useState('9');
+  const [emiRate, setEmiRate] = useState('11.5');
   const [emiTenure, setEmiTenure] = useState('120'); // months
   const [emiResult, setEmiResult] = useState<any>(null);
   const [pctValA, setPctValA] = useState('20');
@@ -1080,12 +1081,235 @@ function ToolboxContent() {
     }
   };
 
+  const BANK_EMI_RATES: Record<string, { name: string; tiers: { maxMonths: number; rate: number }[] }> = {
+    ab: {
+      name: 'AB Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    agrani: {
+      name: 'Agrani Bank',
+      tiers: [{ maxMonths: 12, rate: 9.0 }, { maxMonths: 36, rate: 9.5 }, { maxMonths: 60, rate: 9.75 }, { maxMonths: Infinity, rate: 10.0 }]
+    },
+    alarafah: {
+      name: 'Al-Arafah Islami Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    bankasia: {
+      name: 'Bank Asia',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    alfalah: {
+      name: 'Bank Al-Falah',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    basic: {
+      name: 'BASIC Bank',
+      tiers: [{ maxMonths: 12, rate: 9.5 }, { maxMonths: 36, rate: 9.75 }, { maxMonths: 60, rate: 10.0 }, { maxMonths: Infinity, rate: 10.25 }]
+    },
+    bdbl: {
+      name: 'Bangladesh Development Bank (BDBL)',
+      tiers: [{ maxMonths: 12, rate: 9.25 }, { maxMonths: 36, rate: 9.5 }, { maxMonths: 60, rate: 9.75 }, { maxMonths: Infinity, rate: 10.0 }]
+    },
+    bengal: {
+      name: 'Bengal Commercial Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    brac: {
+      name: 'BRAC Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    citizens: {
+      name: 'Citizens Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    city: {
+      name: 'The City Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    ceylon: {
+      name: 'Commercial Bank of Ceylon',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    dhaka: {
+      name: 'Dhaka Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    dbbl: {
+      name: 'Dutch-Bangla Bank (DBBL)',
+      tiers: [{ maxMonths: 12, rate: 10.0 }, { maxMonths: 36, rate: 10.5 }, { maxMonths: 60, rate: 10.75 }, { maxMonths: Infinity, rate: 11.0 }]
+    },
+    ebl: {
+      name: 'Eastern Bank (EBL)',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    exim: {
+      name: 'EXIM Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    fsibl: {
+      name: 'First Security Islami Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    gibl: {
+      name: 'Global Islami Bank',
+      tiers: [{ maxMonths: 12, rate: 11.25 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    hsbc: {
+      name: 'HSBC Bangladesh',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    ific: {
+      name: 'IFIC Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    ibbl: {
+      name: 'Islami Bank Bangladesh (IBBL)',
+      tiers: [{ maxMonths: 12, rate: 10.25 }, { maxMonths: 36, rate: 10.75 }, { maxMonths: 60, rate: 11.0 }, { maxMonths: Infinity, rate: 11.25 }]
+    },
+    jamuna: {
+      name: 'Jamuna Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    janata: {
+      name: 'Janata Bank',
+      tiers: [{ maxMonths: 12, rate: 9.0 }, { maxMonths: 36, rate: 9.5 }, { maxMonths: 60, rate: 9.75 }, { maxMonths: Infinity, rate: 10.0 }]
+    },
+    meghna: {
+      name: 'Meghna Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    mercantile: {
+      name: 'Mercantile Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    midland: {
+      name: 'Midland Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    modhumoti: {
+      name: 'Modhumoti Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    mtb: {
+      name: 'Mutual Trust Bank (MTB)',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    national: {
+      name: 'National Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    ncc: {
+      name: 'NCC Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    nrb: {
+      name: 'NRB Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    nrbc: {
+      name: 'NRBC Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    one: {
+      name: 'ONE Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    premier: {
+      name: 'Premier Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    prime: {
+      name: 'Prime Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    pubali: {
+      name: 'Pubali Bank',
+      tiers: [{ maxMonths: 12, rate: 10.25 }, { maxMonths: 36, rate: 10.75 }, { maxMonths: 60, rate: 11.0 }, { maxMonths: Infinity, rate: 11.25 }]
+    },
+    rupali: {
+      name: 'Rupali Bank',
+      tiers: [{ maxMonths: 12, rate: 9.0 }, { maxMonths: 36, rate: 9.5 }, { maxMonths: 60, rate: 9.75 }, { maxMonths: Infinity, rate: 10.0 }]
+    },
+    shahjalal: {
+      name: 'Shahjalal Islami Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    shimanto: {
+      name: 'Shimanto Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    sibl: {
+      name: 'Social Islami Bank (SIBL)',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    sonali: {
+      name: 'Sonali Bank',
+      tiers: [{ maxMonths: 12, rate: 9.0 }, { maxMonths: 36, rate: 9.25 }, { maxMonths: 60, rate: 9.5 }, { maxMonths: Infinity, rate: 9.75 }]
+    },
+    southeast: {
+      name: 'Southeast Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    standard: {
+      name: 'Standard Bank',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    scb: {
+      name: 'Standard Chartered BD',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    trust: {
+      name: 'Trust Bank',
+      tiers: [{ maxMonths: 12, rate: 10.25 }, { maxMonths: 36, rate: 10.75 }, { maxMonths: 60, rate: 11.0 }, { maxMonths: Infinity, rate: 11.25 }]
+    },
+    ucb: {
+      name: 'United Commercial Bank (UCB)',
+      tiers: [{ maxMonths: 12, rate: 10.75 }, { maxMonths: 36, rate: 11.25 }, { maxMonths: 60, rate: 11.5 }, { maxMonths: Infinity, rate: 11.75 }]
+    },
+    union: {
+      name: 'Union Bank',
+      tiers: [{ maxMonths: 12, rate: 11.0 }, { maxMonths: 36, rate: 11.5 }, { maxMonths: 60, rate: 11.75 }, { maxMonths: Infinity, rate: 12.0 }]
+    },
+    uttara: {
+      name: 'Uttara Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    },
+    woori: {
+      name: 'Woori Bank',
+      tiers: [{ maxMonths: 12, rate: 10.5 }, { maxMonths: 36, rate: 11.0 }, { maxMonths: 60, rate: 11.25 }, { maxMonths: Infinity, rate: 11.5 }]
+    }
+  };
+
+  const getBankRateForMonths = (bankKey: string, monthsValue: string) => {
+    const bank = BANK_EMI_RATES[bankKey];
+    if (!bank) return null;
+    const months = Math.max(1, Number(monthsValue) || 12);
+    const tier = bank.tiers.find((t) => months <= t.maxMonths) || bank.tiers[bank.tiers.length - 1];
+    return String(tier.rate);
+  };
+
+  const handleEmiBankChange = (bankKey: string) => {
+    setEmiBank(bankKey);
+    if (bankKey !== 'other') {
+      const rate = getBankRateForMonths(bankKey, emiTenure);
+      if (rate !== null) setEmiRate(rate);
+    }
+  };
+
+  const handleEmiTenureChange = (monthsValue: string) => {
+    setEmiTenure(monthsValue);
+    if (emiBank !== 'other') {
+      const rate = getBankRateForMonths(emiBank, monthsValue);
+      if (rate !== null) setEmiRate(rate);
+    }
+  };
+
   const calculateEmi = () => {
     const p = Number(emiPrincipal);
     const r = Number(emiRate) / 12 / 100;
     const n = Number(emiTenure);
-    if (p && r && n) {
-      const emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    if (p > 0 && n > 0 && Number(emiRate) >= 0) {
+      const emi = r === 0 ? p / n : (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
       const totalPayment = emi * n;
       const totalInterest = totalPayment - p;
       setEmiResult({
@@ -1748,7 +1972,20 @@ function ToolboxContent() {
 
               {mathSubTab === 'emi' && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="flex flex-col space-y-1.5">
+                      <label className="text-xs font-mono text-slate-400">SELECT BANK</label>
+                      <select
+                        value={emiBank}
+                        onChange={(e) => handleEmiBankChange(e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-cyan-400/50"
+                      >
+                        {Object.entries(BANK_EMI_RATES).map(([key, bank]) => (
+                          <option key={key} value={key}>{bank.name}</option>
+                        ))}
+                        <option value="other">Other (Custom Rate)</option>
+                      </select>
+                    </div>
                     <div className="flex flex-col space-y-1.5">
                       <label className="text-xs font-mono text-slate-400">PRINCIPAL AMOUNT</label>
                       <input
@@ -1759,25 +1996,36 @@ function ToolboxContent() {
                       />
                     </div>
                     <div className="flex flex-col space-y-1.5">
-                      <label className="text-xs font-mono text-slate-400">INTEREST RATE (%)</label>
+                      <label className="text-xs font-mono text-slate-400">TENURE (MONTHS)</label>
                       <input
                         type="number"
-                        step="0.1"
-                        value={emiRate}
-                        onChange={(e) => setEmiRate(e.target.value)}
+                        min="1"
+                        value={emiTenure}
+                        onChange={(e) => handleEmiTenureChange(e.target.value)}
                         className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 font-mono"
                       />
                     </div>
                     <div className="flex flex-col space-y-1.5">
-                      <label className="text-xs font-mono text-slate-400">TENURE (MONTHS)</label>
+                      <label className="text-xs font-mono text-slate-400">
+                        INTEREST RATE (%) {emiBank === 'other' ? '(CUSTOM)' : '(AUTO)'}
+                      </label>
                       <input
                         type="number"
-                        value={emiTenure}
-                        onChange={(e) => setEmiTenure(e.target.value)}
-                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 font-mono"
+                        step="0.05"
+                        value={emiRate}
+                        readOnly={emiBank !== 'other'}
+                        onChange={(e) => setEmiRate(e.target.value)}
+                        className={`bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm font-mono ${
+                          emiBank !== 'other' ? 'text-cyan-400 cursor-not-allowed opacity-90' : 'text-slate-100 focus:outline-none focus:border-cyan-400/50'
+                        }`}
                       />
                     </div>
                   </div>
+                  {emiBank !== 'other' && (
+                    <div className="text-[11px] font-mono text-slate-500">
+                      Rate automatically mapped for <span className="text-cyan-400">{BANK_EMI_RATES[emiBank]?.name}</span> ({emiTenure || 0} months). Select <span className="text-slate-300">Other (Custom Rate)</span> to enter a custom rate.
+                    </div>
+                  )}
                   <button
                     onClick={calculateEmi}
                     className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-5 py-2.5 rounded transition-all w-full"
