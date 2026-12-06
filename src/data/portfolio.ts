@@ -83,6 +83,94 @@ export const portfolioData = {
   ],
   projects: [
     {
+      slug: 'automated-systems-telemetry-identity-auditing',
+      title: 'Entra ID Telemetry & Identity Auditing Framework',
+      category: 'Cloud',
+      description: 'Automated Systems Telemetry & Identity Auditing Framework for Microsoft Entra ID via Graph REST APIs.',
+      tech: ['PowerShell', 'Microsoft Entra ID', 'Graph REST API', 'Identity Auditing', 'Telemetry'],
+      link: 'https://github.com/hrana36/Automated-Systems-Telemetry-Identity-Auditing-Framework'
+    },
+    {
+      slug: 'cloud-iam-attack-path-graph',
+      title: 'Cloud IAM Attack Path Graph',
+      category: 'Cloud',
+      description: 'Multi-Cloud Graph-Theoretic Privilege Escalation and Lateral Movement Pathfinding Engine.',
+      tech: ['Python', 'Multi-Cloud IAM', 'Graph Theory', 'Privilege Escalation', 'Lateral Movement'],
+      link: 'https://github.com/hrana36/cloud-iam-attack-path-graph'
+    },
+    {
+      slug: 'smt-iam-policy-prover',
+      title: 'SMT IAM Policy Prover',
+      category: 'Cloud',
+      description: 'Automated Formal Verification and Reachability Analysis of Multi-Cloud Access Control Policies using Microsoft Z3.',
+      tech: ['Python', 'Microsoft Z3', 'SMT Solver', 'Formal Verification', 'IAM Policies'],
+      link: 'https://github.com/hrana36/smt-iam-policy-prover'
+    },
+    {
+      slug: 'ebpf-container-sentinel',
+      title: 'eBPF Container Sentinel',
+      category: 'Endpoint',
+      description: 'Low-Overhead In-Kernel Observability and Security Telemetry Engine for Containerized Workloads using eBPF and Ring Buffers.',
+      tech: ['Python', 'eBPF', 'Ring Buffers', 'Kernel Telemetry', 'Container Security'],
+      link: 'https://github.com/hrana36/ebpf-container-sentinel'
+    },
+    {
+      slug: 'internet-pqc-tls-measurement',
+      title: 'Internet PQC & ECH TLS Measurement',
+      category: 'Network',
+      description: 'High-Throughput Asynchronous Telemetry & Empirical Measurement of Post-Quantum Cryptography (ML-KEM / X25519Kyber768) and Encrypted Client Hello (ECH) Adoption.',
+      tech: ['Python', 'Post-Quantum TLS', 'ML-KEM / Kyber768', 'ECH', 'Async Telemetry'],
+      link: 'https://github.com/hrana36/internet-pqc-tls-measurement'
+    },
+    {
+      slug: 'differential-protocol-fuzzer',
+      title: 'Differential Protocol Fuzzer',
+      category: 'Network',
+      description: 'Coverage and Grammar-Guided Differential Fuzzer for Isolating Protocol Parser Desynchronization and Vulnerabilities.',
+      tech: ['Python', 'Differential Fuzzing', 'Grammar-Guided', 'Protocol Parsers', 'Vulnerability Research'],
+      link: 'https://github.com/hrana36/differential-protocol-fuzzer'
+    },
+    {
+      slug: 'byzantine-chaos-raft',
+      title: 'Byzantine Chaos Raft Harness',
+      category: 'Network',
+      description: 'Asymmetric Network Partition & Byzantine Fault-Injection Harness for Distributed Raft Consensus Engines.',
+      tech: ['Python', 'Raft Consensus', 'Chaos Engineering', 'Fault Injection', 'Distributed Systems'],
+      link: 'https://github.com/hrana36/byzantine-chaos-raft'
+    },
+    {
+      slug: 'telemetry-ueba-anomaly-detector',
+      title: 'Telemetry UEBA Anomaly Detector',
+      category: 'SecOps',
+      description: 'Unsupervised Enterprise Telemetry & Identity Anomaly Detection Engine via Dual-Ensemble Isolation Forest and PCA Reconstruction.',
+      tech: ['Python', 'UEBA', 'Isolation Forest', 'PCA', 'Anomaly Detection'],
+      link: 'https://github.com/hrana36/telemetry-ueba-anomaly-detector'
+    },
+    {
+      slug: 'llm-agent-privilege-firewall',
+      title: 'LLM Agent Privilege Firewall',
+      category: 'SecOps',
+      description: 'Deterministic Runtime Guardrails, Capability Sandboxing, and Semantic Drift Defense for Autonomous LLM Tool Execution.',
+      tech: ['Python', 'AI Security', 'Runtime Guardrails', 'Capability Sandboxing', 'LLM Agents'],
+      link: 'https://github.com/hrana36/llm-agent-privilege-firewall'
+    },
+    {
+      slug: 'adversarial-rag-poisoning-bench',
+      title: 'Adversarial RAG Poisoning Benchmark',
+      category: 'SecOps',
+      description: 'Adversarial Corpus Poisoning and Robust Retrieval Evaluation Benchmark for Retrieval-Augmented Generation (RAG).',
+      tech: ['Python', 'RAG Security', 'Adversarial ML', 'Retrieval Evaluation', 'AI Red Teaming'],
+      link: 'https://github.com/hrana36/adversarial-rag-poisoning-bench'
+    },
+    {
+      slug: 'claude-os',
+      title: 'ClaudeOS Enterprise Toolkit',
+      category: 'SecOps',
+      description: 'Modular open-source toolkit featuring Claude skills, domain knowledge graphs, and enterprise templates.',
+      tech: ['PowerShell', 'Knowledge Graphs', 'AI Workflows', 'Enterprise Templates', 'Automation'],
+      link: 'https://github.com/hrana36/ClaudeOS'
+    },
+    {
       slug: 'secure-network-segmentation',
       title: 'Secure Network Segmentation & Firewall Lab',
       category: 'Network',
