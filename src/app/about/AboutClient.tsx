@@ -76,24 +76,23 @@ export default function About() {
               {portfolioData.educationAndCertifications.certifications.map((cert, idx) => (
                 <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/60 pb-2.5 last:border-b-0 last:pb-0">
                   <div>
-                    <span className="text-xs font-mono text-slate-200 block">{cert.name}</span>
-                    {cert.credentialId && (
-                      <span className="text-[10px] font-mono text-slate-500">ID: {cert.credentialId}</span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-[11px] font-mono text-cyan-400">{cert.date}</span>
-                    {cert.url && (
+                    {cert.url ? (
                       <a
                         href={cert.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded border border-emerald-500/40 bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-400 hover:text-emerald-300 transition-colors"
+                        className="text-xs font-mono text-slate-200 hover:text-cyan-400 underline decoration-slate-700 hover:decoration-cyan-500/50 underline-offset-4 transition-colors inline-block"
                       >
-                        Verify &rarr;
+                        {cert.name} &#8599;
                       </a>
+                    ) : (
+                      <span className="text-xs font-mono text-slate-200 block">{cert.name}</span>
+                    )}
+                    {cert.credentialId && (
+                      <span className="text-[10px] font-mono text-slate-500 block mt-0.5">ID: {cert.credentialId}</span>
                     )}
                   </div>
+                  <span className="text-[11px] font-mono text-cyan-400 shrink-0">{cert.date}</span>
                 </div>
               ))}
             </div>
