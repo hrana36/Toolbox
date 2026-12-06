@@ -1,83 +1,102 @@
 export const portfolioData = {
   hero: {
-    name: 'Md Habibur Rahaman Rana',
-    title: 'Systems Engineer | Cybersecurity & IT Infrastructure',
-    valueStatement: 'Securing and maintaining enterprise IT environments across SentinelOne, Microsoft 365/Azure AD, and MSP platforms',
+    name: 'Habibur Rahaman Rana',
+    title: 'Administrator, IT Operations Center | Cybersecurity & Systems Engineering',
+    valueStatement: '24/7 global data center operations, Microsoft/Entra ID infrastructure, EDR/SIEM security, and automated compliance',
     cta: [
       { text: 'View Resume', link: '/resume.pdf' },
       { text: 'Contact Me', href: '#contact' }
     ]
   },
   about: {
-    description: 'Highly experienced and certified IT professional specializing in System Administration, Cyber Security principles, and Infrastructure Management. Proven expertise in configuring, maintaining, and supporting Microsoft-centric environments (Windows Server, Active Directory, Office 365). Focused on endpoint security (AV/EDR), security awareness, system patching, and leveraging RMM/PSA tools for proactive support and compliance. Certified as a Microsoft 365 Certified: Endpoint Administrator Associate and Microsoft Certified: Azure Administrator Associate.',
-    location: 'Dhaka, Bangladesh (working remotely for Sydney, Australia-based MSP)'
+    description: 'IT Operations Center Administrator at Gildan and certified Systems & Cybersecurity professional specializing in 24/7 global data center operations, AS400/IBM iSeries & JD Edwards batch monitoring, Microsoft-centric environments (Windows Server, Active Directory, Entra ID, M365), Commvault & Acronis disaster recovery, EDR/AV defense (SentinelOne, Bitdefender, Datto EDR), and ServiceNow/RMM/PSA incident management. Active Microsoft Certified: Azure Administrator Associate (AZ-104), Meta Front-End Developer, and Microsoft Cybersecurity Analyst.',
+    location: 'Dhaka, Bangladesh'
   },
   technicalSkills: {
     categories: [
       {
+        title: 'Data Center & Enterprise Ops',
+        skills: ['AS400 / IBM iSeries', 'Oracle JD Edwards (JDE E1)', 'ServiceNow', 'Commvault', 'LPAR2RRD', 'Nagios Core', 'HVR / IBM FlashCopy']
+      },
+      {
         title: 'Endpoint Security & EDR',
-        skills: ['SentinelOne', 'Bitdefender', 'Datto AV', 'Datto EDR', 'Acronis Cyber Protect']
+        skills: ['SentinelOne', 'Bitdefender', 'Datto AV', 'Datto EDR', 'Microsoft Defender', 'Acronis Cyber Protect']
       },
       {
         title: 'Identity & Access Management',
-        skills: ['Active Directory', 'Azure AD/Entra ID', 'Group Policy (GPO)']
+        skills: ['Active Directory', 'Azure AD / Entra ID', 'Group Policy (GPO)', 'Conditional Access', 'FIDO2 / MFA']
       },
       {
         title: 'Cloud & Productivity',
-        skills: ['Microsoft 365', 'Azure AD', 'Microsoft Endpoint Manager', 'Exchange']
+        skills: ['Microsoft Azure', 'Microsoft 365', 'Microsoft Endpoint Manager', 'Exchange Online', 'Snowflake / Tableau Ops']
       },
       {
         title: 'Email Security & Awareness',
-        skills: ['Graphus', 'Barracuda Email Protection', 'BullPhish ID', 'Firewalls']
+        skills: ['Graphus', 'Barracuda Email Protection', 'BullPhish ID', 'SPF / DKIM / DMARC', 'Firewalls']
       },
       {
-        title: 'MSP/RMM-PSA Platforms',
-        skills: ['Datto RMM', 'Autotask PSA', 'Ninja RMM', 'ConnectWise Manage', 'IT Glue', '3CX']
+        title: 'MSP/RMM-PSA & Dev Platforms',
+        skills: ['Datto RMM', 'Autotask PSA', 'Ninja RMM', 'ConnectWise Manage', 'IT Glue', 'Next.js / React.js']
       },
       {
         title: 'Infrastructure & Networking',
-        skills: ['WAN/LAN', 'Routers', 'VPN', 'Terminal Services', 'Virtualization', 'Acronis Backup']
+        skills: ['WAN/LAN', 'Routers', 'VPN', 'Terminal Services', 'Hyper-V / VMware', 'pfSense / OPNsense']
       }
     ]
   },
   experience: [
     {
-      role: 'Support Engineer | IT Operations Specialist',
-      company: 'Tech Ants Solutions Pty Ltd',
-      location: 'North Sydney, NSW',
-      period: 'Feb 2024 – Present',
+      role: 'Administrator, IT Operations Center',
+      company: 'Gildan',
+      location: 'Dhaka, Bangladesh · On-site',
+      period: 'Sep 2026 – Present',
       achievements: [
-        'Managed complete incident lifecycle using Autotask PSA, ensuring SLA-compliant resolution',
-        'Conducted scheduled monthly maintenance using Datto RMM for remote patching',
-        'Maintained SentinelOne, Bitdefender, Datto AV, and Datto EDR for threat defense and compliance',
-        'Administered phishing simulation and security awareness training (BullPhish ID)',
-        'Supported Windows Server/Active Directory health and managed support queues via 3CX',
-        'Maintained infrastructure documentation via IT Glue, communicated status to stakeholders'
+        'Maintain 24/7 continuous monitoring, operational reliability, and physical security across global data center facilities (HVAC, backup generators, fire suppression)',
+        'Execute health verifications and performance monitoring across AS400 LPAR systems (QSYSOPR, WRKACTJOB, ASP thresholds, LPAR2RRD) and resolve automated Robot alerts',
+        'Oversee scheduled production batch jobs and Oracle JD Edwards (JDE E1) queues, resolving abnormal terminations and long-running processes',
+        'Manage end-to-end incident lifecycles in ServiceNow, triaging and escalating business-critical P1/P2 issues while providing real-time stakeholder updates',
+        'Supervise enterprise backups via Commvault, manage physical tape libraries and offsite transfers, and verify replication across HVR and IBM FlashCopy environments',
+        'Troubleshoot warehouse management (WM) servers, conveyor systems, RF scanners, DcLink hosts, and track Snowflake, Tableau, and M365 availability',
+        'Validate CAB-approved production changes against rollback plans and produce shift Operations Status Reports'
       ]
     },
     {
-      role: 'Support Engineer | Systems & Operations Support',
+      role: 'Support Engineer',
+      company: 'Techants Solutions',
+      location: 'Australia · Remote',
+      period: 'Feb 2024 – Aug 2026',
+      achievements: [
+        'Administered and optimized SentinelOne, Bitdefender, Datto AV, and Datto EDR across client endpoints, maintaining >99% threat coverage',
+        'Managed end-to-end phishing simulation and security awareness programs via BullPhish ID, reducing simulated click rates',
+        'Executed monthly patch management cycles using Datto RMM, remediating vulnerabilities across 100+ endpoints per cycle',
+        'Managed full incident lifecycle in Autotask PSA from triage and prioritization to escalation and SLA-compliant resolution',
+        'Administered Active Directory and Azure AD/Entra ID: provisioning, MFA enforcement, Conditional Access policies, and RBAC',
+        'Maintained Windows Server health checks, event log reviews, and IT Glue runbook documentation'
+      ]
+    },
+    {
+      role: 'Support Engineer',
       company: 'COBAIT',
-      location: 'Houston, Texas',
-      period: 'Oct 2022 – Jan 2024',
+      location: 'Dhaka, Bangladesh · Hybrid',
+      period: 'Oct 2022 – Dec 2023',
       achievements: [
-        'Managed technical incident lifecycle within ConnectWise Manage, coordinating escalations',
-        'Used Ninja RMM for proactive endpoint monitoring and Acronis Backup for data integrity',
-        'Administered GPOs to enforce domain-wide security standards',
-        'Conducted/documented monthly workstation and server maintenance',
-        'Supported Microsoft 365 (Exchange, Entra ID/Azure AD) — access control and licensing',
-        'Assisted with VPN, Terminal Services, and core Microsoft business applications'
+        'Delivered support for cybersecurity incidents and system issues via ConnectWise Manage, coordinating escalations with detailed documentation',
+        'Designed and enforced Group Policy Objects (GPOs) to standardize security configurations and implement CIS-aligned hardening baselines',
+        'Administered Microsoft 365 tenants including Exchange Online, Entra ID, Conditional Access, and MFA for 200+ users',
+        'Leveraged NinjaRMM for proactive endpoint monitoring with automated alerting to reduce unplanned downtime',
+        'Managed Acronis Backup for servers and workstations; verified backup integrity and tested restores against business continuity SLAs',
+        'Supported secure remote access solutions (VPN, Terminal Services) across distributed client environments'
       ]
     },
     {
-      role: 'Associate, IT Support',
+      role: 'Associate',
       company: 'Quantanite',
-      location: 'Mirpur, Dhaka',
+      location: 'Dhaka, Bangladesh · On-site',
       period: 'Jan 2021 – Sep 2022',
       achievements: [
-        'Primary point of contact for L1/L2 hardware, software, and networking support',
-        'Administered user accounts, permissions, and passwords in Active Directory',
-        'Configured network devices (access points, switches) and managed IT asset inventory'
+        'Performed data processing and data entry within the Data Processing department, maintaining accuracy across large record volumes',
+        'Carried out content moderation to ensure information met quality and compliance standards',
+        'Reported progress and operational issues directly to supervisors and management'
       ]
     }
   ],
@@ -270,24 +289,28 @@ export const portfolioData = {
   educationAndCertifications: {
     certifications: [
       {
+        name: 'Meta Front-End Developer Professional Certificate (Meta)',
+        date: 'July 2026'
+      },
+      {
         name: 'Microsoft Certified: Azure Administrator Associate (AZ-104) [Active]',
-        date: 'June 2024'
+        date: 'May 2026 – May 2027'
       },
       {
-        name: 'Microsoft 365 Certified: Endpoint Administrator Associate (MD-102) [Previous]',
-        date: 'May 8, 2024'
+        name: 'Microsoft Cybersecurity Analyst Specialization (Coursera)',
+        date: 'December 2025'
       },
       {
-        name: 'Coursera: Microsoft Cybersecurity Analyst Specialization',
-        date: '2024'
+        name: 'Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)',
+        date: 'May 2024 – May 2025'
       },
       {
-        name: 'Coursera: Google IT Support Specialization',
-        date: '2021'
+        name: 'Google IT Support Specialization (Coursera)',
+        date: 'January 2021'
       },
       {
-        name: 'Coursera: Python 3 Programming Specialization',
-        date: '2020'
+        name: 'Python 3 Programming Specialization (Coursera)',
+        date: 'November 2020'
       }
     ],
     education: [

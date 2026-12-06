@@ -49,10 +49,12 @@
   "about": {
     "title": "পার্সোনেল সিকিউরিটি ডসিয়ার",
     "section_profile": "পেশাদার প্রোফাইল",
-    "profile_desc": "সিস্টেম প্রশাসন, সাইবার সিকিউরিটি এবং অবকাঠামো ব্যবস্থাপনায় অত্যন্ত অভিজ্ঞ এবং প্রত্যয়িত আইটি পেশাদার। মাইক্রোসফ্ট-ভিত্তিক পরিবেশ (উইন্ডোজ সার্ভার, অ্যাক্টিভ ডিরেক্টরি, অফিস ৩৬৫) কনফিগার ও পর্যবেক্ষণে প্রমাণিত দক্ষতা। এন্ডপয়েন্ট সিকিউরিটি (AV/EDR), নিরাপত্তা সচেতনতা, সিস্টেম প্যাচিং এবং RMM/PSA টুলের মাধ্যমে সক্রিয় সাপোর্ট দিতে বিশেষ দক্ষ। আমার সক্রিয় ভেরিফাইড সার্টিফিকেশন হল: Microsoft Certified: Azure Administrator Associate (AZ-104)। পূর্ববর্তী সার্টিফিকেশন এবং স্পেশালাইজেশনের মধ্যে রয়েছে Microsoft 365 Certified: Endpoint Administrator Associate (MD-102), Microsoft Cybersecurity Analyst Specialization, Google IT Support Specialization, এবং Python 3 Programming Specialization।",
+    "profile_desc": "বর্তমানে Gildan-এ Administrator, IT Operations Center (ঢাকা, বাংলাদেশ) হিসেবে ২৪/৭ গ্লোবাল ডেটা সেন্টার অপারেশন, মাইক্রোসফ্ট এন্টারপ্রাইজ অবকাঠামো এবং সাইবার সিকিউরিটি ইঞ্জিনিয়ারিংয়ে কর্মরত। AS400/IBM iSeries LPAR ও JD Edwards ব্যাচ মনিটরিং, ServiceNow P1/P2 ইনসিডেন্ট ম্যানেজমেন্ট, Commvault ও Acronis ডিজাস্টার রিকভারি, Windows Server/Active Directory/Entra ID এবং SentinelOne, Datto EDR/RMM, NinjaRMM ও Autotask PSA পরিচালনায় অভিজ্ঞ। সক্রিয় সার্টিফিকেশনগুলোর মধ্যে রয়েছে Microsoft Certified: Azure Administrator Associate (AZ-104), Meta Front-End Developer Professional Certificate এবং Microsoft Cybersecurity Analyst Specialization।",
     "section_mission": "অপারেশন মিশন",
-    "mission_desc": "এন্টারপ্রাইজ অবকাঠামো সুরক্ষিত, স্থিতিশীল এবং এন্ডপয়েন্ট কমপ্লায়েন্স বজায় রাখার মাধ্যমে ডাউনটাইম হ্রাস এবং নিরাপত্তা নিশ্চিত করা।",
+    "mission_desc": "২৪/৭ অবকাঠামোর নির্ভরযোগ্যতা বজায় রাখা, এন্টারপ্রাইজ আইডেন্টিটি ও এন্ডপয়েন্ট সুরক্ষা শক্তিশালী করা এবং শৃঙ্খলাবদ্ধ ইনসিডেন্ট রেসপন্স ও অটোমেটেড টেলিমেট্রির মাধ্যমে ডাউনটাইম সর্বনিম্ন রাখা।",
+    "section_experience": "কর্মঅভিজ্ঞতা ও সার্ভিস রেকর্ড",
     "section_credentials": "যাচাইকৃত সার্টিফিকেশন",
+    "section_education": "শিক্ষাগত যোগ্যতা",
     "view_portfolio": "কনসোল চালু করুন",
     "launch_lab": "গিটহাব রেপো",
     "tab_title": "রানা | পার্সোনেল ডসিয়ার"

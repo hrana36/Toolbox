@@ -49,10 +49,12 @@
   "about": {
     "title": "Personnel Security Dossier",
     "section_profile": "Professional Profile",
-    "profile_desc": "Highly experienced and certified IT professional specializing in System Administration, Cyber Security principles, and Infrastructure Management. Proven expertise in configuring, maintaining, and supporting Microsoft-centric environments (Windows Server, Active Directory, Office 365). Focused on endpoint security (AV/EDR), security awareness, system patching, and leveraging RMM/PSA tools for proactive support and compliance. Active verified certification: Microsoft Certified: Azure Administrator Associate (AZ-104). Previous credentials include Microsoft 365 Certified: Endpoint Administrator Associate (MD-102), Microsoft Cybersecurity Analyst Specialization, Google IT Support Specialization, and Python 3 Programming Specialization.",
+    "profile_desc": "IT Operations Center Administrator at Gildan (Dhaka, Bangladesh) with a proven track record in 24/7 global data center operations, Microsoft enterprise infrastructure, and cybersecurity engineering. Experienced across AS400/IBM iSeries LPAR & JD Edwards batch operations, ServiceNow P1/P2 incident lifecycle, Commvault & Acronis disaster recovery, Windows Server/Active Directory/Entra ID, and EDR/RMM platforms (SentinelOne, Datto EDR/RMM, NinjaRMM, Autotask PSA). Active verified certifications include Microsoft Certified: Azure Administrator Associate (AZ-104, valid through May 2027), Meta Front-End Developer Professional Certificate, and Microsoft Cybersecurity Analyst Specialization.",
     "section_mission": "Ops Mission",
-    "mission_desc": "To secure, stabilize, and monitor enterprise infrastructure, minimizing threat surfaces and maximizing operational uptime through disciplined incident management and endpoint compliance.",
+    "mission_desc": "To maintain 24/7 infrastructure reliability, harden enterprise identity and endpoint boundaries, and minimize operational downtime through disciplined incident response, CAB-governed change management, and automated security telemetry.",
+    "section_experience": "Service Record & Experience",
     "section_credentials": "Verified Credentials",
+    "section_education": "Academic Background",
     "view_portfolio": "Launch Terminal",
     "launch_lab": "GitHub Repo",
     "tab_title": "Rana | Personnel Dossier"

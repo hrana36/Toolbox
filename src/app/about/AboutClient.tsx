@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
+import { portfolioData } from '@/data/portfolio';
 
 export default function About() {
   const { t, lang, toggleLang } = useTranslation();
@@ -31,6 +32,56 @@ export default function About() {
           <section className="bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
             <h2 className="text-lg font-bold font-mono text-emerald-400 mb-3 uppercase tracking-wider">{t('about.section_mission')}</h2>
             <p className="text-slate-400">{t('about.mission_desc')}</p>
+          </section>
+
+          {/* Experience Section */}
+          <section className="bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
+            <h2 className="text-lg font-bold font-mono text-cyan-400 mb-4 uppercase tracking-wider">{t('about.section_experience')}</h2>
+            <div className="space-y-5">
+              {portfolioData.experience.map((exp, idx) => (
+                <div key={idx} className="border-l-2 border-cyan-500/40 pl-4 space-y-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <h3 className="font-mono font-bold text-white text-sm">{exp.role} — <span className="text-cyan-400">{exp.company}</span></h3>
+                    <span className="font-mono text-[11px] text-slate-500">{exp.period}</span>
+                  </div>
+                  <div className="font-mono text-[11px] text-slate-500">{exp.location}</div>
+                  <ul className="list-disc list-inside text-xs text-slate-400 space-y-1 pt-1">
+                    {exp.achievements.map((ach, i) => (
+                      <li key={i}>{ach}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Certifications Section */}
+          <section className="bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
+            <h2 className="text-lg font-bold font-mono text-emerald-400 mb-4 uppercase tracking-wider">{t('about.section_credentials')}</h2>
+            <div className="space-y-2.5">
+              {portfolioData.educationAndCertifications.certifications.map((cert, idx) => (
+                <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800/60 pb-2 last:border-b-0 last:pb-0">
+                  <span className="text-xs font-mono text-slate-200">{cert.name}</span>
+                  <span className="text-[11px] font-mono text-cyan-400">{cert.date}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Education Section */}
+          <section className="bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
+            <h2 className="text-lg font-bold font-mono text-cyan-400 mb-4 uppercase tracking-wider">{t('about.section_education')}</h2>
+            <div className="space-y-3">
+              {portfolioData.educationAndCertifications.education.map((edu, idx) => (
+                <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-800/60 pb-2 last:border-b-0 last:pb-0">
+                  <div>
+                    <div className="text-xs font-mono font-bold text-slate-200">{edu.degree}</div>
+                    <div className="text-[11px] text-slate-400">{edu.institution}</div>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-400">{edu.year}</span>
+                </div>
+              ))}
+            </div>
           </section>
 
           {/* Action Link */}
