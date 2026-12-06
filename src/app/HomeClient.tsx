@@ -11,7 +11,7 @@ export default function Home() {
   const [online, setOnline] = useState<boolean>(true);
   const [isEncrypted, setIsEncrypted] = useState<boolean>(false);
   const [displayText, setDisplayText] = useState('');
-  const [activeTab, setActiveTab] = useState<'Network' | 'Endpoint' | 'Cloud' | 'SecOps'>('Network');
+  const [activeTab, setActiveTab] = useState<'Endpoint' | 'Cloud' | 'SecOps' | 'Network'>('Endpoint');
 
   useEffect(() => {
     document.title = t('home.tab_title');
@@ -135,7 +135,7 @@ export default function Home() {
 
             {/* Terminal Category Tabs */}
             <div className="flex flex-wrap gap-2 font-mono text-xs">
-              {(['Network', 'Endpoint', 'Cloud', 'SecOps'] as const).map((tab) => (
+              {(['Endpoint', 'Cloud', 'SecOps', 'Network'] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
