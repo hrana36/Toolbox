@@ -33,10 +33,11 @@ export default function About() {
                   e.preventDefault();
                   document.getElementById('verified-credentials')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="text-cyan-400 hover:text-cyan-300 font-mono underline decoration-cyan-500/40 underline-offset-4 transition-colors"
+                className="text-cyan-400 hover:text-cyan-300 underline decoration-cyan-500/40 underline-offset-4 transition-colors"
               >
-                {t('about.profile_certs_link')} &darr;
-              </a>
+                {t('about.profile_certs_link')}
+              </a>{' '}
+              {t('about.profile_desc_end')}
             </p>
           </section>
 

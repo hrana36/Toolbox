@@ -49,8 +49,9 @@
   "about": {
     "title": "Personnel Security Dossier",
     "section_profile": "Professional Profile",
-    "profile_desc": "IT Operations Center Administrator at Gildan (Dhaka, Bangladesh) with a proven track record in 24/7 global data center operations, Microsoft enterprise infrastructure, and cybersecurity engineering. Experienced across AS400/IBM iSeries LPAR & JD Edwards batch operations, ServiceNow P1/P2 incident lifecycle, Commvault & Acronis disaster recovery, Windows Server/Active Directory/Entra ID, and EDR/RMM platforms (SentinelOne, Datto EDR/RMM, NinjaRMM, Autotask PSA).",
-    "profile_certs_link": "Certificates",
+    "profile_desc": "IT Operations Center Administrator at Gildan (Dhaka, Bangladesh) with a proven track record in 24/7 global data center operations, Microsoft enterprise infrastructure, and cybersecurity engineering. Experienced across AS400/IBM iSeries LPAR & JD Edwards batch operations, ServiceNow P1/P2 incident lifecycle, Commvault & Acronis disaster recovery, Windows Server/Active Directory/Entra ID, and EDR/RMM platforms (SentinelOne, Datto EDR/RMM, NinjaRMM, Autotask PSA), having achieved",
+    "profile_certs_link": "multiple vendor certificates",
+    "profile_desc_end": "across cloud, cybersecurity, and systems administration.",
     "section_mission": "Ops Mission",
     "mission_desc": "To maintain 24/7 infrastructure reliability, harden enterprise identity and endpoint boundaries, and minimize operational downtime through disciplined incident response, CAB-governed change management, and automated security telemetry.",
     "section_experience": "Service Record & Experience",
