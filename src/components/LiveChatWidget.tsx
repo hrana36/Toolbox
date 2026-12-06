@@ -250,7 +250,18 @@ export default function LiveChatWidget() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
-  const sendMessage = (text: string) => {
+  const TERMINAL_COMMANDS = new Set([
+    'help',
+    'about',
+    'skills',
+    'experience',
+    'certifications',
+    'education',
+    'contact',
+    'neofetch'
+  ]);
+
+  const sendMessage = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     const cmd = trimmed.toLowerCase();
@@ -266,7 +277,8 @@ export default function LiveChatWidget() {
 
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const userMsg: ChatMessage = { id: Date.now(), sender: 'user', text: trimmed, time };
-    setMessages((prev) => [...prev, userMsg]);
+    const updatedMessages = [...messages, userMsg];
+    setMessages(updatedMessages);
     setInput('');
 
     if (TOOL_ROUTES[cmd]) {
@@ -283,19 +295,60 @@ export default function LiveChatWidget() {
       return;
     }
 
-    setIsTyping(true);
-    setTimeout(() => {
+    if (TERMINAL_COMMANDS.has(cmd)) {
       const reply = getBotReply(trimmed, lang);
-      const botMsg: ChatMessage = {
-        id: Date.now() + 1,
-        sender: 'bot',
-        text: reply.text,
-        isMono: reply.isMono,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages((prev) => [...prev, botMsg]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: 'bot',
+          text: reply.text,
+          isMono: reply.isMono,
+          time
+        }
+      ]);
+      return;
+    }
+
+    setIsTyping(true);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lang,
+          messages: updatedMessages
+            .slice(-10)
+            .map((m) => ({ sender: m.sender, text: m.text }))
+        })
+      });
+      const data = await res.json();
+      const replyText =
+        data?.reply && !data.fallback ? data.reply : getBotReply(trimmed, lang).text;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: 'bot',
+          text: replyText,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+    } catch {
+      const fallback = getBotReply(trimmed, lang);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: 'bot',
+          text: fallback.text,
+          isMono: fallback.isMono,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 200);
+    }
   };
 
   const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
