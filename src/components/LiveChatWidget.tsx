@@ -437,8 +437,12 @@ export default function LiveChatWidget() {
           {/* Header */}
           <div className="px-4 py-3 bg-gradient-to-r from-slate-900 via-cyan-950/50 to-slate-900 border-b border-cyan-500/20 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
-                <span className="text-sm" aria-hidden="true">⚡</span>
+              <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)] shrink-0">
+                <img
+                  src="/tom-avatar.jpg"
+                  alt="Tom"
+                  className="w-full h-full object-cover rounded-lg"
+                />
                 <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse" aria-hidden="true" />
               </div>
               <div>
