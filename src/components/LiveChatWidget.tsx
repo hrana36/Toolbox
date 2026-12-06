@@ -231,6 +231,7 @@ export default function LiveChatWidget() {
   const [selectedProvider, setSelectedProvider] = useState<string>('auto');
   const [activeModelName, setActiveModelName] = useState<string>('');
   const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
+  const [gifPlayCount, setGifPlayCount] = useState<number>(0);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 1,
@@ -243,6 +244,10 @@ export default function LiveChatWidget() {
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    setGifPlayCount((c) => c + 1);
+  }, [pathname]);
 
   useEffect(() => {
     if (isOpen) {
@@ -598,6 +603,9 @@ export default function LiveChatWidget() {
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
+        onMouseEnter={() => {
+          if (!isOpen) setGifPlayCount((c) => c + 1);
+        }}
         aria-expanded={isOpen}
         aria-controls="ops-live-chat-panel"
         aria-label="Toggle Live Agent"
@@ -610,9 +618,9 @@ export default function LiveChatWidget() {
           </span>
         ) : (
           <img
-            src="/live-agent-btn.gif"
+            src={`/live-agent-btn.gif?p=${gifPlayCount}`}
             alt={lang === 'en' ? 'Live Agent' : 'লাইভ এজেন্ট'}
-            className="w-28 h-auto object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
+            className="w-[168px] h-auto object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
           />
         )}
       </button>
