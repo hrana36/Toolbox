@@ -22,6 +22,12 @@ export default function FAQ() {
     { question: t('faq.question8'), answer: t('faq.answer8') },
     { question: t('faq.question9'), answer: t('faq.answer9') },
     { question: t('faq.question10'), answer: t('faq.answer10') },
+    { question: t('faq.question11'), answer: t('faq.answer11') },
+    { question: t('faq.question12'), answer: t('faq.answer12') },
+    { question: t('faq.question13'), answer: t('faq.answer13') },
+    { question: t('faq.question14'), answer: t('faq.answer14') },
+    { question: t('faq.question15'), answer: t('faq.answer15') },
+    { question: t('faq.question16'), answer: t('faq.answer16') },
     { question: t('faq.question4'), answer: t('faq.answer4') }
   ];
 

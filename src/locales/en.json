@@ -79,6 +79,18 @@
     "answer9": "I manage tickets inside PSA platforms (Autotask PSA, ConnectWise Manage) from initiation to resolution. I categorize issues, prioritize them based on SLA urgency, and document troubleshooting steps.",
     "question10": "What is your approach to backup validation and data protection?",
     "answer10": "I deploy and configure automated backup systems such as Acronis Cyber Protect, SaaS backup, and BCDR backup. I perform daily checks on backup status, define retention policies, and run regular validation drills (restoring files/directories) to ensure data integrity and disaster recovery readiness.",
+    "question11": "What is your immediate containment runbook for a compromised endpoint or M365 account?",
+    "answer11": "For a compromised endpoint, I isolate the host immediately via EDR (SentinelOne / Datto EDR) to sever lateral movement while preserving volatile forensics. For an M365/Entra ID account, I revoke active refresh tokens, reset credentials, disable suspicious inbox forwarding rules, audit OAuth app consents, and review sign-in logs before restoring access.",
+    "question12": "How do you manage email security and phishing defense across client tenants?",
+    "answer12": "I administer Graphus and Barracuda Email Protection to quarantine malicious payloads, enforce SPF/DKIM/DMARC alignment, and block lookalike domain spoofing. I pair technical controls with scheduled phishing simulations and targeted training campaigns in BullPhish ID.",
+    "question13": "How do you audit identity permissions and detect privilege escalation paths in cloud environments?",
+    "answer13": "I use Microsoft Graph REST APIs and graph-theoretic / formal verification tooling to audit Entra ID and multi-cloud IAM roles. This surfaces permanent Global Admin assignments, over-privileged service principals, stale guest accounts, and indirect escalation chains so least-privilege can be enforced.",
+    "question14": "How do you centralize logs and tune SIEM alerts to reduce false positives?",
+    "answer14": "I ingest Windows Event Logs, Sysmon telemetry, Linux auditd, and firewall syslogs into Wazuh / ELK Stack pipelines. By normalizing fields and correlating parent-child process anomalies with identity context, I suppress noisy baseline alerts and escalate high-confidence threats.",
+    "question15": "How do you design network segmentation and firewall policies to prevent lateral movement?",
+    "answer15": "I separate management, server, workstation, and IoT/guest traffic into dedicated VLANs behind stateful firewalls (pfSense/OPNsense) with default-deny inter-VLAN rules. Remote access is routed over encrypted VPN tunnels with MFA, and IDS/IPS signatures (Suricata/Snort) monitor for anomalous scanning.",
+    "question16": "What is your workflow for vulnerability scanning and remediation?",
+    "answer16": "I run scheduled credentialed scans using Nessus or OpenVAS, prioritize findings by CVSS score, exploitability, and asset criticality, and automate remediation via Ansible playbooks or RMM deployment scripts—followed by verification rescans and documentation in IT Glue.",
     "tab_title": "Rana | Operations Runbooks"
   },
   "contact": {
