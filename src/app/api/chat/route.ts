@@ -154,6 +154,26 @@ async function callAnthropic(apiKey: string, systemPrompt: string, messages: Inc
   return data?.content?.[0]?.text?.trim() || '';
 }
 
+export async function GET() {
+  const configuredProviders = [
+    process.env.GROQ_API_KEY ? 'groq' : null,
+    process.env.OPENROUTER_API_KEY ? 'openrouter' : null,
+    process.env.NVIDIA_API_KEY ? 'nvidia' : null,
+    process.env.DEEPSEEK_API_KEY ? 'deepseek' : null,
+    process.env.KIMI_API_KEY ? 'kimi' : null,
+    process.env.ZAI_API_KEY ? 'zai' : null,
+    process.env.GEMINI_API_KEY ? 'gemini' : null,
+    process.env.OPENAI_API_KEY ? 'openai' : null,
+    process.env.ANTHROPIC_API_KEY ? 'anthropic' : null
+  ].filter(Boolean);
+
+  return NextResponse.json({
+    ok: true,
+    configuredProviders,
+    preferred: process.env.LLM_PROVIDER || null
+  });
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
