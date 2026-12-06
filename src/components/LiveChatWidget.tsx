@@ -601,10 +601,10 @@ export default function LiveChatWidget() {
         aria-expanded={isOpen}
         aria-controls="ops-live-chat-panel"
         aria-label="Toggle Live Agent"
-        className="ml-auto block rounded-xl overflow-hidden border border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.3)] hover:shadow-[0_0_26px_rgba(34,211,238,0.5)] hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400"
+        className="ml-auto block bg-transparent border-0 p-0 hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-xl"
       >
         {isOpen ? (
-          <span className="flex items-center gap-2 bg-slate-950/95 px-4 py-2 text-cyan-400 font-mono text-xs font-bold tracking-wider">
+          <span className="flex items-center gap-2 bg-slate-950/95 border border-cyan-400/50 rounded-full px-4 py-2 text-cyan-400 font-mono text-xs font-bold tracking-wider shadow-[0_0_18px_rgba(34,211,238,0.28)]">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
             {lang === 'en' ? 'CLOSE' : 'বন্ধ করুন'}
           </span>
@@ -612,7 +612,7 @@ export default function LiveChatWidget() {
           <img
             src="/live-agent-btn.gif"
             alt={lang === 'en' ? 'Live Agent' : 'লাইভ এজেন্ট'}
-            className="w-40 h-auto object-cover block"
+            className="w-28 h-auto object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
           />
         )}
       </button>
