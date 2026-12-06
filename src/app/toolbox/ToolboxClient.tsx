@@ -128,7 +128,7 @@ function ToolboxContent() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
 
   // Security & Cryptography States
-  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl'>('ip');
+  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping'>('ip');
   const [pwdLength, setPwdLength] = useState(16);
   const [pwdNumbers, setPwdNumbers] = useState(true);
   const [pwdSymbols, setPwdSymbols] = useState(true);
@@ -144,6 +144,13 @@ function ToolboxContent() {
   const [sslError, setSslError] = useState('');
   const [sslLoading, setSslLoading] = useState(false);
   const [sslPemInput, setSslPemInput] = useState('');
+  const [pingHost, setPingHost] = useState('cloudflare.com');
+  const [pingPort, setPingPort] = useState('443');
+  const [pingIntervalSec, setPingIntervalSec] = useState(2);
+  const [pingRunning, setPingRunning] = useState(false);
+  const [pingLogs, setPingLogs] = useState<
+    { seq: number; time: string; host: string; port: number; reachable: boolean; latencyMs: number | null; error?: string }[]
+  >([]);
 
   // Math & Calculator States
   const [mathSubTab, setMathSubTab] = useState<'gpa' | 'emi' | 'pct' | 'land' | 'sci_calc' | 'age'>('gpa');
@@ -204,7 +211,7 @@ function ToolboxContent() {
           if (['ats_checker', 'word_to_pdf', 'jpg_to_pdf', 'merge', 'split', 'organize'].includes(sub)) setPdfSubTab(sub as any);
           break;
         case 'security':
-          if (['ip', 'dns', 'pwd', 'hash', 'cipher', 'ssl'].includes(sub)) setSecuritySubTab(sub as any);
+          if (['ip', 'dns', 'pwd', 'hash', 'cipher', 'ssl', 'ping'].includes(sub)) setSecuritySubTab(sub as any);
           break;
       }
     }
@@ -294,6 +301,54 @@ function ToolboxContent() {
       setDnsLoading(false);
     }
   };
+
+  const executePingProbe = async (targetHost: string, targetPort: string) => {
+    const cleanHost = targetHost.trim();
+    if (!cleanHost) return;
+    const portNum = Number(targetPort) || 443;
+    const timestamp = new Date().toLocaleTimeString();
+    try {
+      const res = await fetch(
+        `/api/ping?host=${encodeURIComponent(cleanHost)}&port=${encodeURIComponent(String(portNum))}`,
+        { cache: 'no-store' }
+      );
+      const data = await res.json();
+      setPingLogs((prev) => [
+        {
+          seq: (prev[0]?.seq || 0) + 1,
+          time: timestamp,
+          host: data.host || cleanHost,
+          port: data.port || portNum,
+          reachable: Boolean(data.reachable),
+          latencyMs: typeof data.latencyMs === 'number' ? data.latencyMs : null,
+          error: data.error
+        },
+        ...prev.slice(0, 29)
+      ]);
+    } catch (e: any) {
+      setPingLogs((prev) => [
+        {
+          seq: (prev[0]?.seq || 0) + 1,
+          time: timestamp,
+          host: cleanHost,
+          port: portNum,
+          reachable: false,
+          latencyMs: null,
+          error: e?.message || 'Probe failed'
+        },
+        ...prev.slice(0, 29)
+      ]);
+    }
+  };
+
+  useEffect(() => {
+    if (!pingRunning) return;
+    executePingProbe(pingHost, pingPort);
+    const id = setInterval(() => {
+      executePingProbe(pingHost, pingPort);
+    }, pingIntervalSec * 1000);
+    return () => clearInterval(id);
+  }, [pingRunning, pingHost, pingPort, pingIntervalSec]);
 
   const handleFetchSsl = async () => {
     if (!sslDomain.trim()) return;
@@ -2991,6 +3046,12 @@ function ToolboxContent() {
                 >
                   {t('security.sub_ssl')}
                 </button>
+                <button
+                  onClick={() => setSecuritySubTab('ping')}
+                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ping' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  PING MONITOR
+                </button>
               </div>
 
               {/* IP Lookup block */}
@@ -3321,6 +3382,129 @@ function ToolboxContent() {
                   )}
                 </div>
               )}
+
+              {/* Ping Monitor */}
+              {securitySubTab === 'ping' && (() => {
+                const validLatencies = pingLogs.filter((l) => l.reachable && l.latencyMs !== null).map((l) => l.latencyMs as number);
+                const latestLog = pingLogs[0];
+                const avgLatency = validLatencies.length > 0 ? Math.round(validLatencies.reduce((a, b) => a + b, 0) / validLatencies.length) : null;
+                const minLatency = validLatencies.length > 0 ? Math.min(...validLatencies) : null;
+                const maxLatency = validLatencies.length > 0 ? Math.max(...validLatencies) : null;
+                const lossPct = pingLogs.length > 0 ? Math.round(((pingLogs.length - validLatencies.length) / pingLogs.length) * 100) : 0;
+
+                return (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                      <div className="md:col-span-2 flex flex-col space-y-1.5">
+                        <label className="text-xs font-mono text-slate-400">TARGET HOST / IP</label>
+                        <input
+                          type="text"
+                          value={pingHost}
+                          onChange={(e) => setPingHost(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && executePingProbe(pingHost, pingPort)}
+                          placeholder="e.g. cloudflare.com or 8.8.8.8"
+                          className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 font-mono"
+                        />
+                      </div>
+                      <div className="flex flex-col space-y-1.5">
+                        <label className="text-xs font-mono text-slate-400">TCP PORT</label>
+                        <select
+                          value={pingPort}
+                          onChange={(e) => setPingPort(e.target.value)}
+                          className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400/50 font-mono"
+                        >
+                          <option value="443">443 (HTTPS)</option>
+                          <option value="80">80 (HTTP)</option>
+                          <option value="53">53 (DNS)</option>
+                          <option value="22">22 (SSH)</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-col space-y-1.5">
+                        <label className="text-xs font-mono text-slate-400">INTERVAL</label>
+                        <select
+                          value={pingIntervalSec}
+                          onChange={(e) => setPingIntervalSec(Number(e.target.value))}
+                          className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400/50 font-mono"
+                        >
+                          <option value={2}>2s</option>
+                          <option value={5}>5s</option>
+                          <option value={10}>10s</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => setPingRunning((prev) => !prev)}
+                        className={`px-5 py-2 text-xs font-mono border rounded transition-all ${
+                          pingRunning
+                            ? 'bg-red-500/10 border-red-400/60 text-red-400 hover:bg-red-500/20'
+                            : 'bg-emerald-500/10 border-emerald-400/60 text-emerald-400 hover:bg-emerald-500/20'
+                        }`}
+                      >
+                        {pingRunning ? 'STOP MONITOR' : 'START MONITOR'}
+                      </button>
+                      <button
+                        onClick={() => executePingProbe(pingHost, pingPort)}
+                        className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-4 py-2 rounded transition-all"
+                      >
+                        SINGLE PING
+                      </button>
+                      <button
+                        onClick={() => { setPingRunning(false); setPingLogs([]); }}
+                        className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 text-xs font-mono px-4 py-2 rounded transition-all"
+                      >
+                        CLEAR
+                      </button>
+                    </div>
+
+                    {/* Telemetry Summary Cards */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs">
+                      <div className="bg-slate-950 border border-slate-800 rounded p-3">
+                        <div className="text-slate-500 text-[10px]">STATUS</div>
+                        <div className={`text-sm font-bold mt-1 ${latestLog ? (latestLog.reachable ? 'text-emerald-400' : 'text-red-400') : 'text-slate-400'}`}>
+                          {latestLog ? (latestLog.reachable ? 'ONLINE' : 'TIMEOUT') : (pingRunning ? 'PROBING...' : 'IDLE')}
+                        </div>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded p-3">
+                        <div className="text-slate-500 text-[10px]">CURRENT RTT</div>
+                        <div className="text-sm font-bold text-cyan-400 mt-1">
+                          {latestLog?.latencyMs !== null && latestLog?.latencyMs !== undefined ? `${latestLog.latencyMs} ms` : '---'}
+                        </div>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded p-3">
+                        <div className="text-slate-500 text-[10px]">AVG / MIN / MAX</div>
+                        <div className="text-sm font-bold text-slate-200 mt-1">
+                          {avgLatency !== null ? `${avgLatency} / ${minLatency} / ${maxLatency} ms` : '---'}
+                        </div>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded p-3">
+                        <div className="text-slate-500 text-[10px]">PACKET LOSS</div>
+                        <div className={`text-sm font-bold mt-1 ${lossPct > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+                          {pingLogs.length > 0 ? `${lossPct}% (${validLatencies.length}/${pingLogs.length})` : '0%'}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Live Probe Log */}
+                    {pingLogs.length > 0 && (
+                      <div className="bg-slate-950 border border-slate-800 rounded p-3 font-mono text-xs max-h-60 overflow-y-auto space-y-1.5">
+                        <div className="text-cyan-400 mb-2">// TCP LATENCY PROBE STREAM ({pingHost}:{pingPort})</div>
+                        {pingLogs.map((log) => (
+                          <div key={log.seq} className="flex items-center justify-between border-b border-slate-900 pb-1 last:border-b-0">
+                            <span className="text-slate-500">[{log.time}] #{log.seq} {log.host}:{log.port}</span>
+                            {log.reachable ? (
+                              <span className="text-emerald-400 font-bold">{log.latencyMs} ms OK</span>
+                            ) : (
+                              <span className="text-red-400">{log.error || 'TIMEOUT'}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
             </div>
           )}
