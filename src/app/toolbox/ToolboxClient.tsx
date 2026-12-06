@@ -79,8 +79,12 @@ function ToolboxContent() {
   const [textResult, setTextResult] = useState('');
   const [ipInput, setIpInput] = useState('');
   const [ipDetails, setIpDetails] = useState<any>(null);
+  const [ipLoading, setIpLoading] = useState(false);
   const [dnsInput, setDnsInput] = useState('');
   const [dnsDetails, setDnsDetails] = useState<any>(null);
+  const [dnsLoading, setDnsLoading] = useState(false);
+  const [dnsError, setDnsError] = useState('');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   
   // PDF states
   const [pdfSubTab, setPdfSubTab] = useState<'ats_checker' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>('ats_checker');
@@ -224,32 +228,71 @@ function ToolboxContent() {
     }
   };
 
+  const copyWithFeedback = (text: string, key: string) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 1800);
+  };
+
   const handleIpLookup = async () => {
-    if (!ipInput.trim()) return;
+    const target = ipInput.trim();
+    setIpLoading(true);
     try {
-      const res = await fetch(`https://ipapi.co/${ipInput.trim()}/json/`);
+      const endpoint = target
+        ? `https://ipapi.co/${encodeURIComponent(target)}/json/`
+        : 'https://ipapi.co/json/';
+      const res = await fetch(endpoint);
       const data = await res.json();
       if (data.error) {
-        setIpDetails({ error: true, reason: data.reason });
+        setIpDetails({ error: true, reason: data.reason || 'Invalid IP address.' });
       } else {
         setIpDetails(data);
       }
     } catch (e) {
       setIpDetails({ error: true, reason: 'Failed to query IP database.' });
+    } finally {
+      setIpLoading(false);
     }
   };
 
-  const handleDnsLookup = () => {
-    if (!dnsInput.trim()) return;
-    // Simulate premium terminal-style DNS query output
-    setDnsDetails({
-      host: dnsInput.trim(),
-      a: ['104.21.32.110', '172.67.140.18'],
-      aaaa: ['2606:4700:3030::ac43:8c12', '2606:4700:3036::6815:206e'],
-      mx: ['10 mail.protection.outlook.com.'],
-      txt: ['v=spf1 include:spf.protection.outlook.com -all', 'google-site-verification=xyz123'],
-      ns: ['ns1.cloudflare.com', 'ns2.cloudflare.com']
-    });
+  const handleDnsLookup = async () => {
+    const domain = dnsInput.trim().replace(/^https?:\/\//i, '').split('/')[0];
+    if (!domain) return;
+    setDnsLoading(true);
+    setDnsError('');
+    setDnsDetails(null);
+    try {
+      const recordTypes = ['A', 'AAAA', 'MX', 'TXT', 'NS'] as const;
+      const results = await Promise.all(
+        recordTypes.map(async (type) => {
+          const res = await fetch(
+            `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}`
+          );
+          if (!res.ok) throw new Error(`DNS query failed (${res.status})`);
+          const json = await res.json();
+          const answers: string[] = Array.isArray(json.Answer)
+            ? json.Answer.map((ans: any) => String(ans.data).replace(/^"|"$/g, ''))
+            : [];
+          return [type.toLowerCase(), answers] as const;
+        })
+      );
+      const mapped = Object.fromEntries(results);
+      setDnsDetails({
+        host: domain,
+        a: mapped.a || [],
+        aaaa: mapped.aaaa || [],
+        mx: mapped.mx || [],
+        txt: mapped.txt || [],
+        ns: mapped.ns || []
+      });
+    } catch (e: any) {
+      setDnsError(e?.message || 'Failed to resolve DNS records via DoH.');
+    } finally {
+      setDnsLoading(false);
+    }
   };
 
   const handleFetchSsl = async () => {
@@ -1090,9 +1133,11 @@ function ToolboxContent() {
     let chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
     if (pwdNumbers) chars += '0123456789';
     if (pwdSymbols) chars += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+    const array = new Uint32Array(pwdLength);
+    crypto.getRandomValues(array);
     let result = '';
     for (let i = 0; i < pwdLength; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
+      result += chars.charAt(array[i] % chars.length);
     }
     setPwdResult(result);
   };
@@ -1339,12 +1384,10 @@ function ToolboxContent() {
                             style={{ backgroundColor: col }}
                           ></div>
                           <span
-                            onClick={() => {
-                              navigator.clipboard.writeText(col);
-                            }}
+                            onClick={() => copyWithFeedback(col, `color-${idx}`)}
                             className="text-xs font-mono text-slate-400 hover:text-cyan-400 cursor-pointer"
                           >
-                            {col} 📋
+                            {copiedKey === `color-${idx}` ? 'COPIED ✓' : `${col} 📋`}
                           </span>
                         </div>
                       ))}
@@ -2960,14 +3003,16 @@ function ToolboxContent() {
                         type="text"
                         value={ipInput}
                         onChange={(e) => setIpInput(e.target.value)}
-                        placeholder="e.g. 8.8.8.8 (Leave empty for current IP)"
+                        onKeyDown={(e) => e.key === 'Enter' && handleIpLookup()}
+                        placeholder="e.g. 8.8.8.8 (Leave empty for your public IP)"
                         className="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 font-mono"
                       />
                       <button
                         onClick={handleIpLookup}
-                        className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-5 py-2 rounded transition-all"
+                        disabled={ipLoading}
+                        className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-5 py-2 rounded transition-all disabled:opacity-50"
                       >
-                        QUERY
+                        {ipLoading ? 'QUERYING...' : 'QUERY'}
                       </button>
                     </div>
                   </div>
@@ -3001,37 +3046,49 @@ function ToolboxContent() {
                         type="text"
                         value={dnsInput}
                         onChange={(e) => setDnsInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleDnsLookup()}
                         placeholder="e.g. google.com"
                         className="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 font-mono"
                       />
                       <button
                         onClick={handleDnsLookup}
-                        className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-5 py-2 rounded transition-all"
+                        disabled={dnsLoading}
+                        className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-5 py-2 rounded transition-all disabled:opacity-50"
                       >
-                        RESOLVE
+                        {dnsLoading ? 'RESOLVING...' : 'RESOLVE'}
                       </button>
                     </div>
                   </div>
 
+                  {dnsError && (
+                    <div className="p-3 bg-red-950/20 border border-red-500/30 rounded text-xs font-mono text-red-400">
+                      {dnsError}
+                    </div>
+                  )}
+
                   {dnsDetails && (
                     <div className="mt-4 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs space-y-2">
-                      <div className="text-cyan-400">// DIG / NSLOOKUP SIMULATION FOR {dnsDetails.host.toUpperCase()}</div>
+                      <div className="text-cyan-400">// LIVE DNS-OVER-HTTPS RECORDS FOR {dnsDetails.host.toUpperCase()}</div>
                       <div className="grid grid-cols-1 gap-2 text-slate-300">
                         <div>
                           <span className="text-slate-500 font-bold block mb-0.5">A RECORDS (IPv4)</span>
-                          {dnsDetails.a.map((rec: string) => <div key={rec} className="pl-3">{rec}</div>)}
+                          {dnsDetails.a.length > 0 ? dnsDetails.a.map((rec: string, i: number) => <div key={i} className="pl-3">{rec}</div>) : <div className="pl-3 text-slate-600">No records found</div>}
                         </div>
                         <div>
                           <span className="text-slate-500 font-bold block mb-0.5">AAAA RECORDS (IPv6)</span>
-                          {dnsDetails.aaaa.map((rec: string) => <div key={rec} className="pl-3">{rec}</div>)}
+                          {dnsDetails.aaaa.length > 0 ? dnsDetails.aaaa.map((rec: string, i: number) => <div key={i} className="pl-3">{rec}</div>) : <div className="pl-3 text-slate-600">No records found</div>}
                         </div>
                         <div>
                           <span className="text-slate-500 font-bold block mb-0.5">MX RECORDS</span>
-                          {dnsDetails.mx.map((rec: string) => <div key={rec} className="pl-3">{rec}</div>)}
+                          {dnsDetails.mx.length > 0 ? dnsDetails.mx.map((rec: string, i: number) => <div key={i} className="pl-3">{rec}</div>) : <div className="pl-3 text-slate-600">No records found</div>}
                         </div>
                         <div>
                           <span className="text-slate-500 font-bold block mb-0.5">TXT RECORDS</span>
-                          {dnsDetails.txt.map((rec: string) => <div key={rec} className="pl-3">{rec}</div>)}
+                          {dnsDetails.txt.length > 0 ? dnsDetails.txt.map((rec: string, i: number) => <div key={i} className="pl-3 break-all">{rec}</div>) : <div className="pl-3 text-slate-600">No records found</div>}
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-bold block mb-0.5">NS RECORDS</span>
+                          {dnsDetails.ns.length > 0 ? dnsDetails.ns.map((rec: string, i: number) => <div key={i} className="pl-3">{rec}</div>) : <div className="pl-3 text-slate-600">No records found</div>}
                         </div>
                       </div>
                     </div>
@@ -3083,12 +3140,10 @@ function ToolboxContent() {
                     <div className="mt-4 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs flex justify-between items-center break-all">
                       <span className="text-emerald-400 select-all font-bold">{pwdResult}</span>
                       <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(pwdResult);
-                        }}
-                        className="text-slate-500 hover:text-cyan-400 text-xs ml-4"
+                        onClick={() => copyWithFeedback(pwdResult, 'pwd')}
+                        className="text-slate-500 hover:text-cyan-400 text-xs ml-4 shrink-0"
                       >
-                        COPY 📋
+                        {copiedKey === 'pwd' ? 'COPIED ✓' : 'COPY 📋'}
                       </button>
                     </div>
                   )}
@@ -3125,9 +3180,17 @@ function ToolboxContent() {
                     </button>
                   </div>
                   {hashResult && (
-                    <div className="mt-4 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs break-all">
-                      <div className="text-slate-500 mb-1">// {hashAlgo} HASH CHECKSUM</div>
-                      <div className="text-cyan-400 font-bold">{hashResult}</div>
+                    <div className="mt-4 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs break-all flex justify-between items-start gap-4">
+                      <div>
+                        <div className="text-slate-500 mb-1">// {hashAlgo} HASH CHECKSUM</div>
+                        <div className="text-cyan-400 font-bold select-all">{hashResult}</div>
+                      </div>
+                      <button
+                        onClick={() => copyWithFeedback(hashResult, 'hash')}
+                        className="text-slate-500 hover:text-cyan-400 text-xs shrink-0 mt-1"
+                      >
+                        {copiedKey === 'hash' ? 'COPIED ✓' : 'COPY 📋'}
+                      </button>
                     </div>
                   )}
                 </div>
@@ -3146,6 +3209,7 @@ function ToolboxContent() {
                           type="text"
                           value={sslDomain}
                           onChange={(e) => setSslDomain(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && handleFetchSsl()}
                           placeholder="e.g. google.com"
                           className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-650 focus:outline-none focus:border-cyan-400/50 font-mono"
                         />
