@@ -25,7 +25,19 @@ export default function About() {
           {/* Profile Section */}
           <section className="bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
             <h2 className="text-lg font-bold font-mono text-cyan-400 mb-3 uppercase tracking-wider">{t('about.section_profile')}</h2>
-            <p className="text-slate-400">{t('about.profile_desc')}</p>
+            <p className="text-slate-400">
+              {t('about.profile_desc')}{' '}
+              <a
+                href="#verified-credentials"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('verified-credentials')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="text-cyan-400 hover:text-cyan-300 font-mono underline decoration-cyan-500/40 underline-offset-4 transition-colors"
+              >
+                {t('about.profile_certs_link')} &darr;
+              </a>
+            </p>
           </section>
 
           {/* Mission Section */}
@@ -70,7 +82,7 @@ export default function About() {
           </section>
 
           {/* Certifications Section */}
-          <section className="bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
+          <section id="verified-credentials" className="scroll-mt-20 bg-slate-900/40 border border-slate-800 rounded-lg p-4 md:p-5 cyber-glow">
             <h2 className="text-lg font-bold font-mono text-emerald-400 mb-4 uppercase tracking-wider">{t('about.section_credentials')}</h2>
             <div className="space-y-2.5">
               {portfolioData.educationAndCertifications.certifications.map((cert, idx) => (
