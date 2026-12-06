@@ -12,6 +12,15 @@ type ChatMessage = {
   text: string;
   time: string;
   isMono?: boolean;
+  meta?: string;
+};
+
+type AvailableModel = {
+  provider: string;
+  model: string;
+  label: string;
+  contextLimit: number;
+  tokenPct: number | null;
 };
 
 const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
@@ -218,6 +227,9 @@ export default function LiveChatWidget() {
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+  const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
+  const [selectedProvider, setSelectedProvider] = useState<string>('auto');
+  const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 1,
@@ -237,6 +249,20 @@ export default function LiveChatWidget() {
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [messages, isTyping, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch('/api/chat')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.models)) {
+          setAvailableModels(data.models);
+        }
+      })
+      .catch(() => {
+        // Ignore when offline or blocked
+      });
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -317,20 +343,33 @@ export default function LiveChatWidget() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           lang,
+          provider: selectedProvider === 'auto' ? undefined : selectedProvider,
           messages: updatedMessages
             .slice(-10)
             .map((m) => ({ sender: m.sender, text: m.text }))
         })
       });
       const data = await res.json();
-      const replyText =
-        data?.reply && !data.fallback ? data.reply : getBotReply(trimmed, lang).text;
+      const isAi = Boolean(data?.reply && !data.fallback);
+      const replyText = isAi ? data.reply : getBotReply(trimmed, lang).text;
+      if (isAi && typeof data.tokenPct === 'number') {
+        setActiveTokenPct(data.tokenPct);
+        setAvailableModels((prev) =>
+          prev.map((m) =>
+            m.provider === data.provider ? { ...m, tokenPct: data.tokenPct } : m
+          )
+        );
+      }
+      const meta = isAi
+        ? `${data.model || data.provider}${typeof data.tokenPct === 'number' ? ` · ${data.tokenPct}% avail` : ''}`
+        : 'local-fallback';
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
           sender: 'bot',
           text: replyText,
+          meta,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -397,7 +436,7 @@ export default function LiveChatWidget() {
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
               <div>
                 <div className="text-xs font-mono font-bold text-white tracking-wide">
-                  {lang === 'en' ? 'RANA · OPS TERMINAL & CHAT' : 'রানা · অপস টার্মিনাল ও চ্যাট'}
+                  {lang === 'en' ? 'RANA · LIVE AGENT' : 'রানা · লাইভ এজেন্ট'}
                 </div>
                 <div className="text-[10px] font-mono text-emerald-400">ONLINE · guest@rana-ops:~$</div>
               </div>
@@ -413,6 +452,32 @@ export default function LiveChatWidget() {
             >
               ✕
             </button>
+          </div>
+
+          {/* Model & Token Availability Bar */}
+          <div className="px-3 py-2 bg-slate-900/50 border-b border-slate-800/80 flex items-center justify-between gap-2 font-mono text-[10px]">
+            <select
+              aria-label="Select AI Model"
+              value={selectedProvider}
+              onChange={(e) => setSelectedProvider(e.target.value)}
+              className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-cyan-500/60 truncate"
+            >
+              <option value="auto">
+                Auto ({availableModels.length > 0 ? `${availableModels.length} model${availableModels.length > 1 ? 's' : ''}` : 'Local'})
+              </option>
+              {availableModels.map((m) => (
+                <option key={m.provider} value={m.provider}>
+                  {m.label} {m.tokenPct !== null ? `(${m.tokenPct}%)` : '(Ready)'}
+                </option>
+              ))}
+            </select>
+            <span className="shrink-0 px-2 py-1 rounded border border-cyan-500/30 bg-cyan-500/5 text-cyan-400">
+              {(() => {
+                const chosen = availableModels.find((m) => m.provider === selectedProvider);
+                const pct = chosen?.tokenPct ?? activeTokenPct;
+                return pct !== null ? `${pct}% TOKENS` : availableModels.length > 0 ? 'AI READY' : 'LOCAL';
+              })()}
+            </span>
           </div>
 
           {/* Message Stream */}
@@ -436,7 +501,9 @@ export default function LiveChatWidget() {
                 >
                   {msg.text}
                 </div>
-                <span className="text-[9px] font-mono text-slate-600 mt-1">{msg.time}</span>
+                <span className="text-[9px] font-mono text-slate-600 mt-1">
+                  {msg.time}{msg.meta ? ` · ${msg.meta}` : ''}
+                </span>
               </div>
             ))}
             {isTyping && (
@@ -500,11 +567,11 @@ export default function LiveChatWidget() {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-controls="ops-live-chat-panel"
-        aria-label="Toggle Ops Terminal and Live Chat"
+        aria-label="Toggle Live Agent"
         className="ml-auto flex items-center gap-2.5 bg-slate-950/95 hover:bg-slate-900 border border-cyan-500/50 text-cyan-400 hover:text-cyan-300 px-4 py-2.5 rounded-full shadow-[0_0_18px_rgba(34,211,238,0.28)] transition-all font-mono text-xs font-bold tracking-wider focus:outline-none focus:ring-2 focus:ring-cyan-400"
       >
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-        <span>{isOpen ? (lang === 'en' ? 'CLOSE' : 'বন্ধ করুন') : (lang === 'en' ? 'LIVE CHAT / TERMINAL' : 'লাইভ চ্যাট')}</span>
+        <span>{isOpen ? (lang === 'en' ? 'CLOSE' : 'বন্ধ করুন') : (lang === 'en' ? 'LIVE AGENT' : 'লাইভ এজেন্ট')}</span>
       </button>
     </div>
   );

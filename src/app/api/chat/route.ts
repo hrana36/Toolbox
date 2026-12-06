@@ -6,6 +6,66 @@ type IncomingMessage = {
   text: string;
 };
 
+type ProviderMeta = {
+  provider: string;
+  model: string;
+  label: string;
+  contextLimit: number;
+};
+
+// Stores latest observed rate-limit token percentages per provider (from response headers)
+const providerTokenPctCache: Record<string, { pct: number; updatedAt: number }> = {};
+
+function captureRateLimitPct(provider: string, headers: Headers) {
+  const remaining = Number(headers.get('x-ratelimit-remaining-tokens'));
+  const limit = Number(headers.get('x-ratelimit-limit-tokens'));
+  if (Number.isFinite(remaining) && Number.isFinite(limit) && limit > 0) {
+    providerTokenPctCache[provider] = {
+      pct: Math.max(0, Math.min(100, Math.round((remaining / limit) * 100))),
+      updatedAt: Date.now()
+    };
+  }
+}
+
+function getConfiguredModels(): ProviderMeta[] {
+  const list: ProviderMeta[] = [];
+  if (process.env.NVIDIA_API_KEY) {
+    const model = process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
+    list.push({ provider: 'nvidia', model, label: `NVIDIA · ${model}`, contextLimit: 128000 });
+  }
+  if (process.env.GROQ_API_KEY) {
+    const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+    list.push({ provider: 'groq', model, label: `Groq · ${model}`, contextLimit: 128000 });
+  }
+  if (process.env.OPENROUTER_API_KEY) {
+    const model = process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free';
+    list.push({ provider: 'openrouter', model, label: `OpenRouter · ${model}`, contextLimit: 128000 });
+  }
+  if (process.env.DEEPSEEK_API_KEY) {
+    const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
+    list.push({ provider: 'deepseek', model, label: `DeepSeek · ${model}`, contextLimit: 64000 });
+  }
+  if (process.env.KIMI_API_KEY) {
+    const model = process.env.KIMI_MODEL || 'moonshot-v1-8k';
+    list.push({ provider: 'kimi', model, label: `Kimi · ${model}`, contextLimit: 8192 });
+  }
+  if (process.env.ZAI_API_KEY) {
+    const model = process.env.ZAI_MODEL || 'glm-4.5-flash';
+    list.push({ provider: 'zai', model, label: `Z.ai · ${model}`, contextLimit: 128000 });
+  }
+  if (process.env.GEMINI_API_KEY) {
+    list.push({ provider: 'gemini', model: 'gemini-2.5-flash', label: 'Gemini · gemini-2.5-flash', contextLimit: 1000000 });
+  }
+  if (process.env.OPENAI_API_KEY) {
+    const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    list.push({ provider: 'openai', model, label: `OpenAI · ${model}`, contextLimit: 128000 });
+  }
+  if (process.env.ANTHROPIC_API_KEY) {
+    list.push({ provider: 'anthropic', model: 'claude-3-5-haiku-latest', label: 'Anthropic · claude-3-5-haiku-latest', contextLimit: 200000 });
+  }
+  return list;
+}
+
 function buildSystemPrompt(lang: string): string {
   const experienceSummary = portfolioData.experience
     .map(
@@ -91,12 +151,13 @@ async function callGemini(apiKey: string, systemPrompt: string, messages: Incomi
 }
 
 async function callOpenAICompatible(
+  provider: string,
   url: string,
   apiKey: string,
   model: string,
   systemPrompt: string,
   messages: IncomingMessage[]
-) {
+): Promise<{ text: string; usageTokens: number | null }> {
   const formatted = [
     { role: 'system', content: systemPrompt },
     ...messages.map((m) => ({
@@ -119,11 +180,17 @@ async function callOpenAICompatible(
     })
   });
 
+  captureRateLimitPct(provider, res.headers);
+
   if (!res.ok) {
     throw new Error(`LLM API error (${res.status})`);
   }
   const data = await res.json();
-  return data?.choices?.[0]?.message?.content?.trim() || '';
+  const usageTokens = typeof data?.usage?.total_tokens === 'number' ? data.usage.total_tokens : null;
+  return {
+    text: data?.choices?.[0]?.message?.content?.trim() || '',
+    usageTokens
+  };
 }
 
 async function callAnthropic(apiKey: string, systemPrompt: string, messages: IncomingMessage[]) {
@@ -155,22 +222,38 @@ async function callAnthropic(apiKey: string, systemPrompt: string, messages: Inc
 }
 
 export async function GET() {
-  const configuredProviders = [
-    process.env.GROQ_API_KEY ? 'groq' : null,
-    process.env.OPENROUTER_API_KEY ? 'openrouter' : null,
-    process.env.NVIDIA_API_KEY ? 'nvidia' : null,
-    process.env.DEEPSEEK_API_KEY ? 'deepseek' : null,
-    process.env.KIMI_API_KEY ? 'kimi' : null,
-    process.env.ZAI_API_KEY ? 'zai' : null,
-    process.env.GEMINI_API_KEY ? 'gemini' : null,
-    process.env.OPENAI_API_KEY ? 'openai' : null,
-    process.env.ANTHROPIC_API_KEY ? 'anthropic' : null
-  ].filter(Boolean);
+  const models = getConfiguredModels();
+
+  // Check OpenRouter credit percentage if configured
+  if (process.env.OPENROUTER_API_KEY && !providerTokenPctCache.openrouter) {
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/auth/key', {
+        headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` }
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const limit = json?.data?.limit;
+        const remaining = json?.data?.limit_remaining;
+        if (typeof limit === 'number' && typeof remaining === 'number' && limit > 0) {
+          providerTokenPctCache.openrouter = {
+            pct: Math.max(0, Math.min(100, Math.round((remaining / limit) * 100))),
+            updatedAt: Date.now()
+          };
+        }
+      }
+    } catch {
+      // Ignore if OpenRouter credit check is unavailable
+    }
+  }
 
   return NextResponse.json({
     ok: true,
-    configuredProviders,
-    preferred: process.env.LLM_PROVIDER || null
+    configuredProviders: models.map((m) => m.provider),
+    preferred: process.env.LLM_PROVIDER || null,
+    models: models.map((m) => ({
+      ...m,
+      tokenPct: providerTokenPctCache[m.provider]?.pct ?? null
+    }))
   });
 }
 
@@ -179,6 +262,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const messages: IncomingMessage[] = Array.isArray(body?.messages) ? body.messages.slice(-10) : [];
     const lang = body?.lang === 'bn' ? 'bn' : 'en';
+    const requestedProvider = typeof body?.provider === 'string' ? body.provider.toLowerCase() : '';
 
     if (messages.length === 0) {
       return NextResponse.json({ error: 'Messages are required' }, { status: 400 });
@@ -193,84 +277,114 @@ export async function POST(request: Request) {
     const zaiKey = process.env.ZAI_API_KEY;
     const openaiKey = process.env.OPENAI_API_KEY;
     const anthropicKey = process.env.ANTHROPIC_API_KEY;
-    const preferred = process.env.LLM_PROVIDER?.toLowerCase();
+    const preferred = requestedProvider || process.env.LLM_PROVIDER?.toLowerCase();
 
     const systemPrompt = buildSystemPrompt(lang);
 
-    const providers: { name: string; run: () => Promise<string> }[] = [];
-    if (groqKey) {
+    const providers: {
+      name: string;
+      model: string;
+      contextLimit: number;
+      run: () => Promise<{ text: string; usageTokens: number | null }>;
+    }[] = [];
+
+    if (nvidiaKey) {
+      const model = process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
       providers.push({
-        name: 'groq',
+        name: 'nvidia',
+        model,
+        contextLimit: 128000,
         run: () =>
           callOpenAICompatible(
+            'nvidia',
+            'https://integrate.api.nvidia.com/v1/chat/completions',
+            nvidiaKey,
+            model,
+            systemPrompt,
+            messages
+          )
+      });
+    }
+    if (groqKey) {
+      const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+      providers.push({
+        name: 'groq',
+        model,
+        contextLimit: 128000,
+        run: () =>
+          callOpenAICompatible(
+            'groq',
             'https://api.groq.com/openai/v1/chat/completions',
             groqKey,
-            process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+            model,
             systemPrompt,
             messages
           )
       });
     }
     if (openrouterKey) {
+      const model = process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free';
       providers.push({
         name: 'openrouter',
+        model,
+        contextLimit: 128000,
         run: () =>
           callOpenAICompatible(
+            'openrouter',
             'https://openrouter.ai/api/v1/chat/completions',
             openrouterKey,
-            process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
-            systemPrompt,
-            messages
-          )
-      });
-    }
-    if (nvidiaKey) {
-      providers.push({
-        name: 'nvidia',
-        run: () =>
-          callOpenAICompatible(
-            'https://integrate.api.nvidia.com/v1/chat/completions',
-            nvidiaKey,
-            process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct',
+            model,
             systemPrompt,
             messages
           )
       });
     }
     if (deepseekKey) {
+      const model = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
       providers.push({
         name: 'deepseek',
+        model,
+        contextLimit: 64000,
         run: () =>
           callOpenAICompatible(
+            'deepseek',
             'https://api.deepseek.com/v1/chat/completions',
             deepseekKey,
-            process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+            model,
             systemPrompt,
             messages
           )
       });
     }
     if (kimiKey) {
+      const model = process.env.KIMI_MODEL || 'moonshot-v1-8k';
       providers.push({
         name: 'kimi',
+        model,
+        contextLimit: 8192,
         run: () =>
           callOpenAICompatible(
+            'kimi',
             'https://api.moonshot.cn/v1/chat/completions',
             kimiKey,
-            process.env.KIMI_MODEL || 'moonshot-v1-8k',
+            model,
             systemPrompt,
             messages
           )
       });
     }
     if (zaiKey) {
+      const model = process.env.ZAI_MODEL || 'glm-4.5-flash';
       providers.push({
         name: 'zai',
+        model,
+        contextLimit: 128000,
         run: () =>
           callOpenAICompatible(
+            'zai',
             'https://api.z.ai/api/paas/v4/chat/completions',
             zaiKey,
-            process.env.ZAI_MODEL || 'glm-4.5-flash',
+            model,
             systemPrompt,
             messages
           )
@@ -279,17 +393,23 @@ export async function POST(request: Request) {
     if (geminiKey) {
       providers.push({
         name: 'gemini',
-        run: () => callGemini(geminiKey, systemPrompt, messages)
+        model: 'gemini-2.5-flash',
+        contextLimit: 1000000,
+        run: async () => ({ text: await callGemini(geminiKey, systemPrompt, messages), usageTokens: null })
       });
     }
     if (openaiKey) {
+      const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
       providers.push({
         name: 'openai',
+        model,
+        contextLimit: 128000,
         run: () =>
           callOpenAICompatible(
+            'openai',
             'https://api.openai.com/v1/chat/completions',
             openaiKey,
-            process.env.OPENAI_MODEL || 'gpt-4o-mini',
+            model,
             systemPrompt,
             messages
           )
@@ -298,7 +418,9 @@ export async function POST(request: Request) {
     if (anthropicKey) {
       providers.push({
         name: 'anthropic',
-        run: () => callAnthropic(anthropicKey, systemPrompt, messages)
+        model: 'claude-3-5-haiku-latest',
+        contextLimit: 200000,
+        run: async () => ({ text: await callAnthropic(anthropicKey, systemPrompt, messages), usageTokens: null })
       });
     }
 
@@ -312,12 +434,21 @@ export async function POST(request: Request) {
 
     let reply = '';
     let activeProvider = '';
+    let activeModel = '';
+    let contextRemainingPct: number | null = null;
     for (const p of providers) {
       try {
         const result = await p.run();
-        if (result) {
-          reply = result;
+        if (result.text) {
+          reply = result.text;
           activeProvider = p.name;
+          activeModel = p.model;
+          if (result.usageTokens !== null) {
+            contextRemainingPct = Math.max(
+              0,
+              Math.min(100, Math.round(((p.contextLimit - result.usageTokens) / p.contextLimit) * 100))
+            );
+          }
           break;
         }
       } catch {
@@ -329,7 +460,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ fallback: true, reason: 'All configured providers failed or returned empty' });
     }
 
-    return NextResponse.json({ reply, provider: activeProvider });
+    return NextResponse.json({
+      reply,
+      provider: activeProvider,
+      model: activeModel,
+      tokenPct: providerTokenPctCache[activeProvider]?.pct ?? contextRemainingPct
+    });
   } catch (err: any) {
     return NextResponse.json(
       { fallback: true, error: err?.message || 'LLM request failed' },
