@@ -48,6 +48,7 @@ export const portfolioData = {
     {
       role: 'Administrator, IT Operations Center',
       company: 'Gildan',
+      companyUrl: 'https://gildancorp.com',
       location: 'Dhaka, Bangladesh · On-site',
       period: 'Sep 2026 – Present',
       achievements: [
@@ -63,6 +64,7 @@ export const portfolioData = {
     {
       role: 'Support Engineer',
       company: 'Techants Solutions',
+      companyUrl: 'https://techants.com.au',
       location: 'Australia · Remote',
       period: 'Feb 2024 – Aug 2026',
       achievements: [
@@ -77,6 +79,7 @@ export const portfolioData = {
     {
       role: 'Support Engineer',
       company: 'COBAIT',
+      companyUrl: 'https://cobait.com',
       location: 'Dhaka, Bangladesh · Hybrid',
       period: 'Oct 2022 – Dec 2023',
       achievements: [
@@ -91,6 +94,7 @@ export const portfolioData = {
     {
       role: 'Associate',
       company: 'Quantanite',
+      companyUrl: 'https://www.quantanite.com',
       location: 'Dhaka, Bangladesh · On-site',
       period: 'Jan 2021 – Sep 2022',
       achievements: [

@@ -41,7 +41,21 @@ export default function About() {
               {portfolioData.experience.map((exp, idx) => (
                 <div key={idx} className="border-l-2 border-cyan-500/40 pl-4 space-y-1.5">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <h3 className="font-mono font-bold text-white text-sm">{exp.role} — <span className="text-cyan-400">{exp.company}</span></h3>
+                    <h3 className="font-mono font-bold text-white text-sm">
+                      {exp.role} —{' '}
+                      {exp.companyUrl ? (
+                        <a
+                          href={exp.companyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-cyan-400 hover:text-cyan-300 underline decoration-cyan-500/40 underline-offset-4 transition-colors"
+                        >
+                          {exp.company} &#8599;
+                        </a>
+                      ) : (
+                        <span className="text-cyan-400">{exp.company}</span>
+                      )}
+                    </h3>
                     <span className="font-mono text-[11px] text-slate-500">{exp.period}</span>
                   </div>
                   <div className="font-mono text-[11px] text-slate-500">{exp.location}</div>
