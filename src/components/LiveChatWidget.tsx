@@ -234,7 +234,7 @@ export default function LiveChatWidget() {
     {
       id: 1,
       sender: 'bot',
-      text: 'Ops Terminal & Live Chat ready. Ask a question or type "help" for terminal commands.',
+      text: 'Welcome to Cyber Deck | AI-powered space where you can learn & build anything',
       time: 'NOW'
     }
   ]);
