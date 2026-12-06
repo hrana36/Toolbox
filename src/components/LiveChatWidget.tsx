@@ -428,17 +428,24 @@ export default function LiveChatWidget() {
           role="dialog"
           aria-modal="false"
           aria-label="Ops Terminal and Live Chat"
-          className="mb-3 w-80 sm:w-96 bg-slate-950/95 backdrop-blur-md border border-cyan-500/40 rounded-xl shadow-[0_0_25px_rgba(34,211,238,0.2)] overflow-hidden flex flex-col"
+          className="mb-3 w-80 sm:w-96 bg-slate-950/95 backdrop-blur-xl border border-cyan-400/40 rounded-2xl shadow-[0_0_35px_rgba(34,211,238,0.25)] overflow-hidden flex flex-col"
         >
           {/* Header */}
-          <div className="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+          <div className="px-4 py-3 bg-gradient-to-r from-slate-900 via-cyan-950/50 to-slate-900 border-b border-cyan-500/20 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+                <span className="text-sm" aria-hidden="true">⚡</span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse" aria-hidden="true" />
+              </div>
               <div>
-                <div className="text-xs font-mono font-bold text-white tracking-wide">
+                <div className="text-xs font-mono font-bold text-white tracking-wider">
                   {lang === 'en' ? 'RANA · LIVE AGENT' : 'রানা · লাইভ এজেন্ট'}
                 </div>
-                <div className="text-[10px] font-mono text-emerald-400">ONLINE · guest@rana-ops:~$</div>
+                <div className="text-[10px] font-mono text-emerald-400 flex items-center gap-1.5">
+                  <span>ONLINE</span>
+                  <span className="text-slate-600">•</span>
+                  <span className="text-cyan-400/80">guest@rana-ops:~$</span>
+                </div>
               </div>
             </div>
             <button
@@ -448,19 +455,19 @@ export default function LiveChatWidget() {
                 launcherRef.current?.focus();
               }}
               aria-label="Close terminal and live chat"
-              className="text-slate-400 hover:text-white font-mono text-xs px-2 py-1 rounded hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              className="text-slate-400 hover:text-white font-mono text-xs w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800/80 border border-transparent hover:border-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400"
             >
               ✕
             </button>
           </div>
 
           {/* Model & Token Availability Bar */}
-          <div className="px-3 py-2 bg-slate-900/50 border-b border-slate-800/80 flex items-center justify-between gap-2 font-mono text-[10px]">
+          <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/80 flex items-center justify-between gap-2 font-mono text-[10px]">
             <select
               aria-label="Select AI Model"
               value={selectedProvider}
               onChange={(e) => setSelectedProvider(e.target.value)}
-              className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-cyan-500/60 truncate"
+              className="flex-1 min-w-0 bg-slate-950/90 border border-slate-800 rounded-md px-2.5 py-1 text-slate-200 focus:outline-none focus:border-cyan-400/60 truncate"
             >
               <option value="auto">
                 Auto ({availableModels.length > 0 ? `${availableModels.length} model${availableModels.length > 1 ? 's' : ''}` : 'Local'})
@@ -471,7 +478,7 @@ export default function LiveChatWidget() {
                 </option>
               ))}
             </select>
-            <span className="shrink-0 px-2 py-1 rounded border border-cyan-500/30 bg-cyan-500/5 text-cyan-400">
+            <span className="shrink-0 px-2.5 py-1 rounded-md border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 font-bold tracking-wider shadow-[0_0_10px_rgba(34,211,238,0.12)]">
               {(() => {
                 const chosen = availableModels.find((m) => m.provider === selectedProvider);
                 const pct = chosen?.tokenPct ?? activeTokenPct;
@@ -483,32 +490,46 @@ export default function LiveChatWidget() {
           {/* Message Stream */}
           <div
             aria-live="polite"
-            className="p-3 h-72 overflow-y-auto space-y-3 text-xs"
+            className="p-3.5 h-72 overflow-y-auto space-y-3 text-xs bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.06),_transparent_70%)]"
           >
             {messages.map((msg) => (
               <div
                 key={msg.id}
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
-                <div
-                  className={`max-w-[90%] rounded-lg px-3 py-2 whitespace-pre-wrap leading-relaxed ${
-                    msg.isMono ? 'font-mono text-[11px]' : ''
-                  } ${
-                    msg.sender === 'user'
-                      ? 'bg-cyan-600/25 border border-cyan-500/40 text-slate-100'
-                      : 'bg-slate-900 border border-slate-800 text-slate-300'
-                  }`}
-                >
-                  {msg.text}
-                </div>
-                <span className="text-[9px] font-mono text-slate-600 mt-1">
+                {msg.id === 1 && msg.sender === 'bot' ? (
+                  <div className="w-full rounded-xl p-3.5 bg-gradient-to-br from-cyan-500/15 via-slate-900/95 to-emerald-500/10 border border-cyan-400/40 shadow-[0_0_20px_rgba(34,211,238,0.14)] space-y-1.5">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400">
+                      // CYBER DECK AI CONCIERGE
+                    </div>
+                    <div className="text-sm font-bold text-white leading-snug">
+                      Welcome to <span className="text-cyan-300">Cyber Deck</span>
+                    </div>
+                    <div className="text-xs text-slate-300 leading-relaxed">
+                      AI-powered space where you can <span className="text-emerald-300 font-medium">learn &amp; build anything</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className={`max-w-[90%] rounded-xl px-3.5 py-2.5 whitespace-pre-wrap leading-relaxed ${
+                      msg.isMono ? 'font-mono text-[11px]' : ''
+                    } ${
+                      msg.sender === 'user'
+                        ? 'bg-gradient-to-r from-cyan-600/30 to-cyan-500/20 border border-cyan-400/50 text-white shadow-[0_0_12px_rgba(34,211,238,0.12)]'
+                        : 'bg-slate-900/90 border border-slate-800 text-slate-200'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                )}
+                <span className="text-[9px] font-mono text-slate-500 mt-1 px-0.5">
                   {msg.time}{msg.meta ? ` · ${msg.meta}` : ''}
                 </span>
               </div>
             ))}
             {isTyping && (
               <div className="flex items-start">
-                <div className="bg-slate-900 border border-slate-800 text-cyan-400 rounded-lg px-3 py-2 font-mono text-[11px] animate-pulse">
+                <div className="bg-slate-900/90 border border-cyan-500/30 text-cyan-400 rounded-xl px-3.5 py-2 font-mono text-[11px] animate-pulse">
                   executing...
                 </div>
               </div>
@@ -517,13 +538,13 @@ export default function LiveChatWidget() {
           </div>
 
           {/* Quick Chips */}
-          <div className="px-3 pb-2 flex flex-wrap gap-1.5 border-t border-slate-900 pt-2">
+          <div className="px-3 py-2 flex flex-wrap items-center gap-1.5 border-t border-slate-800/80 bg-slate-900/40">
             {quickPrompts.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => sendMessage(chip)}
-                className="text-[10px] font-mono px-2 py-1 rounded border border-slate-800 bg-slate-900/70 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-400 transition-colors focus:outline-none focus:ring-1 focus:ring-cyan-400"
+                className="text-[10px] font-mono px-2.5 py-1 rounded-full border border-slate-700/80 bg-slate-900/90 hover:border-cyan-400/60 hover:bg-cyan-500/10 text-slate-300 hover:text-cyan-300 transition-all hover:shadow-[0_0_10px_rgba(34,211,238,0.2)] focus:outline-none focus:ring-1 focus:ring-cyan-400"
               >
                 {chip}
               </button>
@@ -531,15 +552,15 @@ export default function LiveChatWidget() {
             <Link
               href="/contact"
               onClick={() => setIsOpen(false)}
-              className="text-[10px] font-mono px-2 py-1 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors ml-auto focus:outline-none focus:ring-1 focus:ring-emerald-400"
+              className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition-all ml-auto focus:outline-none focus:ring-1 focus:ring-emerald-400"
             >
               {lang === 'en' ? 'Hire Me →' : 'যোগাযোগ →'}
             </Link>
           </div>
 
           {/* Command / Chat Input */}
-          <form onSubmit={handleSubmit} className="p-2.5 border-t border-slate-800 bg-slate-900/60 flex items-center gap-2">
-            <span className="text-emerald-400 font-mono text-xs select-none" aria-hidden="true">$</span>
+          <form onSubmit={handleSubmit} className="p-2.5 border-t border-slate-800 bg-slate-950/90 flex items-center gap-2">
+            <span className="text-emerald-400 font-mono text-xs select-none pl-1" aria-hidden="true">$</span>
             <input
               ref={inputRef}
               type="text"
@@ -548,11 +569,11 @@ export default function LiveChatWidget() {
               onKeyDown={handleInputKeyDown}
               aria-label="Terminal command or chat message"
               placeholder={lang === 'en' ? 'Ask or type command (help)...' : 'প্রশ্ন বা কমান্ড লিখুন (help)...'}
-              className="flex-1 bg-slate-950 border border-slate-800 focus:border-cyan-500 rounded px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-600 outline-none font-mono"
+              className="flex-1 bg-slate-900/80 border border-slate-800 focus:border-cyan-400 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none font-mono transition-colors"
             />
             <button
               type="submit"
-              className="bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-mono font-bold px-3 py-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              className="bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-950 text-xs font-mono font-bold px-3.5 py-1.5 rounded-lg transition-all shadow-[0_0_12px_rgba(34,211,238,0.3)] focus:outline-none focus:ring-2 focus:ring-cyan-400"
             >
               {lang === 'en' ? 'RUN' : 'পাঠান'}
             </button>
