@@ -128,7 +128,7 @@ function ToolboxContent() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
 
   // Security & Cryptography States
-  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping'>('ip');
+  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping'>('ping');
   const [pwdLength, setPwdLength] = useState(16);
   const [pwdNumbers, setPwdNumbers] = useState(true);
   const [pwdSymbols, setPwdSymbols] = useState(true);
@@ -3017,6 +3017,12 @@ function ToolboxContent() {
               {/* Security Subtabs */}
               <div className="flex space-x-2 border-b border-slate-900 pb-2 overflow-x-auto scrollbar-none whitespace-nowrap">
                 <button
+                  onClick={() => setSecuritySubTab('ping')}
+                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ping' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  PING MONITOR
+                </button>
+                <button
                   onClick={() => { setSecuritySubTab('ip'); setIpInput(''); setIpDetails(null); }}
                   className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ip' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
@@ -3045,12 +3051,6 @@ function ToolboxContent() {
                   className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ssl' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('security.sub_ssl')}
-                </button>
-                <button
-                  onClick={() => setSecuritySubTab('ping')}
-                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ping' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
-                >
-                  PING MONITOR
                 </button>
               </div>
 
