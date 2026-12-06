@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import { I18nProvider } from '@/locales/i18n';
 import Header from '@/components/Header';
 import LiveChatWidget from '@/components/LiveChatWidget';
+import { Analytics } from '@vercel/analytics/next';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -24,6 +25,7 @@ export default function RootLayout({
           <Header />
           {children}
           <LiveChatWidget />
+          <Analytics />
         </body>
       </html>
     </I18nProvider>
