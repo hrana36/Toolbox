@@ -149,7 +149,7 @@ export default function About() {
               href="/contact" 
               className="bg-cyan-600 hover:bg-cyan-700 text-white font-mono text-xs px-6 py-3 rounded border border-cyan-500/30 transition-colors tracking-widest uppercase inline-block cyber-glow"
             >
-              {lang === 'en' ? 'Hire Me' : 'হায়ার মি'}
+              {lang === 'en' ? 'Hire Me' : 'যোগাযোগ করুন'}
             </Link>
           </div>
         </div>

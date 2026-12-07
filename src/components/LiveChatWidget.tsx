@@ -251,7 +251,7 @@ export default function LiveChatWidget() {
       id: 1,
       sender: 'bot',
       text: 'Welcome to Cyber Deck | AI-powered space where you can learn & build anything',
-      time: 'NOW'
+      time: ''
     }
   ]);
 
@@ -555,7 +555,7 @@ export default function LiveChatWidget() {
                 availableModels.length <= 1 ? 'opacity-70 cursor-not-allowed' : ''
               }`}
             >
-              <option value="auto">Auto</option>
+              <option value="auto">{lang === 'en' ? 'Auto' : 'অটো'}</option>
               {availableModels.length > 1 &&
                 availableModels.map((m) => (
                   <option key={m.provider} value={m.provider}>
@@ -567,7 +567,9 @@ export default function LiveChatWidget() {
               {(() => {
                 const chosen = availableModels.find((m) => m.provider === selectedProvider);
                 const pct = chosen?.tokenPct ?? activeTokenPct;
-                return pct !== null ? `${pct}% LEFT` : availableModels.length > 0 ? 'AUTO' : 'LOCAL';
+                if (pct !== null) return lang === 'en' ? `${pct}% LEFT` : `${pct}% বাকি`;
+                if (availableModels.length > 0) return lang === 'en' ? 'AUTO' : 'অটো';
+                return lang === 'en' ? 'LOCAL' : 'লোকাল';
               })()}
             </span>
           </div>
@@ -585,13 +587,21 @@ export default function LiveChatWidget() {
                 {msg.id === 1 && msg.sender === 'bot' ? (
                   <div className="w-full rounded-xl p-3.5 bg-gradient-to-br from-cyan-500/15 via-slate-900/95 to-emerald-500/10 border border-cyan-400/40 shadow-[0_0_20px_rgba(34,211,238,0.14)] space-y-1.5">
                     <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400">
-                      // CYBER DECK AI CONCIERGE
+                      {lang === 'en' ? '// CYBER DECK AI CONCIERGE' : '// সাইবার ডেক এআই অ্যাসিস্ট্যান্ট'}
                     </div>
                     <div className="text-sm font-bold text-white leading-snug">
-                      Welcome to <span className="text-cyan-300">Cyber Deck</span>
+                      {lang === 'en' ? (
+                        <>Welcome to <span className="text-cyan-300">Cyber Deck</span></>
+                      ) : (
+                        <><span className="text-cyan-300">সাইবার ডেক</span>-এ স্বাগতম</>
+                      )}
                     </div>
                     <div className="text-xs text-slate-300 leading-relaxed">
-                      AI-powered space where you can <span className="text-emerald-300 font-medium">learn &amp; build anything</span>
+                      {lang === 'en' ? (
+                        <>AI-powered space where you can <span className="text-emerald-300 font-medium">learn &amp; build anything</span></>
+                      ) : (
+                        <>এআই-চালিত প্ল্যাটফর্ম, যেখানে আপনি <span className="text-emerald-300 font-medium">যেকোনো কিছু শিখতে ও তৈরি করতে পারেন</span></>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -608,14 +618,14 @@ export default function LiveChatWidget() {
                   </div>
                 )}
                 <span className="text-[9px] font-mono text-slate-500 mt-1 px-0.5">
-                  {msg.time}
+                  {msg.time || (lang === 'en' ? 'NOW' : 'এখনই')}
                 </span>
               </div>
             ))}
             {isTyping && (
               <div className="flex items-start">
                 <div className="bg-slate-900/90 border border-cyan-500/30 text-cyan-400 rounded-xl px-3.5 py-2 font-mono text-[11px] animate-pulse">
-                  executing...
+                  {lang === 'en' ? 'executing...' : 'উত্তর তৈরি হচ্ছে...'}
                 </div>
               </div>
             )}

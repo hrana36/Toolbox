@@ -53,7 +53,7 @@ export default function Header() {
             href="/contact"
             className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-mono font-bold px-4 py-1.5 rounded transition-all shadow-[0_0_12px_rgba(34,211,238,0.4)] hover:shadow-[0_0_18px_rgba(34,211,238,0.6)]"
           >
-            {lang === 'en' ? 'Hire Me' : 'হায়ার মি'}
+            {lang === 'en' ? 'Hire Me' : 'যোগাযোগ করুন'}
           </Link>
           <button 
             onClick={toggleLang} 
@@ -118,7 +118,7 @@ export default function Header() {
               onClick={() => setIsOpen(false)}
               className="block w-full text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-mono font-bold py-2.5 rounded transition-all shadow-[0_0_12px_rgba(34,211,238,0.4)]"
             >
-              {lang === 'en' ? 'Hire Me' : 'হায়ার মি'}
+              {lang === 'en' ? 'Hire Me' : 'যোগাযোগ করুন'}
             </Link>
           </div>
         </div>
