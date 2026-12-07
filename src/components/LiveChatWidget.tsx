@@ -568,7 +568,7 @@ export default function LiveChatWidget() {
                   </div>
                 )}
                 <span className="text-[9px] font-mono text-slate-500 mt-1 px-0.5">
-                  {msg.time}{msg.meta ? ` · ${msg.meta}` : ''}
+                  {msg.time}
                 </span>
               </div>
             ))}
@@ -580,27 +580,6 @@ export default function LiveChatWidget() {
               </div>
             )}
             <div ref={endRef} />
-          </div>
-
-          {/* Quick Chips */}
-          <div className="px-3 py-2 flex flex-wrap items-center gap-1.5 border-t border-slate-800/80 bg-slate-900/40">
-            {quickPrompts.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => sendMessage(chip)}
-                className="text-[10px] font-mono px-2.5 py-1 rounded-full border border-slate-700/80 bg-slate-900/90 hover:border-cyan-400/60 hover:bg-cyan-500/10 text-slate-300 hover:text-cyan-300 transition-all hover:shadow-[0_0_10px_rgba(34,211,238,0.2)] focus:outline-none focus:ring-1 focus:ring-cyan-400"
-              >
-                {chip}
-              </button>
-            ))}
-            <Link
-              href="/contact"
-              onClick={() => setIsOpen(false)}
-              className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition-all ml-auto focus:outline-none focus:ring-1 focus:ring-emerald-400"
-            >
-              {lang === 'en' ? 'Hire Me →' : 'যোগাযোগ →'}
-            </Link>
           </div>
 
           {/* Command / Chat Input */}
