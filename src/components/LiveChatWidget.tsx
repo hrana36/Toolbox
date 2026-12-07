@@ -514,8 +514,8 @@ export default function LiveChatWidget() {
             <div className="flex items-center gap-3">
               <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)] shrink-0">
                 <img
-                  src="/tom-avatar.jpg"
-                  alt="Tom"
+                  src="/tom-avatar.gif"
+                  alt="Tomla"
                   className="w-full h-full object-cover rounded-lg"
                 />
                 <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse" aria-hidden="true" />
