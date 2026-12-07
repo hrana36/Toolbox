@@ -78,7 +78,7 @@ function isPortfolioQuery(text: string): boolean {
 async function fetchGlobalSearchContext(query: string): Promise<string> {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 450);
     const res = await fetch(
       `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`,
       { signal: controller.signal }
@@ -192,24 +192,31 @@ async function callGemini(apiKey: string, systemPrompt: string, messages: Incomi
     parts: [{ text: m.text }]
   }));
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: { temperature: 0.5, maxOutputTokens: 750 }
-      })
-    }
-  );
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.4, maxOutputTokens: 420 }
+        })
+      }
+    );
 
-  if (!res.ok) {
-    throw new Error(`Gemini API error (${res.status})`);
+    if (!res.ok) {
+      throw new Error(`Gemini API error (${res.status})`);
+    }
+    const data = await res.json();
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+  } finally {
+    clearTimeout(timer);
   }
-  const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
 }
 
 async function callOpenAICompatible(
@@ -228,31 +235,38 @@ async function callOpenAICompatible(
     }))
   ];
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model,
-      messages: formatted,
-      temperature: 0.5,
-      max_tokens: 750
-    })
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        messages: formatted,
+        temperature: 0.4,
+        max_tokens: 420
+      })
+    });
 
-  captureRateLimitPct(provider, res.headers);
+    captureRateLimitPct(provider, res.headers);
 
-  if (!res.ok) {
-    throw new Error(`LLM API error (${res.status})`);
+    if (!res.ok) {
+      throw new Error(`LLM API error (${res.status})`);
+    }
+    const data = await res.json();
+    const usageTokens = typeof data?.usage?.total_tokens === 'number' ? data.usage.total_tokens : null;
+    return {
+      text: data?.choices?.[0]?.message?.content?.trim() || '',
+      usageTokens
+    };
+  } finally {
+    clearTimeout(timer);
   }
-  const data = await res.json();
-  const usageTokens = typeof data?.usage?.total_tokens === 'number' ? data.usage.total_tokens : null;
-  return {
-    text: data?.choices?.[0]?.message?.content?.trim() || '',
-    usageTokens
-  };
 }
 
 async function callAnthropic(apiKey: string, systemPrompt: string, messages: IncomingMessage[]) {
@@ -290,7 +304,7 @@ async function probeProvider(meta: ProviderMeta): Promise<boolean> {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 2500);
   let ok = false;
   try {
     const pingMsg: IncomingMessage[] = [{ sender: 'user', text: 'Hi' }];
@@ -590,12 +604,19 @@ export async function POST(request: Request) {
       providers.sort((a, b) => (a.name === preferred ? -1 : b.name === preferred ? 1 : 0));
     }
 
+    const orderedProviders = providers.filter((p) => {
+      if (requestedProvider && p.name === requestedProvider) return true;
+      const cached = providerHealthCache[p.name];
+      return !(cached && !cached.ok && Date.now() - cached.checkedAt < HEALTH_TTL_MS);
+    });
+    const candidates = orderedProviders.length > 0 ? orderedProviders : providers;
+
     let reply = '';
     let activeProvider = '';
     let activeModel = '';
     let contextRemainingPct: number | null = null;
     const failedDuringPost: string[] = [];
-    for (const p of providers) {
+    for (const p of candidates) {
       try {
         const result = await p.run();
         if (result.text) {
