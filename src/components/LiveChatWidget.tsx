@@ -236,6 +236,7 @@ export default function LiveChatWidget() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -256,6 +257,7 @@ export default function LiveChatWidget() {
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
     setGifPlayCount((c) => c + 1);
@@ -448,6 +450,50 @@ export default function LiveChatWidget() {
     sendMessage(input);
   };
 
+  const toggleVoiceInput = () => {
+    if (typeof window === 'undefined') return;
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          sender: 'bot',
+          text:
+            lang === 'en'
+              ? 'Voice input is not supported in this browser. Please use Chrome or Edge.'
+              : 'এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে Chrome বা Edge ব্যবহার করুন।',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+      return;
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => setIsListening(false);
+    recognition.onresult = (event: any) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        setTimeout(() => inputRef.current?.focus(), 30);
+      }
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  };
+
   const quickPrompts =
     pathname?.startsWith('/toolbox')
       ? ['help', 'ping', 'neofetch', 'clear']
@@ -584,7 +630,21 @@ export default function LiveChatWidget() {
 
           {/* Command / Chat Input */}
           <form onSubmit={handleSubmit} className="p-2.5 border-t border-slate-800 bg-slate-950/90 flex items-center gap-2">
-            <span className="text-emerald-400 font-mono text-xs select-none pl-1" aria-hidden="true">$</span>
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+              title={isListening ? 'Listening... click to stop' : 'Voice input'}
+              className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center border transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
+                isListening
+                  ? 'bg-red-500/20 border-red-400 text-red-400 animate-pulse shadow-[0_0_12px_rgba(248,113,113,0.4)]'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/50'
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+            </button>
             <input
               ref={inputRef}
               type="text"
@@ -592,14 +652,17 @@ export default function LiveChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleInputKeyDown}
               aria-label="Terminal command or chat message"
-              placeholder={lang === 'en' ? 'Ask or type command (help)...' : 'প্রশ্ন বা কমান্ড লিখুন (help)...'}
-              className="flex-1 bg-slate-900/80 border border-slate-800 focus:border-cyan-400 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none font-mono transition-colors"
+              placeholder={isListening ? (lang === 'en' ? 'Listening...' : 'শুনছি...') : (lang === 'en' ? 'Ask or type command (help)...' : 'প্রশ্ন বা কমান্ড লিখুন (help)...')}
+              className="flex-1 bg-slate-900/80 border border-slate-800 focus:border-cyan-400 rounded-full px-3.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none font-mono transition-colors"
             />
             <button
               type="submit"
-              className="bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-950 text-xs font-mono font-bold px-3.5 py-1.5 rounded-lg transition-all shadow-[0_0_12px_rgba(34,211,238,0.3)] focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              aria-label={lang === 'en' ? 'Send message' : 'বার্তা পাঠান'}
+              className="w-8 h-8 shrink-0 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center transition-all shadow-[0_0_14px_rgba(37,99,235,0.45)] focus:outline-none focus:ring-2 focus:ring-blue-400"
             >
-              {lang === 'en' ? 'RUN' : 'পাঠান'}
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
             </button>
           </form>
         </div>
