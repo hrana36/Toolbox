@@ -245,6 +245,7 @@ export default function LiveChatWidget() {
   const [activeModelName, setActiveModelName] = useState<string>('');
   const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
   const [gifPlayCount, setGifPlayCount] = useState<number>(0);
+  const [avatarPlayCount, setAvatarPlayCount] = useState<number>(0);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 1,
@@ -261,6 +262,7 @@ export default function LiveChatWidget() {
 
   useEffect(() => {
     setGifPlayCount((c) => c + 1);
+    setAvatarPlayCount((c) => c + 1);
   }, [pathname]);
 
   useEffect(() => {
@@ -512,9 +514,12 @@ export default function LiveChatWidget() {
           {/* Header */}
           <div className="px-4 py-3 bg-gradient-to-r from-slate-900 via-cyan-950/50 to-slate-900 border-b border-cyan-500/20 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)] shrink-0">
+              <div
+                onMouseEnter={() => setAvatarPlayCount((c) => c + 1)}
+                className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)] shrink-0 cursor-pointer"
+              >
                 <img
-                  src="/tom-avatar.gif"
+                  src={`/tom-avatar.gif?p=${avatarPlayCount}`}
                   alt="Tomla"
                   className="w-full h-full object-cover rounded-lg"
                 />
