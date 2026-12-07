@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
 import { blogPosts } from '@/data/blog';
+import MonetizationBar from '@/components/MonetizationBar';
 
 export default function BlogPostClient({ slug }: { slug: string }) {
   const { t, lang } = useTranslation();
@@ -96,6 +97,7 @@ export default function BlogPostClient({ slug }: { slug: string }) {
             </div>
           </div>
         </article>
+        <MonetizationBar context="blog" />
       </main>
 
       <footer className="border-t border-slate-900 bg-slate-950/80 py-4 px-6 text-sm font-mono mt-6">

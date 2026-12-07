@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
 import { unicodeToBijoy, bijoyToUnicode } from '@/utils/banglaConverter';
 import { recordToolClick } from '@/data/toolsCatalog';
+import MonetizationBar from '@/components/MonetizationBar';
 
 // Lightweight PEM Certificate decoder (Extract validity dates, issuer, subject)
 function parsePemCertificate(pemText: string) {
@@ -3915,6 +3916,7 @@ function ToolboxContent() {
 
             </div>
           )}
+          <MonetizationBar context={activeTab} />
         </div>
       </main>
 
