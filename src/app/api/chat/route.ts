@@ -66,7 +66,48 @@ function getConfiguredModels(): ProviderMeta[] {
   return list;
 }
 
-function buildSystemPrompt(lang: string): string {
+function isPortfolioQuery(text: string): boolean {
+  return /\b(rana|habibur|portfolio|gildan|techants|cobait|quantanite|az-104|md-102|resume|cv|hire|contact|email|linkedin|github|certifications?|experience|projects?|toolbox|cyber deck)\b/i.test(
+    text
+  );
+}
+
+async function fetchGlobalSearchContext(query: string): Promise<string> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    const res = await fetch(
+      `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return '';
+    const data = await res.json();
+    const parts: string[] = [];
+    if (data?.AbstractText) parts.push(`Summary: ${data.AbstractText}`);
+    if (data?.Answer) parts.push(`Direct Answer: ${data.Answer}`);
+    if (Array.isArray(data?.RelatedTopics)) {
+      const topics = data.RelatedTopics.filter((t: any) => typeof t?.Text === 'string')
+        .slice(0, 3)
+        .map((t: any) => `- ${t.Text}`);
+      if (topics.length > 0) parts.push(`Related:\n${topics.join('\n')}`);
+    }
+    return parts.join('\n');
+  } catch {
+    return '';
+  }
+}
+
+function buildSystemPrompt(lang: string, includePortfolio: boolean, webContext: string): string {
+  const base = `You are a helpful, knowledgeable global AI assistant.
+Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language. Keep answers clear, concise, and helpful.`;
+
+  if (!includePortfolio) {
+    return `${base}
+Answer the user's question directly using general world knowledge${webContext ? ' and the search context below' : ''}.
+IMPORTANT: Do NOT mention Habibur Rahaman Rana, his portfolio, his projects, or his resume—the user is asking a general/global question.${webContext ? `\n\nWEB SEARCH CONTEXT:\n${webContext}` : ''}`;
+  }
+
   const experienceSummary = portfolioData.experience
     .map(
       (e) =>
@@ -290,7 +331,9 @@ export async function POST(request: Request) {
     const autoPreferred = isCodingQuery ? 'nvidia' : 'deepseek';
     const preferred = requestedProvider || autoPreferred || process.env.LLM_PROVIDER?.toLowerCase();
 
-    const systemPrompt = buildSystemPrompt(lang);
+    const portfolioMode = isPortfolioQuery(lastUserText);
+    const webContext = portfolioMode ? '' : await fetchGlobalSearchContext(lastUserText);
+    const systemPrompt = buildSystemPrompt(lang, portfolioMode, webContext);
 
     const providers: {
       name: string;
