@@ -194,22 +194,22 @@ async function callGemini(apiKey: string, systemPrompt: string, messages: Incomi
     parts: [{ text: m.text }]
   }));
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: { temperature: 0.4, maxOutputTokens: 420 }
-        })
-      }
-    );
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.4, maxOutputTokens: 750 }
+          })
+        }
+      );
 
     if (!res.ok) {
       throw new Error(`Gemini API error (${res.status})`);
@@ -238,7 +238,7 @@ async function callOpenAICompatible(
   ];
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -251,7 +251,7 @@ async function callOpenAICompatible(
         model,
         messages: formatted,
         temperature: 0.4,
-        max_tokens: 420
+        max_tokens: 750
       })
     });
 
@@ -423,7 +423,14 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const messages: IncomingMessage[] = Array.isArray(body?.messages) ? body.messages.slice(-10) : [];
+    const rawMessages: IncomingMessage[] = Array.isArray(body?.messages) ? body.messages.slice(-10) : [];
+    // Drop leading bot greeting messages (e.g. Welcome card) because Gemini, Anthropic, and strict
+    // OpenAI-compatible chat templates reject conversations that start with an assistant/model turn.
+    const firstUserIdx = rawMessages.findIndex((m) => m.sender === 'user' && m.text?.trim());
+    const messages: IncomingMessage[] =
+      firstUserIdx >= 0
+        ? rawMessages.slice(firstUserIdx).filter((m) => Boolean(m.text?.trim()))
+        : [];
     const lang = body?.lang === 'bn' ? 'bn' : 'en';
     const requestedProvider = typeof body?.provider === 'string' ? body.provider.toLowerCase() : '';
 

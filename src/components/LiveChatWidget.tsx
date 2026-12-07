@@ -321,6 +321,168 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     return { isMono: true, text: getNeofetchOutput() };
   }
 
+  // Cyber Deck suggestion chip fallbacks (used when AI API is offline or rate-limited)
+  if (/(top it, cybersecurity, cloud, and ai infrastructure news|শীর্ষ আইটি, সাইবার সিকিউরিটি, ক্লাউড এবং এআই)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? [
+              'Here are key IT & infrastructure focus areas to watch:',
+              '1. Identity & Zero Trust: Phishing-resistant MFA (FIDO2/passkeys) and conditional access hardening are top priorities across Microsoft 365 & Entra ID.',
+              '2. Cloud & Kubernetes: FinOps cost optimization, managed Kubernetes security posture (CSPM), and automated drift detection.',
+              '3. AI Infrastructure: Local/hybrid inference routing, GPU cluster observability, and strict API rate-limiting/guardrails.',
+              '',
+              'Use the chips below for Cybersecurity Alerts, Cloud & DevOps, or AI & Infra.'
+            ].join('\n')
+          : [
+              'আজকের গুরুত্বপূর্ণ আইটি ও ইনফ্রাস্ট্রাকচার আপডেট:',
+              '১. আইডেন্টিটি ও জিরো ট্রাস্ট: Microsoft 365 ও Entra ID-তে FIDO2/পাসকি ও কন্ডিশনাল অ্যাক্সেস এখন সর্বোচ্চ অগ্রাধিকার পাচ্ছে।',
+              '২. ক্লাউড ও Kubernetes: ক্লাউড খরচ কমানো (FinOps), কন্টেইনার সিকিউরিটি ও অটোমেটেড কনফিগারেশন মনিটরিং।',
+              '৩. এআই ইনফ্রাস্ট্রাকচার: হাইব্রিড এআই রাউটিং, API রেট-লিমিটিং ও ডেটা প্রাইভেসি গার্ডরেইল।',
+              '',
+              'বিস্তারিত জানতে নিচের চিপগুলো ব্যবহার করুন।'
+            ].join('\n')
+    };
+  }
+
+  if (/(critical cves, vulnerabilities, and cybersecurity|গুরুত্বপূর্ণ cve, ভালনারেবিলিটি)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? [
+              'Cybersecurity Priority Checklist:',
+              '• Patch internet-facing VPNs, firewalls, and edge appliances immediately upon vendor advisories.',
+              '• Monitor CISA KEV (Known Exploited Vulnerabilities) for active zero-day exploitation.',
+              '• Enforce least-privilege RBAC, disable legacy auth (SMTP/IMAP basic auth), and audit privileged Entra ID / AD roles weekly.'
+            ].join('\n')
+          : [
+              'সাইবার সিকিউরিটি অগ্রাধিকার তালিকা:',
+              '• ইন্টারনেট-ফেসিং VPN, ফায়ারওয়াল ও এজ ডিভাইস দ্রুত প্যাচ করুন।',
+              '• সক্রিয় জিরো-ডে হামলার জন্য CISA KEV তালিকা নিয়মিত পর্যবেক্ষণ করুন।',
+              '• Least-Privilege RBAC চালু রাখুন এবং পুরোনো বেসিক অথেনটিকেশন বন্ধ করুন।'
+            ].join('\n')
+    };
+  }
+
+  if (/(aws, azure, kubernetes, and devops|aws, azure, kubernetes এবং devops)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? [
+              'Cloud & DevOps Key Trends:',
+              '• Azure & AWS: Greater adoption of Infrastructure-as-Code (Terraform/Bicep) with policy-as-code guardrails.',
+              '• Kubernetes: Gateway API replacing legacy Ingress controllers and wider use of eBPF-based networking/observability (Cilium).',
+              '• CI/CD: OIDC keyless authentication from GitHub Actions to cloud providers instead of static secrets.'
+            ].join('\n')
+          : [
+              'ক্লাউড ও DevOps-এর মূল ধারা:',
+              '• Azure ও AWS: Terraform/Bicep দিয়ে Infrastructure-as-Code এবং অটোমেটেড পলিসি যাচাই।',
+              '• Kubernetes: পুরোনো Ingress-এর বদলে Gateway API এবং eBPF ভিত্তিক মনিটরিং (Cilium)।',
+              '• CI/CD: স্ট্যাটিক সিক্রেট কী-এর বদলে GitHub Actions থেকে OIDC কী-লেস অথেনটিকেশন।'
+            ].join('\n')
+    };
+  }
+
+  if (/(ai tools and it infrastructure|এআই টুলস ও আইটি ইনফ্রাস্ট্রাকচারে)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? [
+              'AI & Infrastructure Highlights:',
+              '• Multi-provider AI gateways with automatic fallback, latency routing, and token budget tracking.',
+              '• Automated incident triage (AIOps) correlating logs, alerts, and recent deployments.',
+              '• Strict PII redaction and local/client-side processing for sensitive enterprise data.'
+            ].join('\n')
+          : [
+              'এআই ও ইনফ্রাস্ট্রাকচারের উল্লেখযোগ্য দিক:',
+              '• অটোমেটিক ফলব্যাক ও টোকেন বাজেট ট্র্যাকিংসহ মাল্টি-প্রোভাইডার এআই গেটওয়ে।',
+              '• লগ ও অ্যালার্ট বিশ্লেষণ করে দ্রুত সমস্যা শনাক্ত করার জন্য AIOps অটোমেশন।',
+              '• সংবেদনশীল তথ্যের নিরাপত্তায় PII রিডাকশন এবং লোকাল/ক্লায়েন্ট-সাইড প্রসেসিং।'
+            ].join('\n')
+    };
+  }
+
+  if (/(prepare for an it role|আইটি চাকরির প্রস্তুতিতে সাহায্য করুন)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Let’s get you ready! What target IT role are you aiming for (e.g., L1 Helpdesk, SysAdmin, Cloud Engineer, Security Analyst), and how many years of experience do you have? You can also select L1, L2, or L3 below to jump straight into a mock interview.'
+          : 'চলুন প্রস্তুতি শুরু করি! আপনি কোন আইটি পদের জন্য প্রস্তুতি নিচ্ছেন (যেমন: L1 সাপোর্ট, SysAdmin, ক্লাউড ইঞ্জিনিয়ার, সিকিউরিটি অ্যানালিস্ট) এবং আপনার কত বছরের অভিজ্ঞতা আছে? চাইলে নিচের L1, L2 বা L3 চিপে ক্লিক করে সরাসরি মক ইন্টারভিউ শুরু করতে পারেন।'
+    };
+  }
+
+  if (/(l1 it support mock interview|l1 আইটি সাপোর্ট মক ইন্টারভিউ)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'L1 Interview — Question 1:\nA remote user says they can connect to Wi-Fi and ping 8.8.8.8, but cannot open any websites by name (e.g., google.com) or reach internal company shares. Walk me through your step-by-step troubleshooting.'
+          : 'L1 ইন্টারভিউ — প্রশ্ন ১:\nএকজন রিমোট ইউজার Wi-Fi-তে কানেক্ট করতে পারছেন এবং 8.8.8.8 পিং করতে পারছেন, কিন্তু কোনো ওয়েবসাইট (যেমন google.com) বা কোম্পানির ইন্টারনাল শেয়ার খুলতে পারছেন না। আপনি ধাপে ধাপে কীভাবে সমস্যাটি সমাধান করবেন?'
+    };
+  }
+
+  if (/(l2 system & network administrator|l2 সিস্টেম ও নেটওয়ার্ক অ্যাডমিনিস্ট্রেটর)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'L2 SysAdmin — Question 1:\nUsers in one VLAN suddenly receive 169.254.x.x (APIPA) addresses after a switch port change, while other VLANs work normally. What are the most likely causes and which commands/logs do you check first?'
+          : 'L2 SysAdmin — প্রশ্ন ১:\nসুইচ পোর্ট পরিবর্তনের পর একটি নির্দিষ্ট VLAN-এর ইউজাররা হঠাৎ 169.254.x.x (APIPA) আইপি পাচ্ছে, অথচ অন্য VLAN ঠিকমতো কাজ করছে। এর সম্ভাব্য কারণ কী এবং প্রথমে কোন কমান্ড বা লগ চেক করবেন?'
+    };
+  }
+
+  if (/(l3 senior engineer|l3 সিনিয়র ইঞ্জিনিয়ার)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'L3 Deep Dive — Scenario:\nDuring peak traffic, a multi-region web app experiences intermittent 502 Bad Gateway errors and elevated DB connection wait times, even though CPU is below 40%. How do you isolate the root cause across DNS, load balancer, app pool, and database?'
+          : 'L3 ডিপ ডাইভ — সিনারিও:\nপিক আওয়ারে একটি মাল্টি-রিজিওন ওয়েব অ্যাপে CPU ৪০%-এর নিচে থাকা সত্ত্বেও মাঝে মাঝে 502 Bad Gateway এবং ডেটাবেস কানেকশন ওয়েট টাইম বেড়ে যাচ্ছে। DNS, লোড ব্যালেন্সার, অ্যাপ পুল ও ডেটাবেস জুড়ে কীভাবে রুট কজ বের করবেন?'
+    };
+  }
+
+  if (/(production it outage scenario|প্রোডাকশন আইটি আউটেজ সিনারিও)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Live Outage Lab — Incident #104:\nAlert: Production HTTPS portal is returning ERR_CERT_DATE_INVALID for external users, while internal health checks on port 8080 pass. What is your immediate triage and remediation plan?'
+          : 'লাইভ আউটেজ ল্যাব — ইনসিডেন্ট #১০৪:\nঅ্যালার্ট: বাইরের ইউজারদের জন্য প্রোডাকশন HTTPS পোর্টালে ERR_CERT_DATE_INVALID দেখাচ্ছে, কিন্তু পোর্ট 8080-এ ইন্টারনাল হেলথ চেক পাস করছে। আপনার তাৎক্ষণিক ট্রায়াজ ও সমাধান পরিকল্পনা কী?'
+    };
+  }
+
+  if (/(next interview question|পরবর্তী ইন্টারভিউ প্রশ্ন)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Next Question:\nA Linux service fails to start after a config edit, and `systemctl status` shows exit code 1. What commands do you run to inspect the exact failure reason and validate the service unit?'
+          : 'পরবর্তী প্রশ্ন:\nকনফিগারেশন এডিটের পর একটি Linux সার্ভিস স্টার্ট হচ্ছে না এবং `systemctl status` এক্সিট কোড ১ দেখাচ্ছে। আসল কারণ দেখতে এবং সার্ভিস ইউনিট যাচাই করতে কোন কমান্ডগুলো চালাবেন?'
+    };
+  }
+
+  if (/(small hint without revealing|ছোট হিন্ট দিন)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Hint: Think about the layer between IP connectivity and name resolution (DNS / DHCP Relay / IP Helper), or check logs with `journalctl -xeu <service>` and `nslookup`/`dig`.'
+          : 'হিন্ট: IP কানেক্টিভিটি ও নেম রেজোলিউশনের মাঝের স্তর (DNS / DHCP Relay / IP Helper) নিয়ে ভাবুন, অথবা `journalctl -xeu <service>` ও `nslookup`/`dig` দিয়ে যাচাই করুন।'
+    };
+  }
+
+  if (/(explain the ideal answer|আদর্শ উত্তর এবং বাস্তব কর্মক্ষেত্রের)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Ideal Approach:\n1. Verify scope (single user vs. subnet/VLAN).\n2. Check layer-by-layer: link/VLAN tagging -> DHCP/IP -> DNS resolution -> firewall/TLS.\n3. Confirm with built-in tools (`ipconfig /all`, `nslookup`, `journalctl`, `openssl s_client`) and document root cause + prevention.'
+          : 'আদর্শ পদ্ধতি:\n১. সমস্যার পরিধি যাচাই করুন (একজন ইউজার নাকি পুরো সাবনেট/VLAN)।\n২. ধাপে ধাপে চেক করুন: লিংক/VLAN ট্যাগিং -> DHCP/IP -> DNS -> ফায়ারওয়াল/TLS।\n৩. `ipconfig /all`, `nslookup`, `journalctl`, `openssl s_client` দিয়ে নিশ্চিত হয়ে রুট কজ ডকুমেন্ট করুন।'
+    };
+  }
+
+  if (/(increase the difficulty|কঠিনতার মাত্রা পরের ধাপে)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Harder Tier:\nAssume failover to the secondary DC/region also degraded because of stale DNS TTLs and split-brain state. How do you safely restore traffic without data corruption?'
+          : 'কঠিন লেভেল:\nধরুন স্টেল DNS TTL এবং স্প্লিট-ব্রেইন স্টেটের কারণে সেকেন্ডারি DC/রিজিওনে ফেইলওভারও ব্যর্থ হয়েছে। ডেটা করাপশন ছাড়াই কীভাবে নিরাপদে ট্রাফিক পুনরুদ্ধার করবেন?'
+    };
+  }
+
   // Conversational natural-language matching
   if (/(hi|hello|hey|salam|assalam|নমস্কার|হ্যালো)/.test(cmd)) {
     return {
@@ -522,6 +684,7 @@ export default function LiveChatWidget() {
           lang,
           provider: selectedProvider === 'auto' ? undefined : selectedProvider,
           messages: updatedMessages
+            .filter((m) => m.id !== 1)
             .slice(-10)
             .map((m) => ({ sender: m.sender, text: m.text }))
         })
