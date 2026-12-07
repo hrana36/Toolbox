@@ -6,11 +6,24 @@ import { useTranslation } from '@/locales/i18n';
 
 type MonetizationContext = 'pdf' | 'security' | 'dev_tools' | 'math' | 'helpers' | 'blog';
 
-const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || '';
+const BMC_URL = process.env.NEXT_PUBLIC_BMC_URL || process.env.NEXT_PUBLIC_SUPPORT_URL || '';
+const KOFI_URL = process.env.NEXT_PUBLIC_KOFI_URL || '';
+const BKASH_NUMBER = process.env.NEXT_PUBLIC_BKASH_NUMBER || '';
+const NAGAD_NUMBER = process.env.NEXT_PUBLIC_NAGAD_NUMBER || '';
+const BKASH_QR = process.env.NEXT_PUBLIC_BKASH_QR || '';
+const NAGAD_QR = process.env.NEXT_PUBLIC_NAGAD_QR || '';
 
 export default function MonetizationBar({ context = 'blog' }: { context?: MonetizationContext }) {
   const { lang } = useTranslation();
-  const [showSupportInfo, setShowSupportInfo] = useState(false);
+  const [isTipOpen, setIsTipOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopy = (value: string, id: string) => {
+    if (!value || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard.writeText(value);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const getCopy = () => {
     if (context === 'security') {
@@ -41,13 +54,13 @@ export default function MonetizationBar({ context = 'blog' }: { context?: Moneti
 
   return (
     <aside
-      aria-label={lang === 'en' ? 'Consulting and Support' : 'কনসালটেশন ও সাপোর্ট'}
+      aria-label={lang === 'en' ? 'Consulting and Support Tip Jar' : 'কনসালটেশন ও সাপোর্ট'}
       className="mt-6 rounded-xl border border-cyan-500/25 bg-gradient-to-r from-slate-900/90 via-cyan-950/20 to-slate-900/90 p-4 md:p-5 cyber-glow"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400">
-            {lang === 'en' ? '// PRO SERVICES & FREE TOOL SUPPORT' : '// প্রো সার্ভিস ও ফ্রি টুল সাপোর্ট'}
+            {lang === 'en' ? '// PRO SERVICES & FREE TOOL TIP JAR' : '// প্রো সার্ভিস ও ফ্রি টুল সাপোর্ট'}
           </div>
           <h3 className="text-sm font-bold text-white">
             {lang === 'en' ? copy.enTitle : copy.bnTitle}
@@ -65,40 +78,120 @@ export default function MonetizationBar({ context = 'blog' }: { context?: Moneti
             {lang === 'en' ? 'Book an IT / Security Fix →' : 'সার্ভিস বুক করুন →'}
           </Link>
 
-          {SUPPORT_URL ? (
-            <a
-              href={SUPPORT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-colors"
-            >
-              {lang === 'en' ? 'Support Free Tools' : 'ফ্রি টুলস সাপোর্ট করুন'}
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowSupportInfo((v) => !v)}
-              className="px-3.5 py-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-colors"
-            >
-              {lang === 'en' ? 'Support Free Tools' : 'ফ্রি টুলস সাপোর্ট করুন'}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setIsTipOpen((v) => !v)}
+            aria-expanded={isTipOpen}
+            className="px-3.5 py-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-colors"
+          >
+            {lang === 'en' ? '☕ Support Free Tools' : '☕ ফ্রি টুলস সাপোর্ট করুন'}
+          </button>
         </div>
       </div>
 
-      {!SUPPORT_URL && showSupportInfo && (
-        <div className="mt-3 pt-3 border-t border-slate-800/80 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2 font-mono">
-          <span>
+      {isTipOpen && (
+        <div className="mt-4 pt-4 border-t border-slate-800/80 space-y-3">
+          <div className="text-xs text-slate-300 font-mono">
             {lang === 'en'
-              ? 'Keep all 30+ tools ad-light & free — reach out at hrana36@gmail.com for Payoneer, Wise, or bKash support details.'
-              : 'সব ৩০+ ফ্রি টুলস চালু রাখতে সহযোগিতা করুন — Payoneer, Wise বা bKash সাপোর্টের জন্য hrana36@gmail.com-এ যোগাযোগ করুন।'}
-          </span>
-          <a
-            href="mailto:hrana36@gmail.com?subject=Support%20Free%20Toolbox"
-            className="text-cyan-400 hover:text-cyan-300 underline"
-          >
-            hrana36@gmail.com
-          </a>
+              ? 'Enjoying the zero-upload PDF, ATS, Bijoy, Land & Security tools? Support keeping them free:'
+              : 'ফ্রি পিডিএফ, ATS, বিজয়, জমির হিসাব ও সিকিউরিটি টুলস ভালো লাগলে সাপোর্ট করতে পারেন:'}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+            {/* International Tip Card (Buy Me a Coffee / Ko-fi) */}
+            <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                {lang === 'en' ? 'Global Support (Card / PayPal)' : 'আন্তর্জাতিক সাপোর্ট (কার্ড / PayPal)'}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {BMC_URL && (
+                  <a
+                    href={BMC_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition-colors"
+                  >
+                    Buy Me a Coffee ↗
+                  </a>
+                )}
+                {KOFI_URL && (
+                  <a
+                    href={KOFI_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition-colors"
+                  >
+                    Support on Ko-fi ↗
+                  </a>
+                )}
+                {!BMC_URL && !KOFI_URL && (
+                  <a
+                    href="mailto:hrana36@gmail.com?subject=Support%20Free%20Toolbox"
+                    className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-300 transition-colors"
+                  >
+                    {lang === 'en' ? 'Payoneer / Wise via Email ↗' : 'Payoneer / Wise (ইমেইল) ↗'}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* Bangladesh Tip Card (bKash / Nagad + optional QR) */}
+            <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-pink-400">
+                {lang === 'en' ? 'Bangladesh Support (bKash / Nagad)' : 'বাংলাদেশ সাপোর্ট (বিকাশ / নগদ)'}
+              </div>
+
+              {(BKASH_NUMBER || NAGAD_NUMBER || BKASH_QR || NAGAD_QR) ? (
+                <div className="space-y-2">
+                  {BKASH_NUMBER && (
+                    <div className="flex items-center justify-between gap-2 bg-slate-900/90 border border-pink-500/30 rounded px-2.5 py-1.5">
+                      <span className="text-pink-300">bKash: {BKASH_NUMBER}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(BKASH_NUMBER, 'bkash')}
+                        className="text-[10px] px-2 py-0.5 rounded bg-pink-500/20 text-pink-200 hover:bg-pink-500/30"
+                      >
+                        {copiedId === 'bkash' ? (lang === 'en' ? 'Copied!' : 'কপি হয়েছে!') : (lang === 'en' ? 'Copy' : 'কপি')}
+                      </button>
+                    </div>
+                  )}
+                  {NAGAD_NUMBER && (
+                    <div className="flex items-center justify-between gap-2 bg-slate-900/90 border border-orange-500/30 rounded px-2.5 py-1.5">
+                      <span className="text-orange-300">Nagad: {NAGAD_NUMBER}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(NAGAD_NUMBER, 'nagad')}
+                        className="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-200 hover:bg-orange-500/30"
+                      >
+                        {copiedId === 'nagad' ? (lang === 'en' ? 'Copied!' : 'কপি হয়েছে!') : (lang === 'en' ? 'Copy' : 'কপি')}
+                      </button>
+                    </div>
+                  )}
+                  {(BKASH_QR || NAGAD_QR) && (
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      {BKASH_QR && (
+                        <img src={BKASH_QR} alt="bKash QR" className="w-24 h-24 rounded border border-pink-500/30 bg-white p-1" />
+                      )}
+                      {NAGAD_QR && (
+                        <img src={NAGAD_QR} alt="Nagad QR" className="w-24 h-24 rounded border border-orange-500/30 bg-white p-1" />
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>
+                    {lang === 'en'
+                      ? 'Send Money / Tip via bKash or Nagad — contact hrana36@gmail.com for number/QR.'
+                      : 'বিকাশ বা নগদে Send Money / সাপোর্ট পাঠাতে hrana36@gmail.com-এ যোগাযোগ করুন।'}
+                  </span>
+                  <Link href="/contact" className="text-pink-300 hover:text-pink-200 underline">
+                    {lang === 'en' ? 'Request QR' : 'QR নিন'}
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </aside>
