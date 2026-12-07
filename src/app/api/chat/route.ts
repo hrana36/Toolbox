@@ -15,6 +15,9 @@ type ProviderMeta = {
 
 // Stores latest observed rate-limit token percentages per provider (from response headers)
 const providerTokenPctCache: Record<string, { pct: number; updatedAt: number }> = {};
+// Caches live health check status per provider for 5 minutes
+const providerHealthCache: Record<string, { ok: boolean; checkedAt: number }> = {};
+const HEALTH_TTL_MS = 5 * 60 * 1000;
 
 function captureRateLimitPct(provider: string, headers: Headers) {
   const remaining = Number(headers.get('x-ratelimit-remaining-tokens'));
@@ -264,8 +267,88 @@ async function callAnthropic(apiKey: string, systemPrompt: string, messages: Inc
   return data?.content?.[0]?.text?.trim() || '';
 }
 
+async function probeProvider(meta: ProviderMeta): Promise<boolean> {
+  const cached = providerHealthCache[meta.provider];
+  if (cached && Date.now() - cached.checkedAt < HEALTH_TTL_MS) {
+    return cached.ok;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  let ok = false;
+  try {
+    const pingMsg: IncomingMessage[] = [{ sender: 'user', text: 'Hi' }];
+    if (meta.provider === 'gemini' && process.env.GEMINI_API_KEY) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+        {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Hi' }] }],
+            generationConfig: { maxOutputTokens: 1 }
+          })
+        }
+      );
+      ok = res.ok;
+    } else if (meta.provider === 'anthropic' && process.env.ANTHROPIC_API_KEY) {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: meta.model,
+          max_tokens: 1,
+          messages: [{ role: 'user', content: 'Hi' }]
+        })
+      });
+      ok = res.ok;
+    } else {
+      const endpoints: Record<string, { url: string; key?: string }> = {
+        nvidia: { url: 'https://integrate.api.nvidia.com/v1/chat/completions', key: process.env.NVIDIA_API_KEY },
+        groq: { url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY },
+        openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', key: process.env.OPENROUTER_API_KEY },
+        deepseek: { url: 'https://api.deepseek.com/v1/chat/completions', key: process.env.DEEPSEEK_API_KEY },
+        kimi: { url: 'https://api.moonshot.cn/v1/chat/completions', key: process.env.KIMI_API_KEY },
+        zai: { url: 'https://api.z.ai/api/paas/v4/chat/completions', key: process.env.ZAI_API_KEY },
+        openai: { url: 'https://api.openai.com/v1/chat/completions', key: process.env.OPENAI_API_KEY }
+      };
+      const target = endpoints[meta.provider];
+      if (target?.key) {
+        const res = await fetch(target.url, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${target.key}`
+          },
+          body: JSON.stringify({
+            model: meta.model,
+            messages: pingMsg.map((m) => ({ role: 'user', content: m.text })),
+            max_tokens: 1
+          })
+        });
+        captureRateLimitPct(meta.provider, res.headers);
+        ok = res.ok;
+      }
+    }
+  } catch {
+    ok = false;
+  } finally {
+    clearTimeout(timer);
+  }
+
+  providerHealthCache[meta.provider] = { ok, checkedAt: Date.now() };
+  return ok;
+}
+
 export async function GET() {
-  const models = getConfiguredModels();
+  const allModels = getConfiguredModels();
 
   // Check OpenRouter credit percentage if configured
   if (process.env.OPENROUTER_API_KEY && !providerTokenPctCache.openrouter) {
@@ -289,11 +372,16 @@ export async function GET() {
     }
   }
 
+  const healthResults = await Promise.all(allModels.map((m) => probeProvider(m)));
+  const workingModels = allModels.filter((_, idx) => healthResults[idx]);
+  const failedProviders = allModels.filter((_, idx) => !healthResults[idx]).map((m) => m.provider);
+
   return NextResponse.json({
     ok: true,
-    configuredProviders: models.map((m) => m.provider),
+    configuredProviders: workingModels.map((m) => m.provider),
+    failedProviders,
     preferred: process.env.LLM_PROVIDER || null,
-    models: models.map((m) => ({
+    models: workingModels.map((m) => ({
       ...m,
       tokenPct: providerTokenPctCache[m.provider]?.pct ?? null
     }))
@@ -490,6 +578,7 @@ export async function POST(request: Request) {
     let activeProvider = '';
     let activeModel = '';
     let contextRemainingPct: number | null = null;
+    const failedDuringPost: string[] = [];
     for (const p of providers) {
       try {
         const result = await p.run();
@@ -497,6 +586,7 @@ export async function POST(request: Request) {
           reply = result.text;
           activeProvider = p.name;
           activeModel = p.model;
+          providerHealthCache[p.name] = { ok: true, checkedAt: Date.now() };
           if (result.usageTokens !== null) {
             contextRemainingPct = Math.max(
               0,
@@ -506,7 +596,8 @@ export async function POST(request: Request) {
           break;
         }
       } catch {
-        // Try next configured provider if one fails or hits rate limit
+        providerHealthCache[p.name] = { ok: false, checkedAt: Date.now() };
+        failedDuringPost.push(p.name);
       }
     }
 
@@ -518,6 +609,7 @@ export async function POST(request: Request) {
       reply,
       provider: activeProvider,
       model: activeModel,
+      failedProviders: failedDuringPost,
       tokenPct: providerTokenPctCache[activeProvider]?.pct ?? contextRemainingPct
     });
   } catch (err: any) {

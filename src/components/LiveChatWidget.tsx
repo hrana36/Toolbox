@@ -275,6 +275,9 @@ export default function LiveChatWidget() {
       .then((data) => {
         if (Array.isArray(data?.models)) {
           setAvailableModels(data.models);
+          if (data.models.length <= 1) {
+            setSelectedProvider('auto');
+          }
         }
       })
       .catch(() => {
@@ -373,6 +376,13 @@ export default function LiveChatWidget() {
       if (isAi) {
         if (data.provider) setActiveModelName(PROVIDER_NAMES[data.provider] || data.provider);
         else if (data.model) setActiveModelName(data.model);
+        if (Array.isArray(data.failedProviders) && data.failedProviders.length > 0) {
+          setAvailableModels((prev) => {
+            const next = prev.filter((m) => !data.failedProviders.includes(m.provider));
+            if (next.length <= 1) setSelectedProvider('auto');
+            return next;
+          });
+        }
         if (typeof data.tokenPct === 'number') {
           setActiveTokenPct(data.tokenPct);
           setAvailableModels((prev) =>
@@ -497,17 +507,21 @@ export default function LiveChatWidget() {
           {/* Model Selector Bar */}
           <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/80 flex items-center justify-between gap-2 font-mono text-[10px]">
             <select
-              aria-label="Select AI Model"
-              value={selectedProvider}
+              aria-label="Select AI Provider"
+              value={availableModels.length <= 1 ? 'auto' : selectedProvider}
+              disabled={availableModels.length <= 1}
               onChange={(e) => setSelectedProvider(e.target.value)}
-              className="flex-1 min-w-0 bg-slate-950/90 border border-slate-800 rounded-md px-2.5 py-1 text-slate-200 focus:outline-none focus:border-cyan-400/60 truncate"
+              className={`flex-1 min-w-0 bg-slate-950/90 border border-slate-800 rounded-md px-2.5 py-1 text-slate-200 focus:outline-none focus:border-cyan-400/60 truncate ${
+                availableModels.length <= 1 ? 'opacity-70 cursor-not-allowed' : ''
+              }`}
             >
               <option value="auto">Auto</option>
-              {availableModels.map((m) => (
-                <option key={m.provider} value={m.provider}>
-                  {PROVIDER_NAMES[m.provider] || m.provider}
-                </option>
-              ))}
+              {availableModels.length > 1 &&
+                availableModels.map((m) => (
+                  <option key={m.provider} value={m.provider}>
+                    {PROVIDER_NAMES[m.provider] || m.provider}
+                  </option>
+                ))}
             </select>
             <span className="shrink-0 px-2.5 py-1 rounded-md border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 font-bold tracking-wider shadow-[0_0_10px_rgba(34,211,238,0.12)]">
               {(() => {
