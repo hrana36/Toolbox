@@ -15,6 +15,155 @@ type ChatMessage = {
   meta?: string;
 };
 
+type ChipMode = 'default' | 'career' | 'interview' | 'news';
+
+type SuggestionChip = {
+  id: string;
+  label: string;
+  labelBn: string;
+  prompt?: string;
+  promptBn?: string;
+  nextMode?: ChipMode;
+};
+
+const CHIP_SETS: Record<ChipMode, SuggestionChip[]> = {
+  default: [
+    {
+      id: 'it-news',
+      label: 'Latest IT News',
+      labelBn: 'সর্বশেষ আইটি নিউজ',
+      prompt:
+        "Give me today's top IT, cybersecurity, cloud, and AI infrastructure news with brief, practical takeaways.",
+      promptBn:
+        'আজকের শীর্ষ আইটি, সাইবার সিকিউরিটি, ক্লাউড এবং এআই ইনফ্রাস্ট্রাকচারের খবর ও সংক্ষিপ্ত ব্যবহারিক বিশ্লেষণ দিন।',
+      nextMode: 'news'
+    },
+    {
+      id: 'resume-prep',
+      label: 'IT Job & Resume Prep',
+      labelBn: 'আইটি চাকরি ও সিভি প্রস্তুতি',
+      prompt:
+        'Help me prepare for an IT role—ask for my target position and experience level, then help tailor my resume bullet points, key skills, and certification roadmap.',
+      promptBn:
+        'আইটি চাকরির প্রস্তুতিতে সাহায্য করুন—আমার কাঙ্ক্ষিত পদ ও অভিজ্ঞতার স্তর জেনে নিন, এরপর সিভির বুলেট পয়েন্ট, মূল দক্ষতা ও সার্টিফিকেশন রোডম্যাপ সাজাতে সাহায্য করুন।',
+      nextMode: 'career'
+    },
+    {
+      id: 'outage-lab',
+      label: 'Live Outage Lab',
+      labelBn: 'লাইভ আউটেজ ল্যাব',
+      prompt:
+        'Simulate a real-world production IT outage scenario and guide me step-by-step as I diagnose and resolve it.',
+      promptBn:
+        'একটি বাস্তব প্রোডাকশন আইটি আউটেজ সিনারিও সিমুলেট করুন এবং ধাপে ধাপে সমস্যাটি নির্ণয় ও সমাধানে আমাকে গাইড করুন।',
+      nextMode: 'interview'
+    }
+  ],
+  career: [
+    {
+      id: 'l1-interview',
+      label: 'L1 Interview Prep',
+      labelBn: 'L1 ইন্টারভিউ প্রস্তুতি',
+      prompt:
+        'Start an L1 IT Support mock interview. Ask me one realistic troubleshooting question at a time covering networking basics, Windows/Linux, Active Directory, and ticketing, and evaluate my answer before moving to the next.',
+      promptBn:
+        'একটি L1 আইটি সাপোর্ট মক ইন্টারভিউ শুরু করুন। নেটওয়ার্কিং বেসিকস, Windows/Linux, Active Directory ও টিকিটিং বিষয়ে একসাথে একটি করে বাস্তবসম্মত ট্রাবলশুটিং প্রশ্ন করুন এবং পরের প্রশ্নে যাওয়ার আগে আমার উত্তর মূল্যায়ন করুন।',
+      nextMode: 'interview'
+    },
+    {
+      id: 'l2-interview',
+      label: 'L2 SysAdmin Prep',
+      labelBn: 'L2 SysAdmin প্রস্তুতি',
+      prompt:
+        'Start an L2 System & Network Administrator mock interview. Ask me one scenario-based question at a time on DNS/DHCP, VLANs, Group Policy, Linux permissions/services, and log analysis.',
+      promptBn:
+        'একটি L2 সিস্টেম ও নেটওয়ার্ক অ্যাডমিনিস্ট্রেটর মক ইন্টারভিউ শুরু করুন। DNS/DHCP, VLAN, Group Policy, Linux পারমিশন/সার্ভিস ও লগ বিশ্লেষণ নিয়ে একসাথে একটি করে সিনারিও-ভিত্তিক প্রশ্ন করুন।',
+      nextMode: 'interview'
+    },
+    {
+      id: 'l3-interview',
+      label: 'L3 Deep Dive',
+      labelBn: 'L3 ডিপ ডাইভ',
+      prompt:
+        'Give me an L3 Senior Engineer / Architect scenario-based interview question focused on root cause analysis, high availability, security hardening, or cloud/network infrastructure.',
+      promptBn:
+        'রুট কজ অ্যানালাইসিস, হাই অ্যাভেইলেবিলিটি, সিকিউরিটি হার্ডেনিং বা ক্লাউড/নেটওয়ার্ক ইনফ্রাস্ট্রাকচার নিয়ে একটি L3 সিনিয়র ইঞ্জিনিয়ার / আর্কিটেক্ট লেভেলের সিনারিও-ভিত্তিক ইন্টারভিউ প্রশ্ন দিন।',
+      nextMode: 'interview'
+    },
+    {
+      id: 'main-menu-career',
+      label: 'Main Menu',
+      labelBn: 'মূল মেনু',
+      nextMode: 'default'
+    }
+  ],
+  interview: [
+    {
+      id: 'next-question',
+      label: 'Next Question',
+      labelBn: 'পরবর্তী প্রশ্ন',
+      prompt: 'Give me the next interview question.',
+      promptBn: 'আমাকে পরবর্তী ইন্টারভিউ প্রশ্নটি দিন।'
+    },
+    {
+      id: 'give-hint',
+      label: 'Give Me a Hint',
+      labelBn: 'হিন্ট দিন',
+      prompt: 'Give me a small hint without revealing the full answer.',
+      promptBn: 'পুরো উত্তর না বলে আমাকে একটি ছোট হিন্ট দিন।'
+    },
+    {
+      id: 'explain-answer',
+      label: 'Explain Answer',
+      labelBn: 'উত্তর বুঝিয়ে দিন',
+      prompt: 'Explain the ideal answer and real-world best practices for this question.',
+      promptBn: 'এই প্রশ্নের আদর্শ উত্তর এবং বাস্তব কর্মক্ষেত্রের সেরা পদ্ধতিগুলো বুঝিয়ে দিন।'
+    },
+    {
+      id: 'harder-level',
+      label: 'Harder Level',
+      labelBn: 'কঠিন লেভেল',
+      prompt: 'Increase the difficulty to the next tier.',
+      promptBn: 'প্রশ্নের কঠিনতার মাত্রা পরের ধাপে বাড়িয়ে দিন।'
+    },
+    {
+      id: 'main-menu-interview',
+      label: 'Main Menu',
+      labelBn: 'মূল মেনু',
+      nextMode: 'default'
+    }
+  ],
+  news: [
+    {
+      id: 'cve-alerts',
+      label: 'Cybersecurity Alerts',
+      labelBn: 'সাইবার সতর্কতা',
+      prompt: 'Show the latest critical CVEs, vulnerabilities, and cybersecurity news.',
+      promptBn: 'সর্বশেষ গুরুত্বপূর্ণ CVE, ভালনারেবিলিটি এবং সাইবার সিকিউরিটি সতর্কতার খবর দেখান।'
+    },
+    {
+      id: 'cloud-devops',
+      label: 'Cloud & DevOps',
+      labelBn: 'ক্লাউড ও DevOps',
+      prompt: 'What are the latest updates in AWS, Azure, Kubernetes, and DevOps?',
+      promptBn: 'AWS, Azure, Kubernetes এবং DevOps-এর সর্বশেষ আপডেটগুলো কী কী?'
+    },
+    {
+      id: 'ai-infra',
+      label: 'AI & Infra',
+      labelBn: 'এআই ও ইনফ্রা',
+      prompt: 'What are the biggest new developments in AI tools and IT infrastructure?',
+      promptBn: 'এআই টুলস ও আইটি ইনফ্রাস্ট্রাকচারে সাম্প্রতিক সবচেয়ে বড় নতুন উন্নয়নগুলো কী?'
+    },
+    {
+      id: 'main-menu-news',
+      label: 'Main Menu',
+      labelBn: 'মূল মেনু',
+      nextMode: 'default'
+    }
+  ]
+};
+
 type AvailableModel = {
   provider: string;
   model: string;
@@ -246,6 +395,7 @@ export default function LiveChatWidget() {
   const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
   const [gifPlayCount, setGifPlayCount] = useState<number>(0);
   const [avatarPlayCount, setAvatarPlayCount] = useState<number>(0);
+  const [chipMode, setChipMode] = useState<ChipMode>('default');
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 1,
@@ -258,6 +408,7 @@ export default function LiveChatWidget() {
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
+  const chipBarRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
@@ -323,6 +474,7 @@ export default function LiveChatWidget() {
     if (cmd === 'clear') {
       setMessages([]);
       setInput('');
+      setChipMode('default');
       return;
     }
 
@@ -496,10 +648,19 @@ export default function LiveChatWidget() {
     recognition.start();
   };
 
-  const quickPrompts =
-    pathname?.startsWith('/toolbox')
-      ? ['help', 'ping', 'neofetch', 'clear']
-      : ['help', 'experience', 'certifications', 'neofetch'];
+  const handleChipClick = (chip: SuggestionChip) => {
+    if (isTyping) return;
+    if (chip.nextMode) {
+      setChipMode(chip.nextMode);
+      chipBarRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+    const promptToSend = lang === 'en' ? chip.prompt : chip.promptBn ?? chip.prompt;
+    if (promptToSend) {
+      sendMessage(promptToSend);
+    }
+  };
+
+  const activeChips = CHIP_SETS[chipMode];
 
   return (
     <div className="fixed bottom-5 right-5 z-50 font-sans">
@@ -632,8 +793,37 @@ export default function LiveChatWidget() {
             <div ref={endRef} />
           </div>
 
+          {/* Context-Aware Suggestion Chip Bar */}
+          <div
+            ref={chipBarRef}
+            role="toolbar"
+            aria-label={lang === 'en' ? 'Suggested prompts' : 'সাজেস্টেড প্রম্পট'}
+            onWheel={(e) => {
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.currentTarget.scrollLeft += e.deltaY;
+              }
+            }}
+            style={{ opacity: input.length > 0 ? 0.45 : 1 }}
+            className="cyber-chip-bar border-t border-slate-800/80 bg-slate-950/90"
+          >
+            {activeChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                disabled={isTyping}
+                onClick={() => handleChipClick(chip)}
+                className="cyber-chip font-mono"
+              >
+                <span className="text-[#10b981] font-bold" aria-hidden="true">
+                  &gt;
+                </span>
+                <span>{lang === 'en' ? chip.label : chip.labelBn}</span>
+              </button>
+            ))}
+          </div>
+
           {/* Command / Chat Input */}
-          <form onSubmit={handleSubmit} className="p-2.5 border-t border-slate-800 bg-slate-950/90 flex items-center gap-2">
+          <form onSubmit={handleSubmit} className="p-2.5 border-t border-slate-800/60 bg-slate-950/90 flex items-center gap-2">
             <button
               type="button"
               onClick={toggleVoiceInput}

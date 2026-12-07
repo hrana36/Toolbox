@@ -65,3 +65,59 @@ body {
   scrollbar-width: thin;
   scrollbar-color: rgba(6, 182, 212, 0.3) rgba(15, 23, 42, 0.3);
 }
+
+/* Tomla Cyber Deck horizontally scrollable suggestion chip bar */
+.cyber-chip-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  transition: opacity 150ms ease;
+}
+
+.cyber-chip-bar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.cyber-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #06121e;
+  border: 1px solid #0e3a47;
+  color: #67e8f9;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.cyber-chip:hover:not(:disabled),
+.cyber-chip:focus-visible:not(:disabled) {
+  border-color: #00d8ff;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(0, 216, 255, 0.35);
+  outline: none;
+}
+
+.cyber-chip:active:not(:disabled) {
+  border-color: #00d8ff;
+  box-shadow: 0 0 8px rgba(0, 216, 255, 0.35);
+  transform: scale(0.98);
+}
+
+.cyber-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
