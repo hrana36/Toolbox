@@ -101,9 +101,25 @@ async function fetchGlobalSearchContext(query: string): Promise<string> {
   }
 }
 
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_match, label: string, url: string) => {
+      const cleanLabel = label.replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+      const cleanUrl = url.replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+      return cleanUrl.includes(cleanLabel) || cleanLabel.includes(cleanUrl) ? url : `${label}: ${url}`;
+    })
+    .replace(/^\s*\*\s+/gm, '• ')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
 function buildSystemPrompt(lang: string, includePortfolio: boolean, webContext: string): string {
   const base = `You are a helpful, knowledgeable global AI assistant.
-Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language. Keep answers clear, concise, and helpful.`;
+Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language. Keep answers clear, concise, and helpful.
+FORMAT RULE: Output PLAIN TEXT ONLY. Do NOT use markdown symbols like **, *, ##, ###, or backticks. Use numbered lists (1. 2. 3.) or bullet points (•) and plain URLs.`;
 
   if (!includePortfolio) {
     return `${base}
@@ -606,7 +622,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({
-      reply,
+      reply: stripMarkdown(reply),
       provider: activeProvider,
       model: activeModel,
       failedProviders: failedDuringPost,

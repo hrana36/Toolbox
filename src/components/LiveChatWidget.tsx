@@ -524,17 +524,6 @@ export default function LiveChatWidget() {
                 <div className="text-xs font-mono font-bold text-white tracking-wider">
                   {lang === 'en' ? 'LIVE AGENT' : 'লাইভ এজেন্ট'}
                 </div>
-                <div className="text-[10px] font-mono text-emerald-400 truncate max-w-[210px]">
-                  {(() => {
-                    const chosen = availableModels.find((m) => m.provider === selectedProvider);
-                    const providerLabel =
-                      selectedProvider === 'auto'
-                        ? activeModelName || 'Auto'
-                        : PROVIDER_NAMES[selectedProvider] || selectedProvider;
-                    const pct = chosen?.tokenPct ?? activeTokenPct;
-                    return `${providerLabel} · ${pct !== null ? `${pct}% tokens left` : 'Ready'}`;
-                  })()}
-                </div>
               </div>
             </div>
             <button
@@ -668,32 +657,25 @@ export default function LiveChatWidget() {
         </div>
       )}
 
-      {/* Floating Launcher Button */}
-      <button
-        ref={launcherRef}
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        onMouseEnter={() => {
-          if (!isOpen) setGifPlayCount((c) => c + 1);
-        }}
-        aria-expanded={isOpen}
-        aria-controls="ops-live-chat-panel"
-        aria-label="Toggle Live Agent"
-        className="ml-auto block bg-transparent border-0 p-0 hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-xl"
-      >
-        {isOpen ? (
-          <span className="flex items-center gap-2 bg-slate-950/95 border border-cyan-400/50 rounded-full px-4 py-2 text-cyan-400 font-mono text-xs font-bold tracking-wider shadow-[0_0_18px_rgba(34,211,238,0.28)]">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-            {lang === 'en' ? 'CLOSE' : 'বন্ধ করুন'}
-          </span>
-        ) : (
+      {/* Floating Launcher Button (hidden when panel is open since header has X) */}
+      {!isOpen && (
+        <button
+          ref={launcherRef}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          onMouseEnter={() => setGifPlayCount((c) => c + 1)}
+          aria-expanded={isOpen}
+          aria-controls="ops-live-chat-panel"
+          aria-label="Open Live Agent"
+          className="ml-auto block bg-transparent border-0 p-0 hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-xl"
+        >
           <img
             src={`/live-agent-btn.gif?p=${gifPlayCount}`}
             alt={lang === 'en' ? 'Live Agent' : 'লাইভ এজেন্ট'}
             className="w-[168px] h-auto object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
           />
-        )}
-      </button>
+        </button>
+      )}
     </div>
   );
 }
