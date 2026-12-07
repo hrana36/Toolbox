@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
 import { unicodeToBijoy, bijoyToUnicode } from '@/utils/banglaConverter';
+import { recordToolClick } from '@/data/toolsCatalog';
 
 // Lightweight PEM Certificate decoder (Extract validity dates, issuer, subject)
 function parsePemCertificate(pemText: string) {
@@ -221,6 +222,36 @@ function ToolboxContent() {
       }
     }
   }, [searchParams]);
+
+  const hasMountedRef = useRef(false);
+  const lastTrackedToolRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const activeToolId =
+      activeTab === 'pdf'
+        ? pdfSubTab
+        : activeTab === 'dev_tools'
+          ? devSubTab
+          : activeTab === 'security'
+            ? securitySubTab
+            : activeTab === 'math'
+              ? mathSubTab
+              : helperSubTab;
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      const initialSub = searchParams.get('sub');
+      if (!initialSub) {
+        lastTrackedToolRef.current = activeToolId;
+        return;
+      }
+    }
+
+    if (activeToolId && activeToolId !== lastTrackedToolRef.current) {
+      lastTrackedToolRef.current = activeToolId;
+      recordToolClick(activeToolId);
+    }
+  }, [activeTab, pdfSubTab, devSubTab, securitySubTab, mathSubTab, helperSubTab, searchParams]);
 
 
 

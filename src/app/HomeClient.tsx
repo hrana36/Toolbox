@@ -4,6 +4,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
 import { portfolioData } from '@/data/portfolio';
+import {
+  getLocalToolClicks,
+  recordToolClick,
+  sortToolsByClicks,
+  ToolCatalogItem
+} from '@/data/toolsCatalog';
 
 export default function Home() {
   const { t, lang, toggleLang } = useTranslation();
@@ -12,6 +18,9 @@ export default function Home() {
   const [isEncrypted, setIsEncrypted] = useState<boolean>(false);
   const [displayText, setDisplayText] = useState('');
   const [activeTab, setActiveTab] = useState<'Endpoint' | 'Cloud' | 'SecOps' | 'Network'>('Endpoint');
+  const [topTools, setTopTools] = useState<(ToolCatalogItem & { clicks: number })[]>(() =>
+    sortToolsByClicks({}, 6)
+  );
 
   useEffect(() => {
     document.title = t('home.tab_title');
@@ -54,6 +63,27 @@ export default function Home() {
     measureLatency();
     const interval = setInterval(measureLatency, 5000);
     return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const localClicks = getLocalToolClicks();
+    setTopTools(sortToolsByClicks(localClicks, 6));
+
+    fetch('/api/tool-clicks')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.counts && typeof data.counts === 'object') {
+          const merged: Record<string, number> = { ...localClicks };
+          for (const [k, v] of Object.entries(data.counts)) {
+            const val = Number(v) || 0;
+            merged[k] = Math.max(merged[k] || 0, val);
+          }
+          setTopTools(sortToolsByClicks(merged, 6));
+        }
+      })
+      .catch(() => {
+        // Keep localStorage rankings if offline
+      });
   }, []);
 
   const heroSubText = t('home.hero_sub');
@@ -221,35 +251,39 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Internal SEO / AEO Quick Utilities Hub */}
-        <section aria-label={lang === 'en' ? 'Free Client-Side Toolbox Directory' : 'ফ্রি ক্লায়েন্ট-সাইড টুলবক্স ডিরেক্টরি'} className="bg-slate-900/30 border border-slate-800/80 rounded-lg p-4 md:p-5 space-y-3">
+        {/* Internal SEO / AEO Dynamic Most-Clicked Utilities Hub */}
+        <section aria-label={lang === 'en' ? 'Most Clicked Free Client-Side Utilities' : 'সর্বাধিক ব্যবহৃত ফ্রি টুলবক্স ডিরেক্টরি'} className="bg-slate-900/30 border border-slate-800/80 rounded-lg p-4 md:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">
-              {lang === 'en' ? '// FREE CLIENT-SIDE UTILITIES (ZERO UPLOAD)' : '// ফ্রি অফলাইন ইউটিলিটি টুলবক্স (কোনো আপলোড ছাড়াই)'}
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">
+                {lang === 'en' ? '// FREE CLIENT-SIDE UTILITIES (ZERO UPLOAD)' : '// ফ্রি অফলাইন ইউটিলিটি টুলবক্স (কোনো আপলোড ছাড়াই)'}
+              </h2>
+              {topTools.some((item) => item.clicks > 0) && (
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                  {lang === 'en' ? 'MOST CLICKED' : 'সর্বাধিক ব্যবহৃত'}
+                </span>
+              )}
+            </div>
             <Link href="/toolbox" className="text-[11px] font-mono text-emerald-400 hover:text-cyan-300 transition-colors">
               {lang === 'en' ? 'Open Full Toolbox (30+ Tools) →' : 'সব ৩০+ টুল দেখুন →'}
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 font-mono text-[11px]">
-            <Link href="/toolbox?tab=pdf&sub=ats_checker" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
-              {lang === 'en' ? 'ATS Resume Checker' : 'ATS রেজুমে চেকার'}
-            </Link>
-            <Link href="/toolbox?tab=pdf&sub=merge" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
-              {lang === 'en' ? 'Merge & Split PDF' : 'পিডিএফ মার্জ ও স্প্লিট'}
-            </Link>
-            <Link href="/toolbox?tab=dev_tools&sub=unicode" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
-              {lang === 'en' ? 'Unicode ↔ Bijoy' : 'ইউনিকোড ↔ বিজয়'}
-            </Link>
-            <Link href="/toolbox?tab=math&sub=land" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
-              {lang === 'en' ? 'BD Land Converter' : 'জমির পরিমাপ (শতাংশ/কাঠা)'}
-            </Link>
-            <Link href="/toolbox?tab=helpers&sub=resize" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
-              {lang === 'en' ? '300x300 Job Photo' : 'চাকরির ছবি রিসাইজার'}
-            </Link>
-            <Link href="/toolbox?tab=security&sub=ssl" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
-              {lang === 'en' ? 'SSL & DNS Inspector' : 'SSL ও DNS চেকার'}
-            </Link>
+            {topTools.map((tool) => (
+              <Link
+                key={tool.id}
+                href={tool.href}
+                onClick={() => recordToolClick(tool.id)}
+                className="flex items-center justify-between gap-1.5 bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors"
+              >
+                <span className="truncate">{lang === 'en' ? tool.labelEn : tool.labelBn}</span>
+                {tool.clicks > 0 && (
+                  <span className="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    {tool.clicks}
+                  </span>
+                )}
+              </Link>
+            ))}
           </div>
         </section>
       </main>
