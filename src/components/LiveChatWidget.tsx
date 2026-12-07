@@ -522,7 +522,7 @@ export default function LiveChatWidget() {
               </div>
               <div>
                 <div className="text-xs font-mono font-bold text-white tracking-wider">
-                  {lang === 'en' ? 'LIVE AGENT' : 'লাইভ এজেন্ট'}
+                  {lang === 'en' ? 'Tomla' : 'টমলা'}
                 </div>
               </div>
             </div>
@@ -666,12 +666,12 @@ export default function LiveChatWidget() {
           onMouseEnter={() => setGifPlayCount((c) => c + 1)}
           aria-expanded={isOpen}
           aria-controls="ops-live-chat-panel"
-          aria-label="Open Live Agent"
+          aria-label="Open Tomla"
           className="ml-auto block bg-transparent border-0 p-0 hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-xl"
         >
           <img
             src={`/live-agent-btn.gif?p=${gifPlayCount}`}
-            alt={lang === 'en' ? 'Live Agent' : 'লাইভ এজেন্ট'}
+            alt={lang === 'en' ? 'Tomla' : 'টমলা'}
             className="w-[168px] h-auto object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
           />
         </button>
