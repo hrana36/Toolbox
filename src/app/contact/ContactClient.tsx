@@ -154,6 +154,16 @@ export default function Contact() {
                 <span className="text-slate-500 block text-[10px] uppercase">Location</span>
                 <span className="text-slate-300">{portfolioData.about.location}</span>
               </div>
+              <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                <span className="text-slate-500 block text-[10px] uppercase">
+                  {lang === 'en' ? 'Support, Billing & Legal' : 'সাপোর্ট, বিলিং ও আইনি তথ্য'}
+                </span>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  {lang === 'en'
+                    ? 'Business Operator: Habibur Rahaman Rana. Typical response time: 24–48 hours for support, billing, or consulting inquiries.'
+                    : 'পরিচালনায়: হাবিবুর রহমান রানা। সাপোর্ট, বিলিং বা কনসালটেশনের জন্য সাধারণত ২৪–৪৮ ঘণ্টার মধ্যে উত্তর দেওয়া হয়।'}
+                </p>
+              </div>
             </div>
           </aside>
         </div>
@@ -163,7 +173,10 @@ export default function Contact() {
       <footer className="border-t border-slate-900 bg-slate-950/80 py-4 px-6 text-sm font-mono mt-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-slate-500">&copy; {new Date().getFullYear()} RANA. {t('footer.copyright')}</div>
-          <div className="flex space-x-6 text-xs">
+          <div className="flex flex-wrap justify-center gap-5 text-xs">
+            <Link href="/privacy-policy" className="text-slate-400 hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="text-slate-400 hover:text-white">Terms</Link>
+            <Link href="/contact" className="text-cyan-400 hover:text-white">Contact</Link>
             <a href="https://www.linkedin.com/in/hrana36/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">LinkedIn</a>
             <a href="https://github.com/hrana36" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">GitHub</a>
             <a href="https://drive.google.com/drive/folders/1B5yzng9PwpBvF2d7s9lpbXqcVRZ3gGPn?usp=sharing" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">{t('footer.download_cv')}</a>

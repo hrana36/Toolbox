@@ -14,7 +14,9 @@ function getAllSiteUrls(): string[] {
     `${BASE_URL}/faq`,
     `${BASE_URL}/about`,
     `${BASE_URL}/portfolio`,
-    `${BASE_URL}/contact`
+    `${BASE_URL}/contact`,
+    `${BASE_URL}/privacy-policy`,
+    `${BASE_URL}/terms`
   ];
   const blogUrls = blogPosts.map((p) => `${BASE_URL}/blog/${p.slug}`);
   const labUrls = Object.keys(labsData).map((slug) => `${BASE_URL}/portfolio/projects/${slug}`);

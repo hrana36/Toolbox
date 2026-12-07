@@ -262,6 +262,9 @@ export default function Home() {
             <Link href="/toolbox" className="text-slate-400 hover:text-white">{t('nav.toolbox')}</Link>
             <Link href="/blog" className="text-slate-400 hover:text-white">{t('nav.blog')}</Link>
             <Link href="/faq" className="text-slate-400 hover:text-white">FAQ</Link>
+            <Link href="/privacy-policy" className="text-slate-400 hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="text-slate-400 hover:text-white">Terms</Link>
+            <Link href="/contact" className="text-slate-400 hover:text-white">Contact</Link>
             <a href="/feed.xml" className="text-slate-400 hover:text-white">RSS</a>
             <a href="https://www.linkedin.com/in/hrana36/" target="_blank" rel="me noopener noreferrer" className="text-slate-400 hover:text-white">LinkedIn</a>
             <a href="https://github.com/hrana36" target="_blank" rel="me noopener noreferrer" className="text-slate-400 hover:text-white">GitHub</a>
