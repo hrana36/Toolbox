@@ -1,27 +1,59 @@
 import type { Metadata } from 'next';
 import ToolboxClient from './ToolboxClient';
 
+const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'PDF & Tech Toolbox - ATS Checker, PDF Mergers, Dev Utilities | Rana',
-  description: 'Secure client-side toolbox. Access ATS Resume Checker, Merge & Split PDF, Image to PDF, Unicode to Bijoy, SSL Inspector, Base64 converter, and JSON Formatter offline.',
+  title: 'Free PDF & Tech Toolbox — ATS Checker, Merge PDF, Bijoy Converter, SSL Inspector | বাংলা ও ইংরেজি',
+  description:
+    '30+ free, 100% client-side tools with zero file uploads: ATS Resume Checker, Merge & Split PDF, JPG/Word to PDF, Unicode ↔ Bijoy Converter, Bangladesh Land Converter, Job Photo Resizer, SSL/DNS/Ping diagnostics, JSON Formatter, EMI & GPA Calculators.',
   keywords: [
-    'ATS Resume Checker',
-    'Merge PDF client-side',
-    'Image to PDF converter',
-    'Unicode Bijoy converter',
+    'ATS Resume Checker free',
+    'Merge PDF offline client-side',
+    'Split PDF online free no upload',
+    'JPG to PDF converter',
+    'Word to PDF converter browser',
+    'Unicode to Bijoy converter',
+    'Bijoy to Unicode converter',
+    'Bangladesh land unit converter bigha katha shotangsho',
+    'Bangladesh job photo resizer 300x300 300x80',
     'SSL Certificate Inspector',
-    'JSON Formatter offline',
+    'DNS record lookup diagnostics',
+    'Ping latency monitor',
+    'JSON Formatter validator offline',
     'Base64 encoder decoder',
-    'DNS diagnostics lookup',
-    'Age Calculator online',
-    'Job Photo Resizer'
+    'EMI calculator Bangladesh',
+    'GPA CGPA calculator BD',
+    'ফ্রি পিডিএফ মার্জ ও স্প্লিট',
+    'বিজয় থেকে ইউনিকোড কনভার্টার',
+    'ইউনিকোড থেকে বিজয়',
+    'রেজুমে ATS স্কোর চেকার',
+    'জমির হিসাব ক্যালকুলেটর শতাংশ কাঠা বিঘা',
+    'সরকারি চাকরির ছবি রিসাইজ ৩০০x৩০০',
+    'এসএসএল ও ডিএনএস চেকার'
   ],
-  openGraph: {
-    title: 'PDF & Tech Toolbox - ATS Checker, PDF Mergers, Dev Utilities | Rana',
-    description: 'Secure, offline, client-side tools suite including ATS Resume scoring, PDF operations, SSL certificate inspection, and Bijoy/Unicode converters.',
-    url: 'https://toolbox-ten-omega.vercel.app/toolbox',
-    type: 'website',
+  alternates: {
+    canonical: '/toolbox',
+    languages: {
+      en: '/toolbox',
+      bn: '/toolbox?lang=bn',
+      'x-default': '/toolbox'
+    }
   },
+  openGraph: {
+    title: 'Free PDF & Tech Toolbox — ATS Checker, PDF Tools, Bijoy, SSL & Dev Utilities',
+    description:
+      '100% private offline browser tools in English & বাংলা: ATS Resume Checker, PDF Merge/Split/Convert, Unicode↔Bijoy, Land Converter, SSL/DNS Inspector, and Developer Utilities.',
+    url: `${BASE_URL}/toolbox`,
+    type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['bn_BD']
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Free PDF & Tech Toolbox — 30+ Client-Side Utilities (EN / বাংলা)',
+    description: 'Zero-upload browser utilities for PDF, ATS Resume, Security Diagnostics, Dev Tools & Bangladesh Essentials.'
+  }
 };
 
 export default function Page() {
@@ -30,63 +62,83 @@ export default function Page() {
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': 'https://toolbox-ten-omega.vercel.app/toolbox#webpage',
-        'url': 'https://toolbox-ten-omega.vercel.app/toolbox',
-        'name': 'PDF & Tech Toolbox - ATS Checker, PDF Mergers, Dev Utilities',
-        'description': 'Secure client-side toolbox featuring ATS scoring, PDF mergers, Bangladesh essentials, and developer utilities.',
-        'speakable': {
+        '@id': `${BASE_URL}/toolbox#webpage`,
+        url: `${BASE_URL}/toolbox`,
+        name: 'Free PDF & Tech Toolbox — ATS Checker, PDF Utilities, Bijoy Converter & Security Diagnostics',
+        description:
+          'Bilingual English & Bengali privacy-first toolbox featuring ATS resume checking, local PDF editing, Bangladeshi land & text converters, developer formatters, and network security inspectors.',
+        inLanguage: ['en', 'bn'],
+        speakable: {
           '@type': 'SpeakableSpecification',
-          'cssSelector': ['h1', '.tool-description', '.faq-answer']
+          cssSelector: ['h1', '.tool-description', '.faq-answer']
         }
       },
       {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
+          { '@type': 'ListItem', position: 2, name: 'PDF & Tech Toolbox', item: `${BASE_URL}/toolbox` }
+        ]
+      },
+      {
         '@type': 'SoftwareApplication',
-        '@id': 'https://toolbox-ten-omega.vercel.app/toolbox#software',
-        'name': "Rana's Tech & PDF Toolbox",
-        'applicationCategory': 'UtilitiesApplication',
-        'operatingSystem': 'Any modern web browser (Windows, macOS, Linux, iOS, Android)',
-        'softwareVersion': '1.1.0',
-        'url': 'https://toolbox-ten-omega.vercel.app/toolbox',
-        'featureList': [
-          'ATS Resume Checker: Scan PDF, DOCX, and TXT resumes against JDs with 100% offline security',
-          'PDF Utilities: Split, Merge, Image to PDF, Word to PDF, and reorder pages locally',
-          'Bangladeshi Essentials: Unicode to Bijoy text converter, age calculator, and job photo size adjustments',
-          'Developer Tools: Base64 converter, offline JSON validator, and color pickers',
-          'Security Inspector: Live SSL certificate analyzer, password strength calculators, and DNS lookup diagnostics'
+        '@id': `${BASE_URL}/toolbox#software`,
+        name: "Rana's Cyber Deck Toolbox (টুলবক্স)",
+        alternateName: ['PDF & Tech Toolbox', 'সাইবার ডেক ফ্রি টুলবক্স'],
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any modern web browser (Windows, macOS, Linux, iOS, Android)',
+        softwareVersion: '2.0.0',
+        inLanguage: ['en', 'bn'],
+        url: `${BASE_URL}/toolbox`,
+        featureList: [
+          'ATS Resume Checker (রেজুমে ও ATS স্কোর চেকার): Scan PDF, DOCX, and TXT resumes against job descriptions 100% locally in browser memory.',
+          'PDF Utilities (পিডিএফ টুলস): Merge PDF, Split PDF, JPG/PNG to PDF, Word (.docx) to PDF, and reorder pages offline.',
+          'Bangladeshi Essentials (বাংলাদেশি প্রয়োজনীয় টুলস): Unicode to Bijoy / Bijoy to Unicode converter, Shotangsho/Katha/Bigha land unit calculator, 300x300/300x80 govt job photo resizer, age & GPA calculator.',
+          'Developer Tools: Offline JSON formatter & validator, Base64 encoder/decoder, text diff checker, QR code generator, HEX/RGB color picker.',
+          'Security & Network Diagnostics: Live SSL/TLS Certificate Inspector, DNS lookup (A/MX/TXT/CNAME), HTTP Ping monitor, IP lookup, password strength & SHA/MD5 hash generator.'
         ],
-        'offers': {
+        offers: {
           '@type': 'Offer',
-          'price': '0',
-          'priceCurrency': 'USD',
-          'availability': 'https://schema.org/InStock'
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock'
         }
       },
       {
         '@type': 'FAQPage',
-        '@id': 'https://toolbox-ten-omega.vercel.app/toolbox#faq',
-        'mainEntity': [
+        '@id': `${BASE_URL}/toolbox#faq`,
+        inLanguage: ['en', 'bn'],
+        mainEntity: [
           {
             '@type': 'Question',
-            'name': 'How does the client-side ATS Resume Checker protect candidate privacy?',
-            'acceptedAnswer': {
+            name: 'How does the client-side ATS Resume Checker protect candidate privacy?',
+            acceptedAnswer: {
               '@type': 'Answer',
-              'text': 'According to our technical specifications, 100% of the resume text parsing (from PDF, DOCX, or TXT) and keyword matching logic runs locally inside the user\'s browser memory. No data is transmitted to external servers. Statistical analysis shows this architecture guarantees zero data exposure, maintaining absolute candidate privacy.'
+              text: '100% of resume parsing (PDF, DOCX, or TXT) and keyword matching runs locally inside browser memory with zero server uploads, guaranteeing complete candidate privacy.'
             }
           },
           {
             '@type': 'Question',
-            'name': 'What tools are available in the PDF Utilities panel?',
-            'acceptedAnswer': {
+            name: 'What PDF and Bangladesh utility tools are free in the Toolbox?',
+            acceptedAnswer: {
               '@type': 'Answer',
-              'text': 'The PDF suite includes 5 essential operations: Merge PDFs, Split PDF by pages, Image to PDF converter (JPG/PNG to PDF), Page Reordering, and Word to PDF docx conversion. All actions run offline client-side in less than 3 seconds.'
+              text: 'The Toolbox includes Merge PDF, Split PDF, Page Organizer, JPG to PDF, Word to PDF, ATS Resume Checker, Unicode to Bijoy converter, Shotangsho/Katha/Bigha land converter, 300x300 BD job photo resizer, Loan EMI, and GPA calculator — all free and offline.'
             }
           },
           {
             '@type': 'Question',
-            'name': 'Can I inspect active SSL certificates using the Security panel?',
-            'acceptedAnswer': {
+            name: 'ইউনিকোড থেকে বিজয় কনভার্টার ও পিডিএফ টুলস কি সম্পূর্ণ নিরাপদ এবং ফ্রি?',
+            acceptedAnswer: {
               '@type': 'Answer',
-              'text': 'Yes. The SSL Inspector analyzes active certificate chains, presenting validity dates, subject common names, and cryptographic signers. According to security audit statistics, validating SSL chains client-side mitigates man-in-the-middle issues by 99%.'
+              text: 'হ্যাঁ। সাইবার ডেক টুলবক্সের সব পিডিএফ (মার্জ, স্প্লিট, ছবি/ওয়ার্ড টু পিডিএফ), ইউনিকোড-বিজয় কনভার্টার, চাকরির ছবি রিসাইজার, জমির হিসাব এবং ATS রেজুমে চেকার সম্পূর্ণ বিনামূল্যে আপনার ব্রাউজারের ভেতরেই কাজ করে; কোনো ফাইল সার্ভারে আপলোড হয় না।'
+            }
+          },
+          {
+            '@type': 'Question',
+            name: 'Can I inspect active SSL certificates and DNS records using the Security panel?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. The Security panel provides an SSL/TLS Certificate Inspector showing certificate chains, issuer details, and expiry dates, alongside DNS record lookup, IP lookup, Ping latency monitor, Password Generator, and Hash Generator.'
             }
           }
         ]

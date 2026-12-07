@@ -220,15 +220,51 @@ export default function Home() {
             </span>
           </div>
         </section>
+
+        {/* Internal SEO / AEO Quick Utilities Hub */}
+        <section aria-label={lang === 'en' ? 'Free Client-Side Toolbox Directory' : 'ফ্রি ক্লায়েন্ট-সাইড টুলবক্স ডিরেক্টরি'} className="bg-slate-900/30 border border-slate-800/80 rounded-lg p-4 md:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">
+              {lang === 'en' ? '// FREE CLIENT-SIDE UTILITIES (ZERO UPLOAD)' : '// ফ্রি অফলাইন ইউটিলিটি টুলবক্স (কোনো আপলোড ছাড়াই)'}
+            </h2>
+            <Link href="/toolbox" className="text-[11px] font-mono text-emerald-400 hover:text-cyan-300 transition-colors">
+              {lang === 'en' ? 'Open Full Toolbox (30+ Tools) →' : 'সব ৩০+ টুল দেখুন →'}
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 font-mono text-[11px]">
+            <Link href="/toolbox?tab=pdf&sub=ats_checker" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
+              {lang === 'en' ? 'ATS Resume Checker' : 'ATS রেজুমে চেকার'}
+            </Link>
+            <Link href="/toolbox?tab=pdf&sub=merge" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
+              {lang === 'en' ? 'Merge & Split PDF' : 'পিডিএফ মার্জ ও স্প্লিট'}
+            </Link>
+            <Link href="/toolbox?tab=dev_tools&sub=unicode" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
+              {lang === 'en' ? 'Unicode ↔ Bijoy' : 'ইউনিকোড ↔ বিজয়'}
+            </Link>
+            <Link href="/toolbox?tab=math&sub=land" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
+              {lang === 'en' ? 'BD Land Converter' : 'জমির পরিমাপ (শতাংশ/কাঠা)'}
+            </Link>
+            <Link href="/toolbox?tab=helpers&sub=resize" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
+              {lang === 'en' ? '300x300 Job Photo' : 'চাকরির ছবি রিসাইজার'}
+            </Link>
+            <Link href="/toolbox?tab=security&sub=ssl" className="bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors truncate">
+              {lang === 'en' ? 'SSL & DNS Inspector' : 'SSL ও DNS চেকার'}
+            </Link>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
       <footer className="border-t border-slate-900 bg-slate-950/80 py-4 px-6 text-sm font-mono mt-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-slate-500">&copy; {new Date().getFullYear()} RANA. {t('footer.copyright')}</div>
-          <div className="flex space-x-6 text-xs">
-            <a href="https://www.linkedin.com/in/hrana36/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">LinkedIn</a>
-            <a href="https://github.com/hrana36" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">GitHub</a>
+          <div className="flex flex-wrap justify-center gap-5 text-xs">
+            <Link href="/toolbox" className="text-slate-400 hover:text-white">{t('nav.toolbox')}</Link>
+            <Link href="/blog" className="text-slate-400 hover:text-white">{t('nav.blog')}</Link>
+            <Link href="/faq" className="text-slate-400 hover:text-white">FAQ</Link>
+            <a href="/feed.xml" className="text-slate-400 hover:text-white">RSS</a>
+            <a href="https://www.linkedin.com/in/hrana36/" target="_blank" rel="me noopener noreferrer" className="text-slate-400 hover:text-white">LinkedIn</a>
+            <a href="https://github.com/hrana36" target="_blank" rel="me noopener noreferrer" className="text-slate-400 hover:text-white">GitHub</a>
             <a href="https://drive.google.com/drive/folders/1B5yzng9PwpBvF2d7s9lpbXqcVRZ3gGPn?usp=sharing" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">{t('footer.download_cv')}</a>
           </div>
         </div>

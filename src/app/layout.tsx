@@ -8,9 +8,91 @@ import { Analytics } from '@vercel/analytics/next';
 
 const inter = Inter({ subsets: ['latin'] });
 
+const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'Rana | Systems & Security Operations Center',
-  description: 'Enterprise systems administration, cyber security engineering, endpoint compliance auditing, and proactive infrastructure monitoring.',
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: 'Rana | Systems Operations, Cloud Security & Free Online Toolbox (EN / বাংলা)',
+    template: '%s | Rana'
+  },
+  description:
+    'Bilingual (English & বাংলা) Systems Operations & Cloud Security hub by Habibur Rahaman Rana (AZ-104, MD-102) with 30+ free privacy-first PDF, ATS Resume, Security, Developer & Bangladeshi utility tools.',
+  keywords: [
+    'Habibur Rahaman Rana',
+    'Systems Operations Specialist',
+    'Cloud Security Engineer',
+    'Free Client-Side Toolbox',
+    'ATS Resume Checker Free',
+    'Merge PDF Offline Free',
+    'SSL Certificate Inspector',
+    'DNS Diagnostics Tool',
+    'Unicode to Bijoy Converter',
+    'Bangladesh Land Unit Converter',
+    'হাবিবুর রহমান রানা',
+    'ফ্রি পিডিএফ টুলস',
+    'বিজয় টু ইউনিকোড কনভার্টার',
+    'রেজুমে ATS চেকার',
+    'চাকরির ছবির সাইজ রিসাইজার',
+    'জমির পরিমাপ ক্যালকুলেটর'
+  ],
+  authors: [{ name: 'Habibur Rahaman Rana', url: BASE_URL }],
+  creator: 'Habibur Rahaman Rana',
+  publisher: 'Habibur Rahaman Rana',
+  alternates: {
+    canonical: '/',
+    languages: {
+      en: '/',
+      bn: '/?lang=bn',
+      'x-default': '/'
+    },
+    types: {
+      'application/rss+xml': `${BASE_URL}/feed.xml`
+    }
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION }
+      : undefined
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1
+    }
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['bn_BD'],
+    url: BASE_URL,
+    siteName: 'Rana | Systems & Security Center & Toolbox',
+    title: 'Rana | Systems Operations, Cloud Security & Free Online Toolbox',
+    description:
+      'Enterprise systems security labs, Azure/M365 engineering guides, and 30+ zero-upload client-side tools in English & বাংলা.',
+    images: [
+      {
+        url: '/md-102.png',
+        width: 1200,
+        height: 630,
+        alt: 'Habibur Rahaman Rana — Systems & Security Operations Center'
+      }
+    ]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rana | Systems Operations, Cloud Security & Free Online Toolbox',
+    description:
+      'Bilingual IT security portfolio & 30+ private browser-side PDF, ATS Resume, Security & BD tools.',
+    images: ['/md-102.png']
+  },
+  category: 'technology'
 };
 
 export default function RootLayout({
@@ -18,10 +100,53 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${BASE_URL}/#website`,
+        url: BASE_URL,
+        name: 'Rana | Systems & Security Center & Free Toolbox',
+        alternateName: ['রানা | সিস্টেম ও সিকিউরিটি সেন্টার', 'Cyber Deck Toolbox'],
+        description:
+          'Bilingual English and Bengali IT operations center, cybersecurity lab library, and 100% client-side PDF, ATS Resume, Security, and Bangladesh utility toolbox.',
+        inLanguage: ['en', 'bn'],
+        publisher: {
+          '@id': `${BASE_URL}/#person`
+        }
+      },
+      {
+        '@type': 'Person',
+        '@id': `${BASE_URL}/#person`,
+        name: 'Habibur Rahaman Rana',
+        alternateName: ['Rana', 'হাবিবুর রহমান রানা', 'রানা'],
+        url: BASE_URL,
+        jobTitle: 'Systems & Security Operations Specialist',
+        sameAs: [
+          'https://github.com/hrana36',
+          'https://github.com/hrana36/Toolbox',
+          'https://www.linkedin.com/in/hrana36/'
+        ],
+        knowsLanguage: ['en', 'bn']
+      }
+    ]
+  };
+
   return (
     <I18nProvider>
       <html lang="en" className={inter.className}>
+        <head>
+          <link rel="me" href="https://github.com/hrana36" />
+          <link rel="me" href="https://github.com/hrana36/Toolbox" />
+          <link rel="me" href="https://www.linkedin.com/in/hrana36/" />
+          <link rel="alternate" type="text/plain" title="LLMs Context" href="/llms.txt" />
+        </head>
         <body>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
+          />
           <Header />
           {children}
           <LiveChatWidget />

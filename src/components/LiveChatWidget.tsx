@@ -483,6 +483,42 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     };
   }
 
+  if (/(pdf|merge|split|docx|word to pdf|jpg to pdf|ats|resume|cv|পিডিএফ|রেজুমে|সিভি)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'You can process PDFs (Merge, Split, Reorder, JPG/Word to PDF) and run a 100% private ATS Resume Check directly in your browser at: https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=ats_checker'
+          : 'কোনো ফাইল আপলোড ছাড়াই ব্রাউজার থেকে ফ্রি পিডিএফ মার্জ/স্প্লিট, ছবি/ওয়ার্ড থেকে পিডিএফ এবং ATS রেজুমে চেক করতে ভিজিট করুন: https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=ats_checker'
+    };
+  }
+
+  if (/(bijoy|unicode|json|base64|qr|diff|বিজয়|বিজয়|ইউনিকোড)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Try our free client-side Unicode ↔ Bijoy converter, JSON Formatter, Base64, Diff Checker, and QR Generator at: https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=unicode'
+          : 'ফ্রি ইউনিকোড ↔ বিজয় কনভার্টার, JSON ফরম্যাটার, Base64 ও QR জেনারেটর ব্যবহার করুন এখানে: https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=unicode'
+    };
+  }
+
+  if (/(land|katha|bigha|shotangsho|emi|gpa|cgpa|age|photo|resize|জমি|শতাংশ|কাঠা|বিঘা|রিসাইজ|বয়স|বয়স)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Use our free Bangladesh Land Unit Converter, Loan EMI, GPA, Age Calculator, and 300x300 BD Job Photo Resizer at: https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=land'
+          : 'জমির পরিমাপ (শতাংশ-কাঠা-বিঘা), লোন EMI, GPA, চাকরির বয়স হিসাব এবং ৩০০x৩০০ ছবি রিসাইজার ব্যবহার করুন এখানে: https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=land'
+    };
+  }
+
+  if (/(ssl|tls|dns|ping|ip lookup|password|hash|security|firewall|azure|entra|m365|active directory|cyber|নেটওয়ার্ক|সিকিউরিটি|পাসওয়ার্ড)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'You can run free live SSL/TLS, DNS, Ping, and IP diagnostics or generate strong passwords/hashes in our Security Toolbox: https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ssl\nExplore IT & Security runbooks at: https://toolbox-ten-omega.vercel.app/blog'
+          : 'বিনামূল্যে SSL/TLS, DNS, Ping ও IP ডায়াগনস্টিকস বা শক্তিশালী পাসওয়ার্ড/হ্যাশ তৈরি করতে ভিজিট করুন: https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ssl\nআইটি ও সিকিউরিটি গাইড পড়ুন: https://toolbox-ten-omega.vercel.app/blog'
+    };
+  }
+
   // Conversational natural-language matching
   if (/(hi|hello|hey|salam|assalam|নমস্কার|হ্যালো)/.test(cmd)) {
     return {

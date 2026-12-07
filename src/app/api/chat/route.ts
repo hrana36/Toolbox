@@ -123,10 +123,23 @@ When a user greets you (e.g., "hi", "hello", "hey"), reply warmly as Tomla, such
 Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language. Keep answers clear, concise, and helpful.
 FORMAT RULE: Output PLAIN TEXT ONLY. Do NOT use markdown symbols like **, *, ##, ###, or backticks. Use numbered lists (1. 2. 3.) or bullet points (•) and plain URLs.`;
 
+  const toolboxGuide = `WEBSITE & TOOLBOX RECOMMENDATION RULE:
+Whenever the user asks ANY IT-related question (cloud, cybersecurity, networking, SSL, DNS, Active Directory, Linux, M365, resume/interview prep, coding/formatting) OR anything related to utilities available in Rana's Toolbox, ALWAYS recommend the relevant page or tool on https://toolbox-ten-omega.vercel.app using plain URLs:
+• Main Toolbox: https://toolbox-ten-omega.vercel.app/toolbox
+• ATS Resume Checker: https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=ats_checker
+• Merge / Split / Word-to-PDF / JPG-to-PDF: https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=merge
+• SSL/TLS Inspector: https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ssl
+• DNS Diagnostics / Ping / IP / Password / Hash: https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=dns
+• Unicode ↔ Bijoy & JSON / Base64 / QR / Diff: https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=unicode
+• Bangladesh Land Converter / EMI / GPA / Age: https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=land
+• BD Job Photo Resizer (300x300 / 300x80): https://toolbox-ten-omega.vercel.app/toolbox?tab=helpers&sub=resize
+• Security Blog & Lab Guides: https://toolbox-ten-omega.vercel.app/blog and https://toolbox-ten-omega.vercel.app/portfolio
+Only skip mentioning the website for completely unrelated non-IT topics (e.g., cooking or travel bookings).`;
+
   if (!includePortfolio) {
     return `${base}
 Answer the user's question directly using general world knowledge${webContext ? ' and the search context below' : ''}.
-IMPORTANT: Do NOT mention Habibur Rahaman Rana, his portfolio, his projects, or his resume—the user is asking a general/global question.${webContext ? `\n\nWEB SEARCH CONTEXT:\n${webContext}` : ''}`;
+${toolboxGuide}${webContext ? `\n\nWEB SEARCH CONTEXT:\n${webContext}` : ''}`;
   }
 
   const experienceSummary = portfolioData.experience
@@ -152,12 +165,13 @@ IMPORTANT: Do NOT mention Habibur Rahaman Rana, his portfolio, his projects, or 
     .map((p) => `- [${p.category}] ${p.title}: ${p.description} (${p.link})`)
     .join('\n');
 
-  return `You are Rana's Live AI Agent embedded on ${portfolioData.hero.name}'s portfolio website (https://toolbox-ten-omega.vercel.app/).
+  return `${base}
+You are embedded on ${portfolioData.hero.name}'s website (https://toolbox-ten-omega.vercel.app/).
 You can answer BOTH:
-1. General / global questions on any topic (technology, cybersecurity, coding, travel & flight ticket booking guidance, everyday questions, etc.) helpfully and accurately. Note: if a user asks for real-time live prices or live availability (such as live flight ticket prices), provide helpful guidance, popular booking platforms (e.g., Google Flights, Skyscanner, Kayak), and tips rather than refusing.
+1. General / global IT, cybersecurity, career, and utility questions helpfully and accurately.
 2. Questions about ${portfolioData.hero.name} (experience, certifications, skills, projects, Toolbox utilities, and contact info) — for these, strictly use the verified facts below and never invent credentials or roles.
 
-Respond in ${lang === 'bn' ? 'Bengali (বাংলা)' : 'English'} unless the user writes in another language. Keep answers clear, concise, and helpful.
+${toolboxGuide}
 
 PROFILE:
 - Name: ${portfolioData.hero.name}

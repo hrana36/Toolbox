@@ -1,0 +1,35 @@
+# Rana | Systems Operations, Cloud Security & Free Client-Side Toolbox (English & বাংলা)
+
+> Bilingual (English & Bengali / বাংলা) Systems Operations & Cloud Security Center by Habibur Rahaman Rana (AZ-104, MD-102). Features 30+ free, 100% private client-side PDF, ATS Resume, Security, Developer, and Bangladeshi utility tools, plus SecOps lab walkthroughs and engineering articles.
+
+- Base URL: https://toolbox-ten-omega.vercel.app
+- Bengali URL: https://toolbox-ten-omega.vercel.app/?lang=bn
+- Author: Habibur Rahaman Rana (Systems & Security Operations Specialist)
+- Full AI Reference: https://toolbox-ten-omega.vercel.app/llms-full.txt
+- XML Sitemap: https://toolbox-ten-omega.vercel.app/sitemap.xml
+
+## Core Pages
+- [Home / Operations Console](https://toolbox-ten-omega.vercel.app/): Interactive SecOps portfolio, live system labs, and Tomla AI assistant.
+- [Free PDF & Tech Toolbox (টুলবক্স)](https://toolbox-ten-omega.vercel.app/toolbox): 30+ offline, zero-upload browser utilities in English and Bengali.
+- [About & Verified Credentials](https://toolbox-ten-omega.vercel.app/about): Experience (Gildan, Techants Solutions, COBAIT, Quantanite), Microsoft AZ-104 & MD-102 certifications.
+- [Security Blog & Runbooks](https://toolbox-ten-omega.vercel.app/blog): 12 technical guides on Entra ID Graph auditing, Cloud IAM, eBPF, Post-Quantum TLS, SPF/DKIM/DMARC, LLM/RAG security, and Active Directory hardening.
+- [Operations FAQ (প্রশ্নোত্তর)](https://toolbox-ten-omega.vercel.app/faq): 16 detailed Q&As in English and Bengali on client-side privacy, PDF/ATS tools, patching, and infrastructure ops.
+- [Interactive Portfolio & Labs](https://toolbox-ten-omega.vercel.app/portfolio): Interactive terminal and 12 infrastructure/security lab architectures.
+- [Contact / Hire Rana](https://toolbox-ten-omega.vercel.app/contact): Direct consultation and hiring inquiries (English & Bengali).
+
+## Popular Free Client-Side Utilities (`/toolbox`)
+- **ATS Resume Checker (রেজুমে ও ATS স্কোর চেকার):** https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=ats_checker
+- **PDF Merge (পিডিএফ মার্জ):** https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=merge
+- **PDF Split (পিডিএফ স্প্লিট):** https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=split
+- **PDF Organizer (পিডিএফ অর্গানাইজার):** https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=organize
+- **JPG/Image to PDF (ছবি থেকে পিডিএফ):** https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=jpg_to_pdf
+- **Word to PDF (ওয়ার্ড থেকে পিডিএফ):** https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=word_to_pdf
+- **Unicode ↔ Bijoy Converter (ইউনিকোড ↔ বিজয় কনভার্টার):** https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=unicode
+- **Bangladeshi Land Unit Converter (জমির পরিমাপ — শতাংশ, কাঠা, বিঘা, অযুতাংশ):** https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=land
+- **BD Job Photo Resizer (চাকরির ছবি রিসাইজার — 300x300 / 300x80):** https://toolbox-ten-omega.vercel.app/toolbox?tab=helpers&sub=resize
+- **SSL/TLS Certificate Inspector:** https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ssl
+- **DNS Diagnostics & Record Lookup:** https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=dns
+- **Ping Monitor & IP Lookup:** https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ping
+- **Password Generator & Hash Generator (SHA-256/MD5):** https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=pwd
+- **JSON Formatter, Base64, Diff Checker, QR Generator:** https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=json
+- **GPA, EMI, Percentage & Age Calculators:** https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=emi

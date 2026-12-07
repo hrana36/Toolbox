@@ -19,9 +19,14 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   const [lang, setLang] = useState<'en' | 'bn'>('en');
   const [translations, setTranslations] = useState<Translation>({});
 
-  // Load language from localStorage on client side
+  // Load language from URL query param (?lang=bn/en) or localStorage on client side
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang === 'en' || urlLang === 'bn') {
+        setLang(urlLang);
+        return;
+      }
       const saved = localStorage.getItem('i18n_lang');
       if (saved === 'en' || saved === 'bn') {
         setLang(saved as 'en' | 'bn');
@@ -50,10 +55,11 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
     loadTranslation();
   }, [lang]);
 
-  // Save language to localStorage when it changes
+  // Save language to localStorage and sync <html lang="..."> when it changes
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('i18n_lang', lang);
+      document.documentElement.lang = lang;
     }
   }, [lang]);
 

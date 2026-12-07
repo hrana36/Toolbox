@@ -1,30 +1,52 @@
 import type { Metadata } from 'next';
 import ContactClient from './ContactClient';
 
+const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'Contact Rana | Hire a Systems & Cloud Security Specialist',
-  description: 'Get in touch with Rana to collaborate on Azure cloud provisioning, automated patch management setups, enterprise network security auditing, or server maintenance.',
-  keywords: ['Contact Rana', 'Hire Systems Administrator', 'Hire Cloud Engineer', 'Hire IT Specialist', 'Rana contact'],
-  openGraph: {
-    title: 'Contact Rana | Hire a Systems & Cloud Security Specialist',
-    description: 'Inquire about project availability, technical consultations, or systems operations hiring.',
-    url: 'https://toolbox-ten-omega.vercel.app/contact',
-    type: 'website',
+  title: 'Contact Habibur Rahaman Rana | Hire a Systems & Cloud Security Specialist | যোগাযোগ',
+  description:
+    'Get in touch with Habibur Rahaman Rana for Azure cloud administration, Microsoft 365 endpoint security, automated patch management, and enterprise IT infrastructure support.',
+  keywords: [
+    'Contact Habibur Rahaman Rana',
+    'Hire Systems Administrator',
+    'Hire Cloud Security Engineer',
+    'IT Support Specialist Bangladesh',
+    'যোগাযোগ রানা',
+    'সিস্টেমস ও ক্লাউড সিকিউরিটি কনসালটেশন'
+  ],
+  alternates: {
+    canonical: '/contact',
+    languages: {
+      en: '/contact',
+      bn: '/contact?lang=bn',
+      'x-default': '/contact'
+    }
   },
+  openGraph: {
+    title: 'Contact Habibur Rahaman Rana | Systems & Cloud Security Specialist',
+    description: 'Reach out for IT operations roles, infrastructure audits, or technical consultations (EN / বাংলা).',
+    url: `${BASE_URL}/contact`,
+    type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['bn_BD']
+  }
 };
 
 export default function Page() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    'name': 'Contact Rana',
-    'description': 'Secure connection portal to hire or consult with Systems Specialist Rana.',
-    'url': 'https://toolbox-ten-omega.vercel.app/contact',
-    'mainEntity': {
+    '@id': `${BASE_URL}/contact#contact`,
+    name: 'Contact Habibur Rahaman Rana | যোগাযোগ',
+    description: 'Professional contact page to hire or consult with Systems & Security Specialist Habibur Rahaman Rana.',
+    url: `${BASE_URL}/contact`,
+    inLanguage: ['en', 'bn'],
+    mainEntity: {
       '@type': 'ContactPoint',
-      'contactType': 'professional support',
-      'email': 'hrana36@gmail.com',
-      'availableLanguage': ['English', 'Bengali']
+      contactType: 'professional support',
+      email: 'hrana36@gmail.com',
+      availableLanguage: ['English', 'Bengali']
     }
   };
 

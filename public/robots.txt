@@ -3,6 +3,26 @@ Allow: /
 Disallow: /_next/
 Disallow: /api/
 
+User-agent: Googlebot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /_next/
@@ -24,6 +44,11 @@ Disallow: /_next/
 Disallow: /api/
 
 User-agent: PerplexityBot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /_next/
 Disallow: /api/
