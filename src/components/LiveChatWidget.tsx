@@ -23,6 +23,18 @@ type AvailableModel = {
   tokenPct: number | null;
 };
 
+const PROVIDER_NAMES: Record<string, string> = {
+  nvidia: 'Nvidia',
+  groq: 'Groq',
+  openrouter: 'OpenRouter',
+  deepseek: 'DeepSeek',
+  kimi: 'Kimi',
+  zai: 'Z.ai',
+  gemini: 'Gemini',
+  openai: 'OpenAI',
+  anthropic: 'Anthropic'
+};
+
 const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
   qr: { label: 'QR Generator', path: '/toolbox?tab=dev_tools&sub=qr' },
   json: { label: 'JSON Formatter', path: '/toolbox?tab=dev_tools&sub=json' },
@@ -359,7 +371,8 @@ export default function LiveChatWidget() {
       const isAi = Boolean(data?.reply && !data.fallback);
       const replyText = isAi ? data.reply : getBotReply(trimmed, lang).text;
       if (isAi) {
-        if (data.model) setActiveModelName(data.model);
+        if (data.provider) setActiveModelName(PROVIDER_NAMES[data.provider] || data.provider);
+        else if (data.model) setActiveModelName(data.model);
         if (typeof data.tokenPct === 'number') {
           setActiveTokenPct(data.tokenPct);
           setAvailableModels((prev) =>
@@ -369,8 +382,9 @@ export default function LiveChatWidget() {
           );
         }
       }
+      const providerDisplay = data?.provider ? PROVIDER_NAMES[data.provider] || data.provider : data?.model;
       const meta = isAi
-        ? `${data.model || data.provider}${typeof data.tokenPct === 'number' ? ` · ${data.tokenPct}% avail` : ''}`
+        ? `${providerDisplay}${typeof data.tokenPct === 'number' ? ` · ${data.tokenPct}% avail` : ''}`
         : 'local-fallback';
       setMessages((prev) => [
         ...prev,
@@ -457,12 +471,12 @@ export default function LiveChatWidget() {
                 <div className="text-[10px] font-mono text-emerald-400 truncate max-w-[210px]">
                   {(() => {
                     const chosen = availableModels.find((m) => m.provider === selectedProvider);
-                    const modelLabel =
+                    const providerLabel =
                       selectedProvider === 'auto'
                         ? activeModelName || 'Auto'
-                        : chosen?.model || selectedProvider;
+                        : PROVIDER_NAMES[selectedProvider] || selectedProvider;
                     const pct = chosen?.tokenPct ?? activeTokenPct;
-                    return `${modelLabel} · ${pct !== null ? `${pct}% tokens left` : 'Ready'}`;
+                    return `${providerLabel} · ${pct !== null ? `${pct}% tokens left` : 'Ready'}`;
                   })()}
                 </div>
               </div>
@@ -491,7 +505,7 @@ export default function LiveChatWidget() {
               <option value="auto">Auto</option>
               {availableModels.map((m) => (
                 <option key={m.provider} value={m.provider}>
-                  {m.model}
+                  {PROVIDER_NAMES[m.provider] || m.provider}
                 </option>
               ))}
             </select>
