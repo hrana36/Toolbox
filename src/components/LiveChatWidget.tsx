@@ -177,8 +177,8 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     return {
       text:
         lang === 'en'
-          ? 'Hello! Ask me anything or type a terminal command like "help", "experience", "certifications", "neofetch", or "ping".'
-          : 'হ্যালো! যেকোনো প্রশ্ন করুন অথবা "help", "experience", "certifications", "ping" কমান্ড লিখুন।'
+          ? 'Hello, this is Tomla, your personal assistant for today. How can I help?'
+          : 'হ্যালো, আমি টমলা, আজ আপনার ব্যক্তিগত সহকারী। কীভাবে সাহায্য করতে পারি?'
     };
   }
 
