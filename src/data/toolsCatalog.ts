@@ -59,6 +59,14 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
   },
   // Additional Toolbox utilities that rise when clicked
   {
+    id: 'editor',
+    tab: 'pdf',
+    sub: 'editor',
+    labelEn: 'Online PDF Editor',
+    labelBn: 'অনলাইন পিডিএফ এডিটর',
+    href: '/toolbox?tab=pdf&sub=editor'
+  },
+  {
     id: 'split',
     tab: 'pdf',
     sub: 'split',

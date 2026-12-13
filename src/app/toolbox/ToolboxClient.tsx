@@ -7,6 +7,7 @@ import { useTranslation } from '@/locales/i18n';
 import { unicodeToBijoy, bijoyToUnicode } from '@/utils/banglaConverter';
 import { recordToolClick } from '@/data/toolsCatalog';
 import MonetizationBar from '@/components/MonetizationBar';
+import PdfEditor from '@/components/PdfEditor';
 
 // Lightweight PEM Certificate decoder (Extract validity dates, issuer, subject)
 function parsePemCertificate(pemText: string) {
@@ -89,7 +90,7 @@ function ToolboxContent() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   
   // PDF states
-  const [pdfSubTab, setPdfSubTab] = useState<'ats_checker' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>('ats_checker');
+  const [pdfSubTab, setPdfSubTab] = useState<'ats_checker' | 'editor' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>('ats_checker');
   const [pdfFiles, setPdfFiles] = useState<File[]>([]);
   const [pdfPageRange, setPdfPageRange] = useState('');
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
@@ -215,7 +216,7 @@ function ToolboxContent() {
           if (['yt', 'word', 'case', 'video_dl', 'resize'].includes(sub)) setHelperSubTab(sub as any);
           break;
         case 'pdf':
-          if (['ats_checker', 'word_to_pdf', 'jpg_to_pdf', 'merge', 'split', 'organize'].includes(sub)) setPdfSubTab(sub as any);
+          if (['ats_checker', 'editor', 'word_to_pdf', 'jpg_to_pdf', 'merge', 'split', 'organize'].includes(sub)) setPdfSubTab(sub as any);
           break;
         case 'security':
           if (['ip', 'dns', 'pwd', 'hash', 'cipher', 'ssl', 'ping'].includes(sub)) setSecuritySubTab(sub as any);
@@ -2652,6 +2653,12 @@ function ToolboxContent() {
                   {t('pdf.tab_ats_checker')}
                 </button>
                 <button
+                  onClick={() => { setPdfSubTab('editor'); setPdfFiles([]); setPdfStatus('idle'); setPdfPagesOrder([]); }}
+                  className={`px-3 py-1 text-xs font-mono border ${pdfSubTab === 'editor' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  {t('pdf.tab_editor')}
+                </button>
+                <button
                   onClick={() => { setPdfSubTab('word_to_pdf'); setPdfFiles([]); setPdfStatus('idle'); setPdfPagesOrder([]); }}
                   className={`px-3 py-1 text-xs font-mono border ${pdfSubTab === 'word_to_pdf' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
@@ -2684,7 +2691,7 @@ function ToolboxContent() {
               </div>
 
               {/* Upload Section */}
-              {pdfSubTab !== 'ats_checker' && (
+              {pdfSubTab !== 'ats_checker' && pdfSubTab !== 'editor' && (
                 <div className="flex flex-col space-y-2">
                   <label className="text-xs font-mono text-slate-400">
                     {pdfSubTab === 'jpg_to_pdf' ? t('pdf.select_images') : pdfSubTab === 'word_to_pdf' ? t('pdf.select_word_file') : (pdfSubTab === 'split' || pdfSubTab === 'organize') ? t('pdf.select_file') : t('pdf.select_files')}
@@ -2846,7 +2853,7 @@ function ToolboxContent() {
               )}
 
               {/* Action Button */}
-              {pdfSubTab !== 'ats_checker' && (
+              {pdfSubTab !== 'ats_checker' && pdfSubTab !== 'editor' && (
                 <div>
                   {pdfSubTab === 'merge' && (
                     <button
@@ -2894,6 +2901,11 @@ function ToolboxContent() {
                     </button>
                   )}
                 </div>
+              )}
+
+              {/* Online PDF Editor UI */}
+              {pdfSubTab === 'editor' && (
+                <PdfEditor />
               )}
 
               {/* ATS Resume Checker UI */}
