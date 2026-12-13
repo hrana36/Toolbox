@@ -185,12 +185,14 @@ export default function MonetizationBar({ context = 'blog' }: { context?: Moneti
                   >
                     {lang === 'en' ? 'Enroll via Email ↗' : 'ইমেইলে এনরোল করুন ↗'}
                   </a>
-                  <Link
-                    href="/contact"
+                  <a
+                    href="/register"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition-colors"
                   >
-                    {lang === 'en' ? 'Reserve Seat / Ask Details →' : 'সিট বুক করুন / বিস্তারিত জানুন →'}
-                  </Link>
+                    {lang === 'en' ? 'Reserve Seat / Register ↗' : 'সিট বুক / রেজিস্ট্রেশন করুন ↗'}
+                  </a>
                 </div>
               </div>
             </div>
