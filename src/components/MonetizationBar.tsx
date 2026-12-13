@@ -8,9 +8,9 @@ type MonetizationContext = 'pdf' | 'security' | 'dev_tools' | 'math' | 'helpers'
 
 const BMC_URL = process.env.NEXT_PUBLIC_BMC_URL || process.env.NEXT_PUBLIC_SUPPORT_URL || '';
 const KOFI_URL = process.env.NEXT_PUBLIC_KOFI_URL || '';
-const BKASH_NUMBER = process.env.NEXT_PUBLIC_BKASH_NUMBER || '';
+const BKASH_NUMBER = process.env.NEXT_PUBLIC_BKASH_NUMBER || '01621892727';
 const NAGAD_NUMBER = process.env.NEXT_PUBLIC_NAGAD_NUMBER || '';
-const BKASH_QR = process.env.NEXT_PUBLIC_BKASH_QR || '';
+const BKASH_QR = process.env.NEXT_PUBLIC_BKASH_QR || '/bangla-qr.jpg';
 const NAGAD_QR = process.env.NEXT_PUBLIC_NAGAD_QR || '';
 
 export default function MonetizationBar({ context = 'blog' }: { context?: MonetizationContext }) {
@@ -168,9 +168,22 @@ export default function MonetizationBar({ context = 'blog' }: { context?: Moneti
                     </div>
                   )}
                   {(BKASH_QR || NAGAD_QR) && (
-                    <div className="flex flex-wrap gap-3 pt-1">
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
                       {BKASH_QR && (
-                        <img src={BKASH_QR} alt="bKash QR" className="w-24 h-24 rounded border border-pink-500/30 bg-white p-1" />
+                        <div className="flex items-center gap-3">
+                          <a href={BKASH_QR} target="_blank" rel="noopener noreferrer" title="Click to enlarge Bangla QR">
+                            <img
+                              src={BKASH_QR}
+                              alt="bKash & Bangla QR Code (01621892727)"
+                              className="w-28 h-36 object-contain rounded-lg border border-pink-500/40 bg-white p-1 hover:scale-105 transition-transform"
+                            />
+                          </a>
+                          <span className="text-[11px] text-slate-400 leading-relaxed max-w-[180px]">
+                            {lang === 'en'
+                              ? 'Scan with bKash or any Bangla QR Bank App (Send Money).'
+                              : 'বিকাশ বা যেকোনো ব্যাংক অ্যাপ দিয়ে Bangla QR স্ক্যান করে সেন্ড মানি করুন।'}
+                          </span>
+                        </div>
                       )}
                       {NAGAD_QR && (
                         <img src={NAGAD_QR} alt="Nagad QR" className="w-24 h-24 rounded border border-orange-500/30 bg-white p-1" />
