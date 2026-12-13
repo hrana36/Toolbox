@@ -156,7 +156,7 @@ function ToolboxContent() {
   >([]);
 
   // Math & Calculator States
-  const [mathSubTab, setMathSubTab] = useState<'gpa' | 'emi' | 'pct' | 'land' | 'sci_calc' | 'age'>('gpa');
+  const [mathSubTab, setMathSubTab] = useState<'emi' | 'gpa' | 'pct' | 'land' | 'sci_calc' | 'age'>('emi');
   const [calcInput, setCalcInput] = useState('');
   const [calcOutput, setCalcOutput] = useState('');
   const [calcAngleMode, setCalcAngleMode] = useState<'DEG' | 'RAD'>('DEG');
@@ -182,7 +182,7 @@ function ToolboxContent() {
   const [landResult, setLandResult] = useState('');
 
   // Media & Text Helpers States
-  const [helperSubTab, setHelperSubTab] = useState<'yt' | 'word' | 'case' | 'video_dl' | 'resize'>('yt');
+  const [helperSubTab, setHelperSubTab] = useState<'resize' | 'yt' | 'word' | 'case' | 'video_dl'>('resize');
   const [ytUrl, setYtUrl] = useState('');
   const [ytThumbnails, setYtThumbnails] = useState<any>(null);
   const [caseInput, setCaseInput] = useState('');
@@ -1934,16 +1934,16 @@ function ToolboxContent() {
             <div className="space-y-6">
               <div className="flex space-x-2 border-b border-slate-900 pb-2">
                 <button
-                  onClick={() => { setMathSubTab('gpa'); setGpaResult(''); }}
-                  className={`px-3 py-1 text-xs font-mono border ${mathSubTab === 'gpa' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
-                >
-                  {t('math.sub_gpa')}
-                </button>
-                <button
                   onClick={() => { setMathSubTab('emi'); setEmiResult(null); }}
                   className={`px-3 py-1 text-xs font-mono border ${mathSubTab === 'emi' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('math.sub_emi')}
+                </button>
+                <button
+                  onClick={() => { setMathSubTab('gpa'); setGpaResult(''); }}
+                  className={`px-3 py-1 text-xs font-mono border ${mathSubTab === 'gpa' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  {t('math.sub_gpa')}
                 </button>
                 <button
                   onClick={() => { setMathSubTab('pct'); setPctResult(''); }}
@@ -2392,6 +2392,12 @@ function ToolboxContent() {
             <div className="space-y-6">
               <div className="flex space-x-2 border-b border-slate-900 pb-2">
                 <button
+                  onClick={() => { setHelperSubTab('resize'); setResizeImgFile(null); setResizeStatus(''); }}
+                  className={`px-3 py-1 text-xs font-mono border ${helperSubTab === 'resize' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  {t('bd.sub_resize')}
+                </button>
+                <button
                   onClick={() => { setHelperSubTab('yt'); setYtThumbnails(null); }}
                   className={`px-3 py-1 text-xs font-mono border ${helperSubTab === 'yt' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
@@ -2414,12 +2420,6 @@ function ToolboxContent() {
                   className={`px-3 py-1 text-xs font-mono border ${helperSubTab === 'case' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('helpers.sub_case')}
-                </button>
-                <button
-                  onClick={() => { setHelperSubTab('resize'); setResizeImgFile(null); setResizeStatus(''); }}
-                  className={`px-3 py-1 text-xs font-mono border ${helperSubTab === 'resize' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
-                >
-                  {t('bd.sub_resize')}
                 </button>
               </div>
 
