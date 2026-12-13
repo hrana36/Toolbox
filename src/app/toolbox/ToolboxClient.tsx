@@ -207,8 +207,8 @@ function ToolboxContent({
   const [landResult, setLandResult] = useState('');
 
   // Media & Text Helpers States
-  const [helperSubTab, setHelperSubTab] = useState<'resize' | 'yt' | 'word' | 'case' | 'video_dl' | 'speaking_partner'>(
-    (initialTab === 'helpers' && initialSub ? initialSub : 'resize') as any
+  const [helperSubTab, setHelperSubTab] = useState<'speaking_partner' | 'resize' | 'yt' | 'word' | 'case' | 'video_dl'>(
+    (initialTab === 'helpers' && initialSub ? initialSub : 'speaking_partner') as any
   );
   const [ytUrl, setYtUrl] = useState('');
   const [ytThumbnails, setYtThumbnails] = useState<any>(null);
@@ -2425,6 +2425,12 @@ function ToolboxContent({
             <div className="space-y-6">
               <div className="flex space-x-2 border-b border-slate-900 pb-2">
                 <button
+                  onClick={() => { setHelperSubTab('speaking_partner'); }}
+                  className={`px-3 py-1 text-xs font-mono border flex items-center gap-1.5 ${helperSubTab === 'speaking_partner' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'border-emerald-500/30 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-400/60'}`}
+                >
+                  <span>🎙 {t('helpers.sub_speaking_partner')}</span>
+                </button>
+                <button
                   onClick={() => { setHelperSubTab('resize'); setResizeImgFile(null); setResizeStatus(''); }}
                   className={`px-3 py-1 text-xs font-mono border ${helperSubTab === 'resize' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
@@ -2453,12 +2459,6 @@ function ToolboxContent({
                   className={`px-3 py-1 text-xs font-mono border ${helperSubTab === 'case' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('helpers.sub_case')}
-                </button>
-                <button
-                  onClick={() => { setHelperSubTab('speaking_partner'); }}
-                  className={`px-3 py-1 text-xs font-mono border flex items-center gap-1.5 ${helperSubTab === 'speaking_partner' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'border-emerald-500/30 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-400/60'}`}
-                >
-                  <span>🎙 {t('helpers.sub_speaking_partner')}</span>
                 </button>
               </div>
 
