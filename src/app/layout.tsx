@@ -137,6 +137,7 @@ export default function RootLayout({
     <I18nProvider>
       <html lang="en" className={inter.className}>
         <head>
+          <meta name="google-site-verification" content="ZLofkZdQ0Q9z_u9QvbcnlgXD9ws_ndYeUDn-t9Q2O9c" />
           <link rel="me" href="https://github.com/hrana36" />
           <link rel="me" href="https://github.com/hrana36/Toolbox" />
           <link rel="me" href="https://www.linkedin.com/in/hrana36/" />
