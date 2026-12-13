@@ -12,6 +12,48 @@ import {
   ToolCatalogItem
 } from '@/data/toolsCatalog';
 
+type ToolVisualMeta = {
+  icon: string;
+  badgeEn: string;
+  badgeBn: string;
+  accent: string;
+};
+
+const TOOL_ICON_BY_ID: Record<string, string> = {
+  speaking_partner: '🎙️',
+  editor: '📝',
+  ats_checker: '🎯',
+  merge: '📑',
+  split: '✂️',
+  organize: '🗂️',
+  word_to_pdf: '📄',
+  jpg_to_pdf: '🖼️',
+  resize: '🪪',
+  emi: '🏦',
+  land: '📐',
+  ssl: '🔒',
+  dns: '🌐',
+  ip: '📍',
+  ping: '📡',
+  bijoy: '🔤'
+};
+
+const TAB_VISUAL_DEFAULTS: Record<ToolCatalogItem['tab'], ToolVisualMeta> = {
+  helpers: { icon: '⚡', badgeEn: 'AI & Media', badgeBn: 'এআই ও মিডিয়া', accent: 'emerald' },
+  pdf: { icon: '📄', badgeEn: 'PDF Suite', badgeBn: 'পিডিএফ টুলস', accent: 'cyan' },
+  dev_tools: { icon: '🛠️', badgeEn: 'Dev & Bangla', badgeBn: 'ডেভ ও বাংলা', accent: 'violet' },
+  security: { icon: '🛡️', badgeEn: 'Network & Sec', badgeBn: 'নেটওয়ার্ক ও সিকিউরিটি', accent: 'amber' },
+  math: { icon: '🧮', badgeEn: 'Calculators', badgeBn: 'ক্যালকুলেটর', accent: 'sky' }
+};
+
+function getToolVisualMeta(tool: ToolCatalogItem): ToolVisualMeta {
+  const base = TAB_VISUAL_DEFAULTS[tool.tab] || TAB_VISUAL_DEFAULTS.helpers;
+  return {
+    ...base,
+    icon: TOOL_ICON_BY_ID[tool.id] || base.icon
+  };
+}
+
 export default function Home() {
   const { t, lang, toggleLang } = useTranslation();
   const [latency, setLatency] = useState<number>(0);
@@ -153,38 +195,106 @@ export default function Home() {
         </div>
 
         {/* Internal SEO / AEO Dynamic Most-Clicked Utilities Hub */}
-        <section aria-label={lang === 'en' ? 'Most Clicked Free Client-Side Utilities' : 'সর্বাধিক ব্যবহৃত ফ্রি টুলবক্স ডিরেক্টরি'} className="bg-slate-900/30 border border-slate-800/80 rounded-lg p-4 md:p-5 space-y-3 mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">
-                {lang === 'en' ? '// FREE CLIENT-SIDE UTILITIES (ZERO UPLOAD)' : '// ফ্রি অফলাইন ইউটিলিটি টুলবক্স (কোনো আপলোড ছাড়াই)'}
-              </h2>
-              {topTools.some((item) => item.clicks > 0) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-                  {lang === 'en' ? 'MOST CLICKED' : 'সর্বাধিক ব্যবহৃত'}
+        <section
+          aria-label={lang === 'en' ? 'Most Clicked Free Client-Side Utilities' : 'সর্বাধিক ব্যবহৃত ফ্রি টুলবক্স ডিরেক্টরি'}
+          className="relative overflow-hidden bg-gradient-to-br from-slate-900/70 via-slate-950/90 to-cyan-950/20 border border-cyan-500/25 rounded-xl p-5 md:p-6 mb-6 shadow-[0_0_30px_rgba(6,182,212,0.08)]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800/80 pb-4 mb-5">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  {lang === 'en' ? '100% FREE · ZERO UPLOAD' : '১০০% ফ্রি · সম্পূর্ণ প্রাইভেট'}
                 </span>
-              )}
-            </div>
-            <Link href="/toolbox" className="text-[11px] font-mono text-emerald-400 hover:text-cyan-300 transition-colors">
-              {lang === 'en' ? 'Open Full Toolbox (30+ Tools) →' : 'সব ৩০+ টুল দেখুন →'}
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 font-mono text-[11px]">
-            {topTools.map((tool) => (
-              <Link
-                key={tool.id}
-                href={tool.href}
-                onClick={() => recordToolClick(tool.id)}
-                className="flex items-center justify-between gap-1.5 bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors"
-              >
-                <span className="truncate">{lang === 'en' ? tool.labelEn : tool.labelBn}</span>
-                {tool.clicks > 0 && (
-                  <span className="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    {tool.clicks}
+                {topTools.some((item) => item.clicks > 0) && (
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
+                    {lang === 'en' ? '🔥 MOST POPULAR' : '🔥 সর্বাধিক জনপ্রিয়'}
                   </span>
                 )}
-              </Link>
-            ))}
+              </div>
+              <h2 className="text-lg md:text-xl font-bold text-white tracking-tight">
+                {lang === 'en'
+                  ? 'Free AI & Cyber Deck Utilities'
+                  : 'ফ্রি এআই ও সাইবার ডেক ইউটিলিটি টুলবক্স'}
+              </h2>
+              <p className="text-xs text-slate-400">
+                {lang === 'en'
+                  ? 'Practice spoken English with AI, edit PDFs, check ATS resumes, and run network & BD tools right in your browser.'
+                  : 'এআই-এর সাথে ইংরেজি স্পিকিং প্র্যাকটিস, পিডিএফ এডিট, ATS রিজিউম চেক এবং নেটওয়ার্ক ও বাংলাদেশি টুলস ব্যবহার করুন।' }
+              </p>
+            </div>
+            <Link
+              href="/toolbox"
+              className="inline-flex items-center justify-center gap-2 shrink-0 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono text-xs font-bold transition-all shadow-[0_0_16px_rgba(34,211,238,0.35)] hover:shadow-[0_0_22px_rgba(34,211,238,0.55)]"
+            >
+              <span>{lang === 'en' ? 'Explore All 30+ Tools' : 'সব ৩০+ টুল দেখুন'}</span>
+              <span>→</span>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {topTools.map((tool, index) => {
+              const meta = getToolVisualMeta(tool);
+              const isFeatured = index === 0 || tool.id === 'speaking_partner';
+              return (
+                <Link
+                  key={tool.id}
+                  href={tool.href}
+                  onClick={() => recordToolClick(tool.id)}
+                  className={`group relative flex flex-col justify-between rounded-xl p-4 border transition-all duration-200 hover:-translate-y-0.5 ${
+                    isFeatured
+                      ? 'bg-gradient-to-br from-emerald-950/35 via-slate-900/90 to-slate-950 border-emerald-500/40 hover:border-emerald-400 hover:shadow-[0_0_22px_rgba(16,185,129,0.18)]'
+                      : 'bg-slate-950/80 border-slate-800/90 hover:border-cyan-400/60 hover:bg-slate-900/80 hover:shadow-[0_0_20px_rgba(34,211,238,0.12)]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0 border ${
+                            isFeatured
+                              ? 'bg-emerald-500/15 border-emerald-400/40'
+                              : 'bg-slate-900 border-slate-700/80 group-hover:border-cyan-400/40'
+                          }`}
+                        >
+                          {meta.icon}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                            {lang === 'en' ? meta.badgeEn : meta.badgeBn}
+                          </span>
+                          <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors leading-snug">
+                            {lang === 'en' ? tool.labelEn : tool.labelBn}
+                          </h3>
+                        </div>
+                      </div>
+                      {tool.clicks > 0 ? (
+                        <span className="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                          {tool.clicks} {lang === 'en' ? 'uses' : 'বার'}
+                        </span>
+                      ) : isFeatured ? (
+                        <span className="shrink-0 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          {lang === 'en' ? 'NEW' : 'নতুন'}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                      {lang === 'en' ? tool.seoDescEn : tool.seoDescBn}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 pt-2.5 border-t border-slate-800/70 flex items-center justify-between text-[11px] font-mono">
+                    <span className="text-slate-500 group-hover:text-slate-300 transition-colors">
+                      {lang === 'en' ? 'Instant · No Sign-up' : 'তাৎক্ষণিক · লগইন ছাড়াই'}
+                    </span>
+                    <span className="text-cyan-400 group-hover:translate-x-0.5 transition-transform font-semibold">
+                      {lang === 'en' ? 'Launch →' : 'চালু করুন →'}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
