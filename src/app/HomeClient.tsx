@@ -152,6 +152,42 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Internal SEO / AEO Dynamic Most-Clicked Utilities Hub */}
+        <section aria-label={lang === 'en' ? 'Most Clicked Free Client-Side Utilities' : 'সর্বাধিক ব্যবহৃত ফ্রি টুলবক্স ডিরেক্টরি'} className="bg-slate-900/30 border border-slate-800/80 rounded-lg p-4 md:p-5 space-y-3 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">
+                {lang === 'en' ? '// FREE CLIENT-SIDE UTILITIES (ZERO UPLOAD)' : '// ফ্রি অফলাইন ইউটিলিটি টুলবক্স (কোনো আপলোড ছাড়াই)'}
+              </h2>
+              {topTools.some((item) => item.clicks > 0) && (
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                  {lang === 'en' ? 'MOST CLICKED' : 'সর্বাধিক ব্যবহৃত'}
+                </span>
+              )}
+            </div>
+            <Link href="/toolbox" className="text-[11px] font-mono text-emerald-400 hover:text-cyan-300 transition-colors">
+              {lang === 'en' ? 'Open Full Toolbox (30+ Tools) →' : 'সব ৩০+ টুল দেখুন →'}
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 font-mono text-[11px]">
+            {topTools.map((tool) => (
+              <Link
+                key={tool.id}
+                href={tool.href}
+                onClick={() => recordToolClick(tool.id)}
+                className="flex items-center justify-between gap-1.5 bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors"
+              >
+                <span className="truncate">{lang === 'en' ? tool.labelEn : tool.labelBn}</span>
+                {tool.clicks > 0 && (
+                  <span className="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    {tool.clicks}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Projects Section */}
         <section className="bg-slate-900/20 border border-slate-900 rounded-lg p-5 mb-6 cyber-glow">
           <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -249,42 +285,6 @@ export default function Home() {
             <span className={`text-lg font-bold mt-2 ${online ? 'text-emerald-400' : 'text-red-400'}`}>
               {online ? t('home.status_online') : t('home.status_offline')}
             </span>
-          </div>
-        </section>
-
-        {/* Internal SEO / AEO Dynamic Most-Clicked Utilities Hub */}
-        <section aria-label={lang === 'en' ? 'Most Clicked Free Client-Side Utilities' : 'সর্বাধিক ব্যবহৃত ফ্রি টুলবক্স ডিরেক্টরি'} className="bg-slate-900/30 border border-slate-800/80 rounded-lg p-4 md:p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">
-                {lang === 'en' ? '// FREE CLIENT-SIDE UTILITIES (ZERO UPLOAD)' : '// ফ্রি অফলাইন ইউটিলিটি টুলবক্স (কোনো আপলোড ছাড়াই)'}
-              </h2>
-              {topTools.some((item) => item.clicks > 0) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-                  {lang === 'en' ? 'MOST CLICKED' : 'সর্বাধিক ব্যবহৃত'}
-                </span>
-              )}
-            </div>
-            <Link href="/toolbox" className="text-[11px] font-mono text-emerald-400 hover:text-cyan-300 transition-colors">
-              {lang === 'en' ? 'Open Full Toolbox (30+ Tools) →' : 'সব ৩০+ টুল দেখুন →'}
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 font-mono text-[11px]">
-            {topTools.map((tool) => (
-              <Link
-                key={tool.id}
-                href={tool.href}
-                onClick={() => recordToolClick(tool.id)}
-                className="flex items-center justify-between gap-1.5 bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded px-2.5 py-2 text-slate-300 hover:text-cyan-300 transition-colors"
-              >
-                <span className="truncate">{lang === 'en' ? tool.labelEn : tool.labelBn}</span>
-                {tool.clicks > 0 && (
-                  <span className="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    {tool.clicks}
-                  </span>
-                )}
-              </Link>
-            ))}
           </div>
         </section>
       </main>
