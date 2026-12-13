@@ -227,7 +227,7 @@ export default function Home() {
               href="/toolbox"
               className="inline-flex items-center justify-center gap-2 shrink-0 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono text-xs font-bold transition-all shadow-[0_0_16px_rgba(34,211,238,0.35)] hover:shadow-[0_0_22px_rgba(34,211,238,0.55)]"
             >
-              <span>{lang === 'en' ? 'Explore All 30+ Tools' : 'সব ৩০+ টুল দেখুন'}</span>
+              <span>{lang === 'en' ? 'Explore All Tools' : 'সব টুল দেখুন'}</span>
               <span>→</span>
             </Link>
           </div>
