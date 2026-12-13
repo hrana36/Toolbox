@@ -11,27 +11,33 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navLinks = [
-    { href: '/', label: t('nav.home') },
+    { href: '/toolbox', label: t('nav.toolbox'), showHot: true },
     { href: '/about', label: t('nav.about') },
     { href: '/blog', label: t('nav.blog') },
     { href: '/faq', label: t('nav.faq') },
-    { href: '/toolbox', label: t('nav.toolbox'), showHot: true },
   ];
 
   return (
     <header className="border-b border-slate-900 bg-slate-950/60 backdrop-blur-md sticky top-0 z-50 px-4 md:px-6 py-4">
       <div className="flex items-center justify-between max-w-7xl mx-auto">
-        <div className="flex items-center space-x-3">
+        <Link
+          href="/"
+          onClick={() => setIsOpen(false)}
+          className="flex items-center space-x-3 group"
+        >
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span className="font-mono text-base font-bold tracking-widest text-slate-200">
+          <span className="font-mono text-base font-bold tracking-widest text-slate-200 group-hover:text-cyan-400 transition-colors">
             RANA
           </span>
-        </div>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex space-x-6 text-sm font-mono items-center">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
+            const isActive =
+              pathname === link.href ||
+              (link.href !== '/' && pathname?.startsWith(link.href)) ||
+              (link.href === '/toolbox' && pathname?.startsWith('/tools'));
             return (
               <Link 
                 key={link.href}
@@ -95,7 +101,10 @@ export default function Header() {
         <div className="md:hidden mt-4 pt-4 border-t border-slate-900 bg-slate-950/95 backdrop-blur-lg flex flex-col space-y-4 px-2 pb-4">
           <nav className="flex flex-col space-y-3 font-mono text-sm">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
+              const isActive =
+                pathname === link.href ||
+                (link.href !== '/' && pathname?.startsWith(link.href)) ||
+                (link.href === '/toolbox' && pathname?.startsWith('/tools'));
               return (
                 <Link 
                   key={link.href}
