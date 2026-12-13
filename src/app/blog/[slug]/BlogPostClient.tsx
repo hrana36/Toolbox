@@ -72,11 +72,11 @@ export default function BlogPostClient({ slug }: { slug: string }) {
 
           <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
             <div className="flex flex-wrap gap-2">
-              <Link href="/toolbox?tab=security&sub=ssl" className="bg-slate-950 hover:bg-slate-900 border border-cyan-500/30 text-cyan-300 px-3 py-1 rounded transition-colors">
+              <Link href="/tools/ssl-certificate-inspector" className="bg-slate-950 hover:bg-slate-900 border border-cyan-500/30 text-cyan-300 px-3 py-1 rounded transition-colors">
                 {lang === 'en' ? 'Open SSL & DNS Diagnostics →' : 'SSL ও DNS টুল খুলুন →'}
               </Link>
-              <Link href="/toolbox?tab=pdf&sub=ats_checker" className="bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-300 px-3 py-1 rounded transition-colors">
-                {lang === 'en' ? 'Free Toolbox Utilities' : 'ফ্রি টুলবক্স'}
+              <Link href="/tools" className="bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-300 px-3 py-1 rounded transition-colors">
+                {lang === 'en' ? 'All Free Tools (32)' : 'সব ৩২টি ফ্রি টুল'}
               </Link>
             </div>
             <div className="flex items-center gap-2">

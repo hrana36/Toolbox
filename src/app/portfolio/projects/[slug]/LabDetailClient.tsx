@@ -181,10 +181,10 @@ export default function LabDetailClient({ slug }: { slug: string }) {
                   <span>&raquo;</span>
                 </Link>
                 <Link
-                  href="/toolbox?tab=security&sub=ssl"
+                  href="/tools/ssl-certificate-inspector"
                   className="flex items-center justify-between bg-slate-950 hover:bg-slate-900 border border-slate-800 p-2.5 rounded transition-all text-slate-300 hover:text-cyan-400"
                 >
-                  <span>Open Security &amp; DNS Toolbox</span>
+                  <span>Open SSL &amp; DNS Toolbox</span>
                   <span>&raquo;</span>
                 </Link>
                 <Link

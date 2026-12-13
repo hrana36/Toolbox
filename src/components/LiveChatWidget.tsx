@@ -185,38 +185,38 @@ const PROVIDER_NAMES: Record<string, string> = {
 };
 
 const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
-  qr: { label: 'QR Generator', path: '/toolbox?tab=dev_tools&sub=qr' },
-  json: { label: 'JSON Formatter', path: '/toolbox?tab=dev_tools&sub=json' },
-  color: { label: 'Color Picker', path: '/toolbox?tab=dev_tools&sub=color' },
-  diff: { label: 'Diff Checker', path: '/toolbox?tab=dev_tools&sub=diff' },
-  lorem: { label: 'Lorem Ipsum Generator', path: '/toolbox?tab=dev_tools&sub=lorem' },
-  base64: { label: 'Base64 Encoder', path: '/toolbox?tab=dev_tools&sub=base64' },
-  unicode: { label: 'Unicode Converter', path: '/toolbox?tab=dev_tools&sub=unicode' },
-  gpa: { label: 'GPA Calculator', path: '/toolbox?tab=math&sub=gpa' },
-  emi: { label: 'EMI Calculator', path: '/toolbox?tab=math&sub=emi' },
-  percentage: { label: 'Percentage Calculator', path: '/toolbox?tab=math&sub=pct' },
-  land: { label: 'Land Unit Converter', path: '/toolbox?tab=math&sub=land' },
-  calculator: { label: 'Scientific Calculator', path: '/toolbox?tab=math&sub=sci_calc' },
-  age: { label: 'Age Calculator', path: '/toolbox?tab=math&sub=age' },
-  youtube: { label: 'YouTube Thumbnail Grabber', path: '/toolbox?tab=helpers&sub=yt' },
-  videodl: { label: 'Video Downloader', path: '/toolbox?tab=helpers&sub=video_dl' },
-  wordcount: { label: 'Word Counter', path: '/toolbox?tab=helpers&sub=word' },
-  textcase: { label: 'Text Case Converter', path: '/toolbox?tab=helpers&sub=case' },
-  resize: { label: 'Image Resizer', path: '/toolbox?tab=helpers&sub=resize' },
-  ats: { label: 'ATS Resume Checker', path: '/toolbox?tab=pdf&sub=ats_checker' },
-  wordtopdf: { label: 'Word to PDF', path: '/toolbox?tab=pdf&sub=word_to_pdf' },
-  jpgtopdf: { label: 'JPG to PDF', path: '/toolbox?tab=pdf&sub=jpg_to_pdf' },
-  pdfeditor: { label: 'Online PDF Editor', path: '/toolbox?tab=pdf&sub=editor' },
-  editor: { label: 'Online PDF Editor', path: '/toolbox?tab=pdf&sub=editor' },
-  mergepdf: { label: 'PDF Merge', path: '/toolbox?tab=pdf&sub=merge' },
-  splitpdf: { label: 'PDF Splitter', path: '/toolbox?tab=pdf&sub=split' },
-  organize: { label: 'PDF Organizer', path: '/toolbox?tab=pdf&sub=organize' },
-  ping: { label: 'Ping Monitor', path: '/toolbox?tab=security&sub=ping' },
-  ip: { label: 'IP Lookup', path: '/toolbox?tab=security&sub=ip' },
-  dns: { label: 'DNS Diagnostics', path: '/toolbox?tab=security&sub=dns' },
-  password: { label: 'Password Generator', path: '/toolbox?tab=security&sub=pwd' },
-  hash: { label: 'Hash Generator', path: '/toolbox?tab=security&sub=hash' },
-  ssl: { label: 'SSL/TLS Inspector', path: '/toolbox?tab=security&sub=ssl' }
+  qr: { label: 'QR Generator', path: '/tools/qr-code-generator' },
+  json: { label: 'JSON Formatter', path: '/tools/json-formatter-validator' },
+  color: { label: 'Color Picker', path: '/tools/color-picker-converter' },
+  diff: { label: 'Diff Checker', path: '/tools/text-diff-checker' },
+  lorem: { label: 'Lorem Ipsum Generator', path: '/tools/lorem-ipsum-generator' },
+  base64: { label: 'Base64 Encoder', path: '/tools/base64-encoder-decoder' },
+  unicode: { label: 'Unicode Converter', path: '/tools/unicode-to-bijoy-converter' },
+  gpa: { label: 'GPA Calculator', path: '/tools/gpa-cgpa-calculator' },
+  emi: { label: 'EMI Calculator', path: '/tools/emi-loan-calculator' },
+  percentage: { label: 'Percentage Calculator', path: '/tools/percentage-calculator' },
+  land: { label: 'Land Unit Converter', path: '/tools/bangladesh-land-unit-converter' },
+  calculator: { label: 'Scientific Calculator', path: '/tools/scientific-calculator' },
+  age: { label: 'Age Calculator', path: '/tools/age-calculator-bd-jobs' },
+  youtube: { label: 'YouTube Thumbnail Grabber', path: '/tools/youtube-thumbnail-grabber' },
+  videodl: { label: 'Video Downloader', path: '/tools/video-downloader' },
+  wordcount: { label: 'Word Counter', path: '/tools/word-character-counter' },
+  textcase: { label: 'Text Case Converter', path: '/tools/text-case-converter' },
+  resize: { label: 'Image Resizer', path: '/tools/bd-job-photo-resizer' },
+  ats: { label: 'ATS Resume Checker', path: '/tools/ats-resume-checker' },
+  wordtopdf: { label: 'Word to PDF', path: '/tools/word-to-pdf-converter' },
+  jpgtopdf: { label: 'JPG to PDF', path: '/tools/jpg-to-pdf-converter' },
+  pdfeditor: { label: 'Online PDF Editor', path: '/tools/online-pdf-editor' },
+  editor: { label: 'Online PDF Editor', path: '/tools/online-pdf-editor' },
+  mergepdf: { label: 'PDF Merge', path: '/tools/merge-pdf' },
+  splitpdf: { label: 'PDF Splitter', path: '/tools/split-pdf' },
+  organize: { label: 'PDF Organizer', path: '/tools/organize-pdf-pages' },
+  ping: { label: 'Ping Monitor', path: '/tools/ping-latency-monitor' },
+  ip: { label: 'IP Lookup', path: '/tools/ip-address-lookup' },
+  dns: { label: 'DNS Diagnostics', path: '/tools/dns-lookup-diagnostics' },
+  password: { label: 'Password Generator', path: '/tools/strong-password-generator' },
+  hash: { label: 'Hash Generator', path: '/tools/sha-hash-generator' },
+  ssl: { label: 'SSL/TLS Inspector', path: '/tools/ssl-certificate-inspector' }
 };
 
 function getNeofetchOutput(): string {
@@ -485,12 +485,12 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     };
   }
 
-  if (/(pdf|merge|split|docx|word to pdf|jpg to pdf|ats|resume|cv|পিডিএফ|রেজুমে|সিভি)/.test(cmd)) {
+  if (/(pdf|editor|sign|whiteout|merge|split|docx|word to pdf|jpg to pdf|ats|resume|cv|পিডিএফ|এডিটর|রেজুমে|সিভি)/.test(cmd)) {
     return {
       text:
         lang === 'en'
-          ? 'You can process PDFs (Merge, Split, Reorder, JPG/Word to PDF) and run a 100% private ATS Resume Check directly in your browser at: https://ranatoolbox.com/toolbox?tab=pdf&sub=ats_checker'
-          : 'কোনো ফাইল আপলোড ছাড়াই ব্রাউজার থেকে ফ্রি পিডিএফ মার্জ/স্প্লিট, ছবি/ওয়ার্ড থেকে পিডিএফ এবং ATS রেজুমে চেক করতে ভিজিট করুন: https://ranatoolbox.com/toolbox?tab=pdf&sub=ats_checker'
+          ? 'Edit PDFs (text, images & signatures) or run a 100% private ATS Resume Check directly in your browser:\n• Online PDF Editor: https://ranatoolbox.com/tools/online-pdf-editor\n• ATS Resume Checker: https://ranatoolbox.com/tools/ats-resume-checker'
+          : 'কোনো ফাইল আপলোড ছাড়াই ব্রাউজার থেকে ফ্রি পিডিএফ এডিট (লেখা, ছবি, স্বাক্ষর) এবং ATS রেজুমে চেক করতে ভিজিট করুন:\n• অনলাইন পিডিএফ এডিটর: https://ranatoolbox.com/tools/online-pdf-editor\n• ATS রেজুমে চেকার: https://ranatoolbox.com/tools/ats-resume-checker'
     };
   }
 
@@ -498,8 +498,8 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     return {
       text:
         lang === 'en'
-          ? 'Try our free client-side Unicode ↔ Bijoy converter, JSON Formatter, Base64, Diff Checker, and QR Generator at: https://ranatoolbox.com/toolbox?tab=dev_tools&sub=unicode'
-          : 'ফ্রি ইউনিকোড ↔ বিজয় কনভার্টার, JSON ফরম্যাটার, Base64 ও QR জেনারেটর ব্যবহার করুন এখানে: https://ranatoolbox.com/toolbox?tab=dev_tools&sub=unicode'
+          ? 'Try our free client-side Unicode ↔ Bijoy converter, JSON Formatter, Base64, Diff Checker, and QR Generator:\nhttps://ranatoolbox.com/tools/unicode-to-bijoy-converter\nAll tools: https://ranatoolbox.com/tools'
+          : 'ফ্রি ইউনিকোড ↔ বিজয় কনভার্টার, JSON ফরম্যাটার, Base64 ও QR জেনারেটর ব্যবহার করুন এখানে:\nhttps://ranatoolbox.com/tools/unicode-to-bijoy-converter\nসব টুলস: https://ranatoolbox.com/tools'
     };
   }
 
@@ -507,8 +507,8 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     return {
       text:
         lang === 'en'
-          ? 'Use our free Bangladesh Land Unit Converter, Loan EMI, GPA, Age Calculator, and 300x300 BD Job Photo Resizer at: https://ranatoolbox.com/toolbox?tab=math&sub=land'
-          : 'জমির পরিমাপ (শতাংশ-কাঠা-বিঘা), লোন EMI, GPA, চাকরির বয়স হিসাব এবং ৩০০x৩০০ ছবি রিসাইজার ব্যবহার করুন এখানে: https://ranatoolbox.com/toolbox?tab=math&sub=land'
+          ? 'Use our free Bangladesh Land Unit Converter, Loan EMI, GPA, Age Calculator, and 300x300 BD Job Photo Resizer:\n• Land Converter: https://ranatoolbox.com/tools/bangladesh-land-unit-converter\n• 300x300 Job Photo: https://ranatoolbox.com/tools/bd-job-photo-resizer\n• Bank EMI Calculator: https://ranatoolbox.com/tools/emi-loan-calculator'
+          : 'জমির পরিমাপ, লোন EMI, GPA, চাকরির বয়স হিসাব এবং ৩০০x৩০০ ছবি রিসাইজার ব্যবহার করুন এখানে:\n• জমির হিসাব: https://ranatoolbox.com/tools/bangladesh-land-unit-converter\n• ৩০০x৩০০ ছবি রিসাইজার: https://ranatoolbox.com/tools/bd-job-photo-resizer\n• লোন EMI ক্যালকুলেটর: https://ranatoolbox.com/tools/emi-loan-calculator'
     };
   }
 
@@ -516,8 +516,8 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     return {
       text:
         lang === 'en'
-          ? 'You can run free live SSL/TLS, DNS, Ping, and IP diagnostics or generate strong passwords/hashes in our Security Toolbox: https://ranatoolbox.com/toolbox?tab=security&sub=ssl\nExplore IT & Security runbooks at: https://ranatoolbox.com/blog'
-          : 'বিনামূল্যে SSL/TLS, DNS, Ping ও IP ডায়াগনস্টিকস বা শক্তিশালী পাসওয়ার্ড/হ্যাশ তৈরি করতে ভিজিট করুন: https://ranatoolbox.com/toolbox?tab=security&sub=ssl\nআইটি ও সিকিউরিটি গাইড পড়ুন: https://ranatoolbox.com/blog'
+          ? 'Run free live SSL/TLS, DNS, and TCP Ping diagnostics in your browser:\n• SSL Inspector: https://ranatoolbox.com/tools/ssl-certificate-inspector\n• DNS Diagnostics: https://ranatoolbox.com/tools/dns-lookup-diagnostics\n• Security Runbooks: https://ranatoolbox.com/blog'
+          : 'বিনামূল্যে SSL/TLS, DNS ও Ping ডায়াগনস্টিকস চালাতে ভিজিট করুন:\n• SSL চেকার: https://ranatoolbox.com/tools/ssl-certificate-inspector\n• DNS চেকার: https://ranatoolbox.com/tools/dns-lookup-diagnostics\n• আইটি সিকিউরিটি গাইড: https://ranatoolbox.com/blog'
     };
   }
 
