@@ -1540,7 +1540,7 @@ function ToolboxContent() {
           <button
             onClick={() => {
               setActiveTab('pdf');
-              setPdfSubTab('word_to_pdf');
+              setPdfSubTab('editor');
               setPdfFiles([]);
               setPdfStatus('idle');
               setPdfErrorMessage('');
@@ -1576,7 +1576,7 @@ function ToolboxContent() {
           <button
             onClick={() => {
               setActiveTab('security');
-              setSecuritySubTab('ip');
+              setSecuritySubTab('ping');
               setIpInput('');
               setIpDetails(null);
               setDnsInput('');
