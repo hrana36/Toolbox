@@ -206,6 +206,8 @@ const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
   ats: { label: 'ATS Resume Checker', path: '/toolbox?tab=pdf&sub=ats_checker' },
   wordtopdf: { label: 'Word to PDF', path: '/toolbox?tab=pdf&sub=word_to_pdf' },
   jpgtopdf: { label: 'JPG to PDF', path: '/toolbox?tab=pdf&sub=jpg_to_pdf' },
+  pdfeditor: { label: 'Online PDF Editor', path: '/toolbox?tab=pdf&sub=editor' },
+  editor: { label: 'Online PDF Editor', path: '/toolbox?tab=pdf&sub=editor' },
   mergepdf: { label: 'PDF Merge', path: '/toolbox?tab=pdf&sub=merge' },
   splitpdf: { label: 'PDF Splitter', path: '/toolbox?tab=pdf&sub=split' },
   organize: { label: 'PDF Organizer', path: '/toolbox?tab=pdf&sub=organize' },
@@ -261,7 +263,7 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
         'about, skills, experience, certifications, education, contact, neofetch, clear',
         '',
         '[TOOLBOX LAUNCHERS]',
-        'ping, ip, dns, ssl, password, hash, ats, mergepdf, splitpdf, emi, calculator, json, qr, base64, unicode'
+        'pdfeditor, ping, ip, dns, ssl, password, hash, ats, mergepdf, splitpdf, emi, calculator, json, qr, base64, unicode'
       ].join('\n')
     };
   }

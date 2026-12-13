@@ -38,14 +38,14 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadTranslation = async () => {
       try {
-        const module = await import(`./${lang}.json`);
-        setTranslations(module.default);
+        const localeMod = await import(`./${lang}.json`);
+        setTranslations(localeMod.default);
       } catch (error) {
         console.error(`Failed to load translation for language: ${lang}`, error);
         // Fallback to English if Bengali fails and vice versa
         if (lang === 'bn') {
-          import('./en.json').then((module) => {
-            setTranslations(module.default);
+          import('./en.json').then((localeMod) => {
+            setTranslations(localeMod.default);
             setLang('en');
           });
         }

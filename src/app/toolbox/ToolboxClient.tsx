@@ -2,12 +2,12 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
 import { unicodeToBijoy, bijoyToUnicode } from '@/utils/banglaConverter';
 import { recordToolClick } from '@/data/toolsCatalog';
 import MonetizationBar from '@/components/MonetizationBar';
 import PdfEditor from '@/components/PdfEditor';
+import Footer from '@/components/Footer';
 
 // Lightweight PEM Certificate decoder (Extract validity dates, issuer, subject)
 function parsePemCertificate(pemText: string) {
@@ -504,7 +504,7 @@ function ToolboxContent() {
       const pdf = await PDFDocument.load(arrayBuffer);
       const totalPages = pdf.getPageCount();
       
-      let pagesToExtract: number[] = [];
+      const pagesToExtract: number[] = [];
       if (!pdfPageRange.trim()) {
         // extract all pages individually
         for (let i = 0; i < totalPages; i++) pagesToExtract.push(i);
@@ -645,7 +645,7 @@ function ToolboxContent() {
       for (const imgFile of pdfFiles) {
         let arrayBuffer = await imgFile.arrayBuffer();
         let isPng = imgFile.type === 'image/png';
-        let isJpg = imgFile.type === 'image/jpeg' || imgFile.type === 'image/jpg';
+        const isJpg = imgFile.type === 'image/jpeg' || imgFile.type === 'image/jpg';
         
         // If image type is webp, gif, bmp, svg etc., draw on Canvas offline and convert to PNG bytes client-side
         if (!isPng && !isJpg) {
@@ -913,7 +913,7 @@ function ToolboxContent() {
       setAtsStatus('processing');
       try {
         const pdfjs: any = await import('pdfjs-dist');
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
         const arrayBuffer = await file.arrayBuffer();
         const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
@@ -3933,19 +3933,7 @@ function ToolboxContent() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-4 px-6 text-sm font-mono mt-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-slate-500">&copy; {new Date().getFullYear()} RANA. {t('footer.copyright')}</div>
-          <div className="flex flex-wrap justify-center gap-5 text-xs">
-            <Link href="/privacy-policy" className="text-slate-400 hover:text-white">Privacy Policy</Link>
-            <Link href="/terms" className="text-slate-400 hover:text-white">Terms</Link>
-            <Link href="/contact" className="text-slate-400 hover:text-white">Contact</Link>
-            <a href="https://www.linkedin.com/in/hrana36/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">LinkedIn</a>
-            <a href="https://github.com/hrana36" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">GitHub</a>
-            <a href="https://drive.google.com/drive/folders/1B5yzng9PwpBvF2d7s9lpbXqcVRZ3gGPn?usp=sharing" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white">{t('footer.download_cv')}</a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

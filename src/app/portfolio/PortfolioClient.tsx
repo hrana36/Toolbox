@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
 import TerminalConsole from './components/TerminalConsole';
 import ComplianceGauge from './components/ComplianceGauge';
 import UtilityWidgets from './components/UtilityWidgets';
 import { useTranslation } from '@/locales/i18n';
+import Footer from '@/components/Footer';
 
 export default function Portfolio() {
   const { t, lang, toggleLang } = useTranslation();
@@ -31,9 +31,10 @@ export default function Portfolio() {
       </main>
 
       {/* Bottom Utility Bar */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 px-4 pb-4 pt-1">
+      <div className="border-t border-slate-900 bg-slate-950/80 px-4 pb-4 pt-1">
         <UtilityWidgets />
-      </footer>
+      </div>
+      <Footer />
     </div>
   );
 }

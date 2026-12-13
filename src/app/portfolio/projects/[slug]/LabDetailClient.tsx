@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { labsData } from '@/data/labs';
+import Footer from '@/components/Footer';
 
 export default function LabDetailClient({ slug }: { slug: string }) {
   const lab = labsData[slug];
@@ -207,9 +208,7 @@ export default function LabDetailClient({ slug }: { slug: string }) {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 px-6 py-4 text-center font-mono text-xs text-slate-500">
-        All rights reserved. Secure terminal session active.
-      </footer>
+      <Footer />
     </div>
   );
 }

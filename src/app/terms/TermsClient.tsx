@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
+import Footer from '@/components/Footer';
 
 export default function TermsClient() {
   const { t, lang } = useTranslation();
@@ -87,18 +88,7 @@ export default function TermsClient() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-4 px-6 text-sm font-mono mt-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-slate-500">&copy; {new Date().getFullYear()} RANA. {t('footer.copyright')}</div>
-          <div className="flex flex-wrap justify-center gap-5 text-xs">
-            <Link href="/privacy-policy" className="text-slate-400 hover:text-white">Privacy Policy</Link>
-            <Link href="/terms" className="text-cyan-400 hover:text-white">Terms</Link>
-            <Link href="/contact" className="text-slate-400 hover:text-white">Contact</Link>
-            <a href="https://www.linkedin.com/in/hrana36/" target="_blank" rel="me noopener noreferrer" className="text-slate-400 hover:text-white">LinkedIn</a>
-            <a href="https://github.com/hrana36" target="_blank" rel="me noopener noreferrer" className="text-slate-400 hover:text-white">GitHub</a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

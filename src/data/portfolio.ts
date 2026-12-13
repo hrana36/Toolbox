@@ -4,7 +4,7 @@ export const portfolioData = {
     title: 'Administrator, IT Operations Center | Cybersecurity & Systems Engineering',
     valueStatement: '24/7 global data center operations, Microsoft/Entra ID infrastructure, EDR/SIEM security, and automated compliance',
     cta: [
-      { text: 'View Resume', link: '/resume.pdf' },
+      { text: 'View Resume', link: 'https://drive.google.com/drive/folders/1B5yzng9PwpBvF2d7s9lpbXqcVRZ3gGPn?usp=sharing' },
       { text: 'Contact Me', href: '#contact' }
     ]
   },

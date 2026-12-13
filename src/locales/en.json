@@ -244,5 +244,10 @@
       "title": "TERMINAL QUICK START",
       "body": "Type 'help' in the console to list all available commands. Navigate portfolio sections, launch toolbox utilities, and inspect live system info."
     }
+  },
+  "notFound": {
+    "title": "Requested Resource Offline",
+    "message": "The path specified does not resolve to an active page or utility node.",
+    "homeLink": "Return to Control Console"
   }
 }
