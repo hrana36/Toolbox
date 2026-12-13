@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { blogPosts } from '@/data/blog';
 import { labsData } from '@/data/labs';
+import { TOOL_CATALOG } from '@/data/toolsCatalog';
 
 const BASE_URL = 'https://ranatoolbox.com';
 
@@ -8,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
     { path: '/toolbox', priority: 0.95, changeFrequency: 'weekly' as const },
+    { path: '/tools', priority: 0.95, changeFrequency: 'weekly' as const },
     { path: '/blog', priority: 0.85, changeFrequency: 'weekly' as const },
     { path: '/faq', priority: 0.85, changeFrequency: 'weekly' as const },
     { path: '/about', priority: 0.8, changeFrequency: 'monthly' as const },
@@ -29,6 +31,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           en: url,
           bn: `${url}${path.includes('?') ? '&' : '?'}lang=bn`,
+        },
+      },
+    };
+  });
+
+  const toolEntries: MetadataRoute.Sitemap = TOOL_CATALOG.map((tool) => {
+    const url = `${BASE_URL}/tools/${tool.slug}`;
+    return {
+      url,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: url,
+          bn: `${url}?lang=bn`,
         },
       },
     };
@@ -66,5 +84,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  return [...staticEntries, ...blogEntries, ...labEntries];
+  return [...staticEntries, ...toolEntries, ...blogEntries, ...labEntries];
 }

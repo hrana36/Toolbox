@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { blogPosts } from '@/data/blog';
 import { labsData } from '@/data/labs';
+import { TOOL_CATALOG } from '@/data/toolsCatalog';
 
 const HOST = 'ranatoolbox.com';
 const BASE_URL = `https://${HOST}`;
@@ -10,6 +11,7 @@ function getAllSiteUrls(): string[] {
   const staticUrls = [
     BASE_URL,
     `${BASE_URL}/toolbox`,
+    `${BASE_URL}/tools`,
     `${BASE_URL}/blog`,
     `${BASE_URL}/faq`,
     `${BASE_URL}/about`,
@@ -18,9 +20,10 @@ function getAllSiteUrls(): string[] {
     `${BASE_URL}/privacy-policy`,
     `${BASE_URL}/terms`
   ];
+  const toolUrls = TOOL_CATALOG.map((t) => `${BASE_URL}/tools/${t.slug}`);
   const blogUrls = blogPosts.map((p) => `${BASE_URL}/blog/${p.slug}`);
   const labUrls = Object.keys(labsData).map((slug) => `${BASE_URL}/portfolio/projects/${slug}`);
-  return [...staticUrls, ...blogUrls, ...labUrls];
+  return [...staticUrls, ...toolUrls, ...blogUrls, ...labUrls];
 }
 
 export async function POST(request: Request) {

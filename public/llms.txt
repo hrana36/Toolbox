@@ -1,35 +1,40 @@
 # Rana | Systems Operations, Cloud Security & Free Client-Side Toolbox (English & বাংলা)
 
-> Bilingual (English & Bengali / বাংলা) Systems Operations & Cloud Security Center by Habibur Rahaman Rana (AZ-104, MD-102). Features 30+ free, 100% private client-side PDF, ATS Resume, Security, Developer, and Bangladeshi utility tools, plus SecOps lab walkthroughs and engineering articles.
+> Bilingual (English & Bengali / বাংলা) Systems Operations & Cloud Security Center by Habibur Rahaman Rana (AZ-104). Features 31 dedicated, 100% private client-side PDF Editor, ATS Resume, Security, Developer, and Bangladeshi utility tools, plus SecOps lab walkthroughs and engineering articles.
 
 - Base URL: https://ranatoolbox.com
 - Bengali URL: https://ranatoolbox.com/?lang=bn
-- Author: Habibur Rahaman Rana (Systems & Security Operations Specialist)
+- Author: Habibur Rahaman Rana (Systems & Security Operations Specialist, AZ-104)
 - Full AI Reference: https://ranatoolbox.com/llms-full.txt
 - XML Sitemap: https://ranatoolbox.com/sitemap.xml
 
 ## Core Pages
 - [Home / Operations Console](https://ranatoolbox.com/): Interactive SecOps portfolio, live system labs, and Tomla AI assistant.
-- [Free PDF & Tech Toolbox (টুলবক্স)](https://ranatoolbox.com/toolbox): 30+ offline, zero-upload browser utilities in English and Bengali.
-- [About & Verified Credentials](https://ranatoolbox.com/about): Experience (Gildan, Techants Solutions, COBAIT, Quantanite), Microsoft AZ-104 & MD-102 certifications.
+- [Free PDF & Tech Toolbox (টুলবক্স)](https://ranatoolbox.com/toolbox): Unified offline, zero-upload browser suite in English and Bengali.
+- [All 31 Dedicated Tool Pages](https://ranatoolbox.com/tools): Individual landing pages with guides and FAQs for every tool.
+- [About & Verified Credentials](https://ranatoolbox.com/about): Experience (Gildan, Techants Solutions, COBAIT, Quantanite) and Microsoft AZ-104 certification.
 - [Security Blog & Runbooks](https://ranatoolbox.com/blog): 12 technical guides on Entra ID Graph auditing, Cloud IAM, eBPF, Post-Quantum TLS, SPF/DKIM/DMARC, LLM/RAG security, and Active Directory hardening.
-- [Operations FAQ (প্রশ্নোত্তর)](https://ranatoolbox.com/faq): 16 detailed Q&As in English and Bengali on client-side privacy, PDF/ATS tools, patching, and infrastructure ops.
+- [Operations FAQ (প্রশ্নোত্তর)](https://ranatoolbox.com/faq): 16 detailed Q&As in English and Bengali.
 - [Interactive Portfolio & Labs](https://ranatoolbox.com/portfolio): Interactive terminal and 12 infrastructure/security lab architectures.
 - [Contact / Hire Rana](https://ranatoolbox.com/contact): Direct consultation and hiring inquiries (English & Bengali).
 
-## Popular Free Client-Side Utilities (`/toolbox`)
-- **ATS Resume Checker (রেজুমে ও ATS স্কোর চেকার):** https://ranatoolbox.com/toolbox?tab=pdf&sub=ats_checker
-- **PDF Merge (পিডিএফ মার্জ):** https://ranatoolbox.com/toolbox?tab=pdf&sub=merge
-- **PDF Split (পিডিএফ স্প্লিট):** https://ranatoolbox.com/toolbox?tab=pdf&sub=split
-- **PDF Organizer (পিডিএফ অর্গানাইজার):** https://ranatoolbox.com/toolbox?tab=pdf&sub=organize
-- **JPG/Image to PDF (ছবি থেকে পিডিএফ):** https://ranatoolbox.com/toolbox?tab=pdf&sub=jpg_to_pdf
-- **Word to PDF (ওয়ার্ড থেকে পিডিএফ):** https://ranatoolbox.com/toolbox?tab=pdf&sub=word_to_pdf
-- **Unicode ↔ Bijoy Converter (ইউনিকোড ↔ বিজয় কনভার্টার):** https://ranatoolbox.com/toolbox?tab=dev_tools&sub=unicode
-- **Bangladeshi Land Unit Converter (জমির পরিমাপ — শতাংশ, কাঠা, বিঘা, অযুতাংশ):** https://ranatoolbox.com/toolbox?tab=math&sub=land
-- **BD Job Photo Resizer (চাকরির ছবি রিসাইজার — 300x300 / 300x80):** https://ranatoolbox.com/toolbox?tab=helpers&sub=resize
-- **SSL/TLS Certificate Inspector:** https://ranatoolbox.com/toolbox?tab=security&sub=ssl
-- **DNS Diagnostics & Record Lookup:** https://ranatoolbox.com/toolbox?tab=security&sub=dns
-- **Ping Monitor & IP Lookup:** https://ranatoolbox.com/toolbox?tab=security&sub=ping
-- **Password Generator & Hash Generator (SHA-256/MD5):** https://ranatoolbox.com/toolbox?tab=security&sub=pwd
-- **JSON Formatter, Base64, Diff Checker, QR Generator:** https://ranatoolbox.com/toolbox?tab=dev_tools&sub=json
-- **GPA, EMI, Percentage & Age Calculators:** https://ranatoolbox.com/toolbox?tab=math&sub=emi
+## Dedicated Free Tool Landing Pages (`/tools/<slug>`)
+- **Online PDF Editor (পিডিএফ এডিটর — Edit/Delete/Add Text, Images & Signature):** https://ranatoolbox.com/tools/online-pdf-editor
+- **ATS Resume Checker (রেজুমে ও ATS স্কোর চেকার):** https://ranatoolbox.com/tools/ats-resume-checker
+- **Merge PDF (পিডিএফ মার্জ):** https://ranatoolbox.com/tools/merge-pdf
+- **Split PDF (পিডিএফ স্প্লিট):** https://ranatoolbox.com/tools/split-pdf
+- **Organize PDF Pages:** https://ranatoolbox.com/tools/organize-pdf-pages
+- **JPG / Image to PDF:** https://ranatoolbox.com/tools/jpg-to-pdf-converter
+- **Word to PDF:** https://ranatoolbox.com/tools/word-to-pdf-converter
+- **Unicode ↔ Bijoy Converter (ইউনিকোড ↔ বিজয় কনভার্টার):** https://ranatoolbox.com/tools/unicode-to-bijoy-converter
+- **Bangladesh Land Unit Converter (জমির পরিমাপ — শতাংশ, কাঠা, বিঘা):** https://ranatoolbox.com/tools/bangladesh-land-unit-converter
+- **BD Govt Job Photo Resizer (300x300 / 300x80):** https://ranatoolbox.com/tools/bd-job-photo-resizer
+- **SSL/TLS Certificate Inspector:** https://ranatoolbox.com/tools/ssl-certificate-inspector
+- **DNS Record Lookup Diagnostics:** https://ranatoolbox.com/tools/dns-lookup-diagnostics
+- **Ping & TCP Latency Monitor:** https://ranatoolbox.com/tools/ping-latency-monitor
+- **Public IP & ASN Lookup:** https://ranatoolbox.com/tools/ip-address-lookup
+- **Password & SHA Hash Generators:** https://ranatoolbox.com/tools/strong-password-generator
+- **Bank Loan EMI Calculator (BRAC, City, DBBL):** https://ranatoolbox.com/tools/emi-loan-calculator
+- **SSC/HSC GPA & CGPA Calculator:** https://ranatoolbox.com/tools/gpa-cgpa-calculator
+- **Exact Age Calculator (Job Circular Cutoff):** https://ranatoolbox.com/tools/age-calculator-bd-jobs
+- **JSON Formatter, QR Generator, Base64, Diff Checker:** https://ranatoolbox.com/tools/json-formatter-validator

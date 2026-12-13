@@ -73,9 +73,25 @@ function parsePemCertificate(pemText: string) {
   }
 }
 
-function ToolboxContent() {
-  const { t, lang, toggleLang } = useTranslation();
-  const [activeTab, setActiveTab] = useState<'dev_tools' | 'math' | 'helpers' | 'pdf' | 'security'>('pdf');
+type ToolboxClientProps = {
+  initialTab?: 'dev_tools' | 'math' | 'helpers' | 'pdf' | 'security';
+  initialSub?: string;
+  customHeading?: { en: string; bn: string };
+  customSubtitle?: { en: string; bn: string };
+  customTitle?: { en: string; bn: string };
+  seoContent?: React.ReactNode;
+};
+
+function ToolboxContent({
+  initialTab = 'pdf',
+  initialSub,
+  customHeading,
+  customSubtitle,
+  customTitle,
+  seoContent
+}: ToolboxClientProps) {
+  const { t, lang } = useTranslation();
+  const [activeTab, setActiveTab] = useState<'dev_tools' | 'math' | 'helpers' | 'pdf' | 'security'>(initialTab);
   
   // Custom states for BD Toolbox operations
   const [textInput, setTextInput] = useState('');
@@ -90,7 +106,9 @@ function ToolboxContent() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   
   // PDF states
-  const [pdfSubTab, setPdfSubTab] = useState<'editor' | 'ats_checker' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>('editor');
+  const [pdfSubTab, setPdfSubTab] = useState<'editor' | 'ats_checker' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>(
+    (initialTab === 'pdf' && initialSub ? initialSub : 'editor') as any
+  );
   const [pdfFiles, setPdfFiles] = useState<File[]>([]);
   const [pdfPageRange, setPdfPageRange] = useState('');
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
@@ -116,7 +134,9 @@ function ToolboxContent() {
   const [resizeStatus, setResizeStatus] = useState('');
 
   // Developer & Design States
-  const [devSubTab, setDevSubTab] = useState<'base64' | 'json' | 'color' | 'diff' | 'lorem' | 'qr' | 'unicode'>('qr');
+  const [devSubTab, setDevSubTab] = useState<'base64' | 'json' | 'color' | 'diff' | 'lorem' | 'qr' | 'unicode'>(
+    (initialTab === 'dev_tools' && initialSub ? initialSub : 'qr') as any
+  );
   const [jsonInput, setJsonInput] = useState('');
   const [jsonOutput, setJsonOutput] = useState('');
   const [jsonError, setJsonError] = useState('');
@@ -131,7 +151,9 @@ function ToolboxContent() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
 
   // Security & Cryptography States
-  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping'>('ping');
+  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping'>(
+    (initialTab === 'security' && initialSub ? initialSub : 'ping') as any
+  );
   const [pwdLength, setPwdLength] = useState(16);
   const [pwdNumbers, setPwdNumbers] = useState(true);
   const [pwdSymbols, setPwdSymbols] = useState(true);
@@ -156,7 +178,9 @@ function ToolboxContent() {
   >([]);
 
   // Math & Calculator States
-  const [mathSubTab, setMathSubTab] = useState<'emi' | 'gpa' | 'pct' | 'land' | 'sci_calc' | 'age'>('emi');
+  const [mathSubTab, setMathSubTab] = useState<'emi' | 'gpa' | 'pct' | 'land' | 'sci_calc' | 'age'>(
+    (initialTab === 'math' && initialSub ? initialSub : 'emi') as any
+  );
   const [calcInput, setCalcInput] = useState('');
   const [calcOutput, setCalcOutput] = useState('');
   const [calcAngleMode, setCalcAngleMode] = useState<'DEG' | 'RAD'>('DEG');
@@ -182,7 +206,9 @@ function ToolboxContent() {
   const [landResult, setLandResult] = useState('');
 
   // Media & Text Helpers States
-  const [helperSubTab, setHelperSubTab] = useState<'resize' | 'yt' | 'word' | 'case' | 'video_dl'>('resize');
+  const [helperSubTab, setHelperSubTab] = useState<'resize' | 'yt' | 'word' | 'case' | 'video_dl'>(
+    (initialTab === 'helpers' && initialSub ? initialSub : 'resize') as any
+  );
   const [ytUrl, setYtUrl] = useState('');
   const [ytThumbnails, setYtThumbnails] = useState<any>(null);
   const [caseInput, setCaseInput] = useState('');
@@ -193,8 +219,12 @@ function ToolboxContent() {
   const [videoErrorMsg, setVideoErrorMsg] = useState('');
   
   useEffect(() => {
-    document.title = lang === 'en' ? 'Rana | Cyber Deck' : 'রানা | সাইবার ডেক';
-  }, [lang]);
+    if (customTitle) {
+      document.title = lang === 'en' ? customTitle.en : customTitle.bn;
+    } else {
+      document.title = lang === 'en' ? 'Rana | Cyber Deck' : 'রানা | সাইবার ডেক';
+    }
+  }, [lang, customTitle]);
 
   // Read URL query params to deep-link into specific toolbox tab/subtab
   const searchParams = useSearchParams();
@@ -1526,12 +1556,14 @@ function ToolboxContent() {
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-6 md:py-10 flex flex-col justify-center">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-extrabold text-white tracking-tight mb-3 font-mono text-cyber-glow">
-            {lang === 'en' ? 'CYBER DECK' : 'সাইবার ডেক'}
+            {customHeading ? (lang === 'en' ? customHeading.en : customHeading.bn) : (lang === 'en' ? 'CYBER DECK' : 'সাইবার ডেক')}
           </h1>
-          <p className="text-sm text-slate-400 max-w-xl mx-auto font-mono text-[11px] md:text-xs tracking-wide">
-            {lang === 'en' 
-              ? 'Local-first decryption engines, file compilers, network utilities, and specialized calculators. Zero server uploads.'
-              : 'সম্পূর্ণ লোকাল ও অফলাইন ইউটিলিটি ডেক। কোনো ফাইল বা ডাটা সার্ভারে আপলোড হয় না।'}
+          <p className="text-sm text-slate-400 max-w-xl mx-auto font-mono text-[11px] md:text-xs tracking-wide tool-description">
+            {customSubtitle
+              ? (lang === 'en' ? customSubtitle.en : customSubtitle.bn)
+              : (lang === 'en'
+                ? 'Local-first decryption engines, file compilers, network utilities, and specialized calculators. Zero server uploads.'
+                : 'সম্পূর্ণ লোকাল ও অফলাইন ইউটিলিটি ডেক। কোনো ফাইল বা ডাটা সার্ভারে আপলোড হয় না।')}
           </p>
         </div>
 
@@ -3929,6 +3961,7 @@ function ToolboxContent() {
             </div>
           )}
           <MonetizationBar context={activeTab} />
+          {seoContent}
         </div>
       </main>
 
@@ -3938,10 +3971,10 @@ function ToolboxContent() {
   );
 }
 
-export default function Toolbox() {
+export default function Toolbox(props: ToolboxClientProps = {}) {
   return (
     <Suspense fallback={null}>
-      <ToolboxContent />
+      <ToolboxContent {...props} />
     </Suspense>
   );
 }

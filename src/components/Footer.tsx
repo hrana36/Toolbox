@@ -16,6 +16,9 @@ export default function Footer() {
           <Link href="/toolbox" className="text-slate-400 hover:text-white">
             {t('nav.toolbox')}
           </Link>
+          <Link href="/tools" className="text-slate-400 hover:text-white">
+            All Tools
+          </Link>
           <Link href="/blog" className="text-slate-400 hover:text-white">
             {t('nav.blog')}
           </Link>

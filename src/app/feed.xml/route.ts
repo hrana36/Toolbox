@@ -1,5 +1,6 @@
 import { blogPosts } from '@/data/blog';
 import { labsData } from '@/data/labs';
+import { TOOL_CATALOG } from '@/data/toolsCatalog';
 
 const BASE_URL = 'https://ranatoolbox.com';
 
@@ -39,42 +40,18 @@ export async function GET() {
     </item>`;
   });
 
-  const toolboxItems = [
-    {
-      title: 'Free Client-Side ATS Resume Checker (রেজুমে ATS চেকার)',
-      link: `${BASE_URL}/toolbox?tab=pdf&amp;sub=ats_checker`,
-      category: 'Career & PDF Utilities',
-      description: '100% private client-side ATS Resume Scanner comparing PDF, DOCX, and TXT resumes against job descriptions in English and Bengali.'
-    },
-    {
-      title: 'Offline PDF Merge, Split, JPG to PDF & Word to PDF (ফ্রি পিডিএফ টুলস)',
-      link: `${BASE_URL}/toolbox?tab=pdf&amp;sub=merge`,
-      category: 'PDF Utilities',
-      description: 'Merge, split, reorder, and convert JPG or DOCX files to PDF locally inside your browser with zero server uploads.'
-    },
-    {
-      title: 'Unicode ↔ Bijoy Converter, BD Land Calculator & Job Photo Resizer',
-      link: `${BASE_URL}/toolbox?tab=dev_tools&amp;sub=unicode`,
-      category: 'Bangladesh Utilities',
-      description: 'Convert Unicode to Bijoy ANSI (বিজয় টু ইউনিকোড), calculate Shotangsho/Katha/Bigha land area, and resize 300x300 BD job photos locally.'
-    },
-    {
-      title: 'Live SSL/TLS Inspector, DNS Diagnostics & Ping Monitor',
-      link: `${BASE_URL}/toolbox?tab=security&amp;sub=ssl`,
-      category: 'Security Diagnostics',
-      description: 'Inspect live TLS certificate chains, query DNS records (A, AAAA, MX, TXT, CNAME), check latency, and generate strong passwords.'
-    }
-  ].map(
-    (item) => `
+  const toolboxItems = TOOL_CATALOG.map((tool) => {
+    const link = `${BASE_URL}/tools/${tool.slug}`;
+    return `
     <item>
-      <title>${escapeXml(item.title)}</title>
-      <link>${item.link}</link>
-      <guid isPermaLink="true">${item.link}</guid>
-      <pubDate>${new Date('2026-12-01').toUTCString()}</pubDate>
-      <category>${escapeXml(item.category)}</category>
-      <description>${escapeXml(item.description)}</description>
-    </item>`
-  );
+      <title>${escapeXml(`${tool.labelEn} — ${tool.labelBn}`)}</title>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+      <pubDate>${new Date('2026-12-13').toUTCString()}</pubDate>
+      <category>${escapeXml(tool.tab.replace('_', ' '))}</category>
+      <description>${escapeXml(tool.seoDescEn)}</description>
+    </item>`;
+  });
 
   const rss = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -82,7 +59,7 @@ export async function GET() {
     <title>Rana | Systems &amp; Security Center &amp; Free Toolbox (EN / বাংলা)</title>
     <link>${BASE_URL}</link>
     <atom:link href="${BASE_URL}/feed.xml" rel="self" type="application/rss+xml" />
-    <description>Bilingual IT operations, cybersecurity runbooks, hands-on SecOps labs, and 30+ private client-side PDF, ATS Resume &amp; BD utilities by Habibur Rahaman Rana.</description>
+    <description>Bilingual IT operations, cybersecurity runbooks, hands-on SecOps labs, and 31 private client-side PDF, ATS Resume &amp; BD utilities by Habibur Rahaman Rana.</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     ${[...toolboxItems, ...blogItems, ...labItems].join('')}
