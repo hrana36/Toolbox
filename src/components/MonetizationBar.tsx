@@ -16,6 +16,7 @@ const NAGAD_QR = process.env.NEXT_PUBLIC_NAGAD_QR || '';
 export default function MonetizationBar({ context = 'blog' }: { context?: MonetizationContext }) {
   const { lang } = useTranslation();
   const [isTipOpen, setIsTipOpen] = useState(false);
+  const [isCoursesOpen, setIsCoursesOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = (value: string, id: string) => {
@@ -86,6 +87,114 @@ export default function MonetizationBar({ context = 'blog' }: { context?: Moneti
           >
             {lang === 'en' ? '☕ Support Free Tools' : '☕ ফ্রি টুলস সাপোর্ট করুন'}
           </button>
+        </div>
+      </div>
+
+      {/* Fresh Graduate Classes & Crash Courses Section */}
+      <div className="mt-4 pt-4 border-t border-slate-800/80">
+        <div className="rounded-lg border border-emerald-500/30 bg-gradient-to-r from-emerald-950/30 via-slate-950/90 to-cyan-950/20 p-3.5 md:p-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {lang === 'en'
+                  ? 'FRESH GRADUATE CAREER LAUNCHPAD · LIVE CLASSES & CRASH COURSES'
+                  : 'ফ্রেশ গ্র্যাজুয়েট ক্যারিয়ার লঞ্চপ্যাড · লাইভ ক্লাস ও ক্র্যাশ কোর্স'}
+              </div>
+              <h4 className="text-sm font-bold text-white">
+                {lang === 'en'
+                  ? '🎓 Land Your 1st Industry Job — Learn Directly from Industry Experts'
+                  : '🎓 আপনার প্রথম চাকরি নিশ্চিত করুন — ইন্ডাস্ট্রি এক্সপার্টদের সাথে সরাসরি শিখুন'}
+              </h4>
+              <p className="text-xs text-slate-300/90 leading-relaxed">
+                {lang === 'en'
+                  ? 'Enroll in guided classes & crash courses built for fresh graduates: real-world IT/cloud labs, ATS resume & LinkedIn optimization, spoken English confidence, and mock interviews.'
+                  : 'ফ্রেশ গ্র্যাজুয়েটদের জন্য বিশেষভাবে তৈরি লাইভ ক্লাস ও ক্র্যাশ কোর্সে যুক্ত হোন: বাস্তব আইটি/ক্লাউড ল্যাব, ATS রেজুমে ও লিংকডইন অপ্টিমাইজেশন, ইংরেজি স্পিকিং এবং মক ইন্টারভিউ প্রস্তুতি।'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0 font-mono text-xs">
+              <button
+                type="button"
+                onClick={() => setIsCoursesOpen((v) => !v)}
+                aria-expanded={isCoursesOpen}
+                className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors shadow-[0_0_12px_rgba(16,185,129,0.3)]"
+              >
+                {isCoursesOpen
+                  ? (lang === 'en' ? 'Hide Tracks' : 'বিস্তারিত লুকান')
+                  : (lang === 'en' ? 'Explore Classes & Enroll →' : 'কোর্স দেখুন ও এনরোল করুন →')}
+              </button>
+            </div>
+          </div>
+
+          {isCoursesOpen && (
+            <div className="mt-4 pt-3.5 border-t border-emerald-500/20 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-3 space-y-1.5">
+                  <div className="text-[10px] font-mono uppercase text-cyan-400">
+                    {lang === 'en' ? 'Track 01 · 4-Week Crash Course' : 'ট্র্যাক ০১ · ৪-সপ্তাহের ক্র্যাশ কোর্স'}
+                  </div>
+                  <div className="font-bold text-white">
+                    {lang === 'en' ? 'First-Job Readiness Bootcamp' : 'ফার্স্ট-জব রেডিনেস বুটক্যাম্প'}
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    {lang === 'en'
+                      ? 'ATS-ready CV building, LinkedIn recruiter visibility, workplace communication & HR/technical interview drills.'
+                      : 'ATS-বান্ধব সিভি তৈরি, লিংকডইন প্রোফাইল অপ্টিমাইজেশন, অফিস কমিউনিকেশন ও ইন্টারভিউ প্র্যাকটিস।'}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-3 space-y-1.5">
+                  <div className="text-[10px] font-mono uppercase text-emerald-400">
+                    {lang === 'en' ? 'Track 02 · Hands-On Labs' : 'ট্র্যাক ০২ · প্র্যাকটিক্যাল ল্যাব'}
+                  </div>
+                  <div className="font-bold text-white">
+                    {lang === 'en' ? 'L1/L2 IT Support & Cloud Ops' : 'L1/L2 আইটি সাপোর্ট ও ক্লাউড অপস'}
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    {lang === 'en'
+                      ? 'Active Directory, Microsoft 365, Entra ID, Azure basics, DNS/SSL troubleshooting & live ticketing workflows.'
+                      : 'Active Directory, Microsoft 365, Entra ID, Azure বেসিকস, নেটওয়ার্ক/DNS ট্রাবলশুটিং ও টিকেটিং।'}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-3 space-y-1.5">
+                  <div className="text-[10px] font-mono uppercase text-amber-300">
+                    {lang === 'en' ? 'Track 03 · Expert Mentorship' : 'ট্র্যাক ০৩ · এক্সপার্ট মেন্টরশিপ'}
+                  </div>
+                  <div className="font-bold text-white">
+                    {lang === 'en' ? 'Learn from Industry Experts' : 'ইন্ডাস্ট্রি এক্সপার্টদের গাইডলাইন'}
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    {lang === 'en'
+                      ? 'Direct Q&A with practicing engineers, real production incident walkthroughs & personalized career roadmaps.'
+                      : 'কর্মরত ইঞ্জিনিয়ারদের সাথে সরাসরি প্রশ্নোত্তর, প্রোডাকশন কেস স্টাডি ও ব্যক্তিগত ক্যারিয়ার রোডম্যাপ।'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-xs">
+                <span className="text-[11px] text-slate-400">
+                  {lang === 'en'
+                    ? 'Weekend & evening online batches available for Bangladeshi students & fresh graduates.'
+                    : 'বাংলাদেশি শিক্ষার্থী ও ফ্রেশ গ্র্যাজুয়েটদের জন্য সাপ্তাহিক ও সন্ধ্যাকালীন অনলাইন ব্যাচ।'}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href="mailto:hrana36@gmail.com?subject=Fresh%20Graduate%20Crash%20Course%20Enrollment"
+                    className="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors"
+                  >
+                    {lang === 'en' ? 'Enroll via Email ↗' : 'ইমেইলে এনরোল করুন ↗'}
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition-colors"
+                  >
+                    {lang === 'en' ? 'Reserve Seat / Ask Details →' : 'সিট বুক করুন / বিস্তারিত জানুন →'}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
