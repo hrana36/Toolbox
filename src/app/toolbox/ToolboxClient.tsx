@@ -7,6 +7,7 @@ import { unicodeToBijoy, bijoyToUnicode } from '@/utils/banglaConverter';
 import { recordToolClick } from '@/data/toolsCatalog';
 import MonetizationBar from '@/components/MonetizationBar';
 import PdfEditor from '@/components/PdfEditor';
+import SpeakingPartner from '@/components/SpeakingPartner';
 import Footer from '@/components/Footer';
 
 // Lightweight PEM Certificate decoder (Extract validity dates, issuer, subject)
@@ -206,7 +207,7 @@ function ToolboxContent({
   const [landResult, setLandResult] = useState('');
 
   // Media & Text Helpers States
-  const [helperSubTab, setHelperSubTab] = useState<'resize' | 'yt' | 'word' | 'case' | 'video_dl'>(
+  const [helperSubTab, setHelperSubTab] = useState<'resize' | 'yt' | 'word' | 'case' | 'video_dl' | 'speaking_partner'>(
     (initialTab === 'helpers' && initialSub ? initialSub : 'resize') as any
   );
   const [ytUrl, setYtUrl] = useState('');
@@ -2453,7 +2454,17 @@ function ToolboxContent({
                 >
                   {t('helpers.sub_case')}
                 </button>
+                <button
+                  onClick={() => { setHelperSubTab('speaking_partner'); }}
+                  className={`px-3 py-1 text-xs font-mono border flex items-center gap-1.5 ${helperSubTab === 'speaking_partner' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'border-emerald-500/30 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-400/60'}`}
+                >
+                  <span>🎙 {t('helpers.sub_speaking_partner')}</span>
+                </button>
               </div>
+
+              {helperSubTab === 'speaking_partner' && (
+                <SpeakingPartner />
+              )}
 
               {helperSubTab === 'yt' && (
                 <div className="space-y-4">

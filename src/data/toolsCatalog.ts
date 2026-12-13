@@ -319,6 +319,54 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
     ]
   },
   {
+    id: 'speaking_partner',
+    slug: 'speaking-partner',
+    tab: 'helpers',
+    sub: 'speaking_partner',
+    labelEn: 'AI Speaking Partner',
+    labelBn: 'এআই স্পিকিং পার্টনার',
+    href: '/tools/speaking-partner',
+    seoTitleEn: 'Free AI English Speaking Partner — Practice Spoken English Without Shyness',
+    seoTitleBn: 'ফ্রি এআই ইংরেজি স্পিকিং পার্টনার — জড়তা ছাড়াই ইংরেজিতে কথা বলার প্র্যাকটিস',
+    seoDescEn:
+      'Judgment-free AI English speaking partner for shy learners and Bangladeshi job seekers. Practice daily talk, job interviews, IELTS speaking & office calls via mic or text with Bangla hints.',
+    seoDescBn:
+      'মানুষের সামনে কথা বলার ভয় বা জড়তা ছাড়াই ইংরেজিতে কথা বলার প্র্যাকটিস করুন। দৈনন্দিন কথোপকথন, চাকরির ইন্টারভিউ ও IELTS স্পিকিং প্র্যাকটিসের পাশাপাশি থাকছে সহজ বাংলা অর্থ ও ভয়েস ফিডব্যাক।',
+    keywords: [
+      'ai english speaking partner free',
+      'spoken english practice bangladesh',
+      'english speaking practice without human',
+      'ielts speaking partner ai online',
+      'bangla to english speaking practice',
+      'ইংরেজি কথা বলার প্র্যাকটিস এআই',
+      'ফ্রি স্পিকিং পার্টনার বাংলাদেশ'
+    ],
+    stepsEn: [
+      'Choose a practice scenario (Daily Talk, Job & IT Interview, IELTS Speaking, or Office Call) and your comfort level.',
+      'Tap the microphone to speak naturally (or type if you prefer), and listen to your AI partner reply in clear English.',
+      'Use "Bangla Rescue" anytime to understand a sentence, and tap "Finish & Get Feedback" for a gentle summary.'
+    ],
+    stepsBn: [
+      'প্র্যাকটিস বিষয় (দৈনন্দিন কথা, চাকরি/আইটি ইন্টারভিউ, IELTS বা অফিস কল) এবং আপনার লেভেল বেছে নিন।',
+      'মাইক্রোফোন বাটনে ট্যাপ করে নির্ভয়ে ইংরেজিতে বলুন (অথবা নিচে টাইপ করুন), এবং এআই পার্টনারের উত্তর শুনুন।',
+      'কোনো বাক্য বুঝতে অসুবিধা হলে "বাংলায় অর্থ দেখুন" বাটনে ক্লিক করুন এবং শেষে ফিডব্যাক দেখে নিন।'
+    ],
+    faqs: [
+      {
+        qEn: 'Is this AI Speaking Partner free and private for shy learners?',
+        aEn: 'Yes. You can practice spoken English 100% privately with an encouraging AI partner—no human audience, no judgment, and no recordings saved.',
+        qBn: 'এখানে কি কারো সামনে কথা বলতে হয় নাকি সম্পূর্ণ প্রাইভেট?',
+        aBn: 'এটি সম্পূর্ণ প্রাইভেট। কোনো মানুষের সামনে নয়, বরং ধৈর্যশীল এআই পার্টনারের সাথে একা একা জড়তা ছাড়াই প্র্যাকটিস করতে পারবেন এবং কোনো অডিও সংরক্ষণ করা হয় না।'
+      },
+      {
+        qEn: 'Does it support Bangladeshi English accents and Bangla help?',
+        aEn: 'Yes. You can switch between Live Browser Mic and Whisper AI speech recognition tuned for Bangladeshi English learners, plus one-click Bengali translations on every reply.',
+        qBn: 'বাংলাদেশি উচ্চারণ কি বুঝতে পারবে এবং বাংলা সাহায্য আছে?',
+        aBn: 'হ্যাঁ, Whisper AI ভয়েস মোড বাংলাদেশি উচ্চারণ সহজে বুঝতে পারে এবং প্রতিটি উত্তরে এক ক্লিকেই বাংলা অর্থ ও পরামর্শ দেখা যায়।'
+      }
+    ]
+  },
+  {
     id: 'resize',
     slug: 'bd-job-photo-resizer',
     tab: 'helpers',
