@@ -291,7 +291,7 @@ export default function PdfEditor() {
         yPct,
         wPct: 0.28,
         hPct: 0.05,
-        text: lang === 'en' ? 'New Text' : 'নতুন লেখা',
+        text: '',
         fontSize,
         color: textColor,
         bold: isBold,
@@ -720,17 +720,9 @@ export default function PdfEditor() {
         <div className="flex flex-wrap items-center gap-3 bg-slate-950/90 border border-cyan-500/40 rounded-lg p-3 font-mono text-xs">
           {selectedOverlay.kind === 'text' && (
             <>
-              <input
-                type="text"
-                value={selectedOverlay.text || ''}
-                onChange={(e) =>
-                  setOverlays((prev) =>
-                    prev.map((o) => (o.id === selectedOverlay.id ? { ...o, text: e.target.value } : o))
-                  )
-                }
-                placeholder="Edit text..."
-                className="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded px-2.5 py-1.5 text-white outline-none"
-              />
+              <span className="text-[11px] text-cyan-300/90 mr-1">
+                {lang === 'en' ? '✏️ Type directly on the PDF · Drag ⠿ to move' : '✏️ সরাসরি PDF-এ লিখুন · সরাতে ⠿ টানুন'}
+              </span>
               <label className="flex items-center gap-1 text-slate-400">
                 <span>Size:</span>
                 <input
@@ -893,17 +885,38 @@ export default function PdfEditor() {
                   }`}
                 >
                   {item.kind === 'text' && (
-                    <div
-                      style={{
-                        color: item.color || '#0f172a',
-                        fontSize: `${(item.fontSize || 14) * zoom}px`,
-                        fontWeight: item.bold ? 700 : 400,
-                        lineHeight: 1.2
-                      }}
-                      className="w-full h-full whitespace-pre-wrap break-words px-0.5"
-                    >
-                      {item.text}
-                    </div>
+                    <>
+                      {isSelected && (
+                        <div
+                          title={lang === 'en' ? 'Drag to move' : 'সরাতে টানুন'}
+                          className="absolute -top-5 left-0 px-1.5 py-0.5 rounded-t bg-cyan-500 text-slate-950 text-[10px] font-mono font-bold leading-none cursor-move select-none"
+                        >
+                          ⠿
+                        </div>
+                      )}
+                      <textarea
+                        autoFocus={isSelected}
+                        value={item.text || ''}
+                        placeholder={lang === 'en' ? 'Type here...' : 'এখানে লিখুন...'}
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          setSelectedId(item.id);
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) =>
+                          setOverlays((prev) =>
+                            prev.map((o) => (o.id === item.id ? { ...o, text: e.target.value } : o))
+                          )
+                        }
+                        style={{
+                          color: item.color || '#0f172a',
+                          fontSize: `${(item.fontSize || 14) * zoom}px`,
+                          fontWeight: item.bold ? 700 : 400,
+                          lineHeight: 1.2
+                        }}
+                        className="w-full h-full bg-transparent resize-none outline-none border-0 p-0 m-0 px-0.5 whitespace-pre-wrap break-words select-text cursor-text overflow-hidden placeholder:text-slate-400/70"
+                      />
+                    </>
                   )}
 
                   {(item.kind === 'image' || item.kind === 'signature') && item.dataUrl && (
