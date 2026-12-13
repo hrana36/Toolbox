@@ -90,7 +90,7 @@ function ToolboxContent() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   
   // PDF states
-  const [pdfSubTab, setPdfSubTab] = useState<'ats_checker' | 'editor' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>('ats_checker');
+  const [pdfSubTab, setPdfSubTab] = useState<'editor' | 'ats_checker' | 'word_to_pdf' | 'jpg_to_pdf' | 'merge' | 'split' | 'organize'>('editor');
   const [pdfFiles, setPdfFiles] = useState<File[]>([]);
   const [pdfPageRange, setPdfPageRange] = useState('');
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
@@ -2647,16 +2647,16 @@ function ToolboxContent() {
               {/* PDF Subtabs */}
               <div className="flex space-x-2 border-b border-slate-900 pb-2 overflow-x-auto scrollbar-none whitespace-nowrap">
                 <button
-                  onClick={() => { setPdfSubTab('ats_checker'); setAtsResults(null); setAtsStatus('idle'); setAtsResumeText(''); setAtsJobDesc(''); setAtsErrorMessage(''); }}
-                  className={`px-3 py-1 text-xs font-mono border ${pdfSubTab === 'ats_checker' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
-                >
-                  {t('pdf.tab_ats_checker')}
-                </button>
-                <button
                   onClick={() => { setPdfSubTab('editor'); setPdfFiles([]); setPdfStatus('idle'); setPdfPagesOrder([]); }}
                   className={`px-3 py-1 text-xs font-mono border ${pdfSubTab === 'editor' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('pdf.tab_editor')}
+                </button>
+                <button
+                  onClick={() => { setPdfSubTab('ats_checker'); setAtsResults(null); setAtsStatus('idle'); setAtsResumeText(''); setAtsJobDesc(''); setAtsErrorMessage(''); }}
+                  className={`px-3 py-1 text-xs font-mono border ${pdfSubTab === 'ats_checker' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  {t('pdf.tab_ats_checker')}
                 </button>
                 <button
                   onClick={() => { setPdfSubTab('word_to_pdf'); setPdfFiles([]); setPdfStatus('idle'); setPdfPagesOrder([]); }}
