@@ -31,8 +31,8 @@ export default function PrivacyClient() {
               </h2>
               <p className="leading-relaxed">
                 {lang === 'en'
-                  ? 'Rana Systems & Security Center ("we", "our", "the Site") operates https://toolbox-ten-omega.vercel.app/. All PDF utilities (Merge, Split, Reorder, JPG/Word to PDF), ATS Resume Checker scans, Unicode/Bijoy conversions, Photo Resizer, and calculator tools execute 100% locally in your browser memory. Your uploaded files never leave your device and are never stored on our servers.'
-                  : 'রানা সিস্টেমস ও সিকিউরিটি সেন্টার (https://toolbox-ten-omega.vercel.app/)-এর সব পিডিএফ টুলস, ATS রেজুমে চেকার, ইউনিকোড-বিজয় কনভার্টার, ছবি রিসাইজার এবং ক্যালকুলেটর আপনার ব্রাউজারের ভেতরেই সম্পূর্ণ অফলাইনে কাজ করে। কোনো ফাইল বা ডকুমেন্ট আমাদের সার্ভারে আপলোড বা সংরক্ষণ করা হয় না।'}
+                  ? 'Rana Systems & Security Center ("we", "our", "the Site") operates https://ranatoolbox.com/. All PDF utilities (Merge, Split, Reorder, JPG/Word to PDF), ATS Resume Checker scans, Unicode/Bijoy conversions, Photo Resizer, and calculator tools execute 100% locally in your browser memory. Your uploaded files never leave your device and are never stored on our servers.'
+                  : 'রানা সিস্টেমস ও সিকিউরিটি সেন্টার (https://ranatoolbox.com/)-এর সব পিডিএফ টুলস, ATS রেজুমে চেকার, ইউনিকোড-বিজয় কনভার্টার, ছবি রিসাইজার এবং ক্যালকুলেটর আপনার ব্রাউজারের ভেতরেই সম্পূর্ণ অফলাইনে কাজ করে। কোনো ফাইল বা ডকুমেন্ট আমাদের সার্ভারে আপলোড বা সংরক্ষণ করা হয় না।'}
               </p>
             </section>
 

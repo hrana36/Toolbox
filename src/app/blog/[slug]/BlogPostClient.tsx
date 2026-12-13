@@ -26,7 +26,7 @@ export default function BlogPostClient({ slug }: { slug: string }) {
     );
   }
 
-  const shareUrl = `https://toolbox-ten-omega.vercel.app/blog/${post.slug}`;
+  const shareUrl = `https://ranatoolbox.com/blog/${post.slug}`;
 
   const handleCopyUrl = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {

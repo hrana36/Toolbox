@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import BlogClient from './BlogClient';
 import { blogPosts } from '@/data/blog';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Security Blog & IT Runbooks — Azure, Entra ID, Active Directory, eBPF, DMARC | ব্লগ ও টিপস',

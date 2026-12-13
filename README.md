@@ -1,7 +1,7 @@
 # Rana — Systems & Security Operations Center & Free Client-Side Toolbox (English / বাংলা)
 
-**Live Website:** [https://toolbox-ten-omega.vercel.app/](https://toolbox-ten-omega.vercel.app/)  
-**বাংলা ভার্সন (Bengali):** [https://toolbox-ten-omega.vercel.app/?lang=bn](https://toolbox-ten-omega.vercel.app/?lang=bn)  
+**Live Website:** [https://ranatoolbox.com/](https://ranatoolbox.com/)  
+**বাংলা ভার্সন (Bengali):** [https://ranatoolbox.com/?lang=bn](https://ranatoolbox.com/?lang=bn)  
 **Author:** Habibur Rahaman Rana — Systems & Security Operations Specialist (Microsoft Certified: **AZ-104**, **MD-102**)
 
 ---
@@ -10,29 +10,29 @@
 
 Every file utility runs **100% locally in browser memory** with zero server uploads:
 
-- **Career & PDF Suite** ([Open PDF Tools](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=ats_checker))
-  - [ATS Resume Checker](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=ats_checker) — Scan PDF, DOCX, and TXT resumes offline against job descriptions.
-  - [Merge PDF](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=merge) & [Split PDF](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=split) — Combine or extract PDF pages locally.
-  - [JPG/PNG to PDF](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=jpg_to_pdf), [Word to PDF](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=word_to_pdf), and [PDF Page Organizer](https://toolbox-ten-omega.vercel.app/toolbox?tab=pdf&sub=organize).
-- **Security & Network Diagnostics** ([Open Security Suite](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ssl))
-  - [SSL/TLS Certificate Inspector](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ssl), [DNS Record Diagnostics](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=dns), [Ping Monitor](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ping), [IP Lookup](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=ip), [Password Generator](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=pwd), and [Hash Generator](https://toolbox-ten-omega.vercel.app/toolbox?tab=security&sub=hash).
-- **Bangladesh & Developer Utilities** ([Open Dev & BD Tools](https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=unicode))
-  - [Unicode ↔ Bijoy Converter (ইউনিকোড ↔ বিজয়)](https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=unicode)
-  - [Bangladesh Land Unit Converter (শতাংশ, কাঠা, বিঘা)](https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=land)
-  - [BD Job Photo Resizer (300x300 / 300x80)](https://toolbox-ten-omega.vercel.app/toolbox?tab=helpers&sub=resize)
-  - [JSON Formatter](https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=json), [Base64](https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=base64), [Diff Checker](https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=diff), [QR Generator](https://toolbox-ten-omega.vercel.app/toolbox?tab=dev_tools&sub=qr), [EMI](https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=emi), [GPA](https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=gpa), and [Age Calculator](https://toolbox-ten-omega.vercel.app/toolbox?tab=math&sub=age).
+- **Career & PDF Suite** ([Open PDF Tools](https://ranatoolbox.com/toolbox?tab=pdf&sub=ats_checker))
+  - [ATS Resume Checker](https://ranatoolbox.com/toolbox?tab=pdf&sub=ats_checker) — Scan PDF, DOCX, and TXT resumes offline against job descriptions.
+  - [Merge PDF](https://ranatoolbox.com/toolbox?tab=pdf&sub=merge) & [Split PDF](https://ranatoolbox.com/toolbox?tab=pdf&sub=split) — Combine or extract PDF pages locally.
+  - [JPG/PNG to PDF](https://ranatoolbox.com/toolbox?tab=pdf&sub=jpg_to_pdf), [Word to PDF](https://ranatoolbox.com/toolbox?tab=pdf&sub=word_to_pdf), and [PDF Page Organizer](https://ranatoolbox.com/toolbox?tab=pdf&sub=organize).
+- **Security & Network Diagnostics** ([Open Security Suite](https://ranatoolbox.com/toolbox?tab=security&sub=ssl))
+  - [SSL/TLS Certificate Inspector](https://ranatoolbox.com/toolbox?tab=security&sub=ssl), [DNS Record Diagnostics](https://ranatoolbox.com/toolbox?tab=security&sub=dns), [Ping Monitor](https://ranatoolbox.com/toolbox?tab=security&sub=ping), [IP Lookup](https://ranatoolbox.com/toolbox?tab=security&sub=ip), [Password Generator](https://ranatoolbox.com/toolbox?tab=security&sub=pwd), and [Hash Generator](https://ranatoolbox.com/toolbox?tab=security&sub=hash).
+- **Bangladesh & Developer Utilities** ([Open Dev & BD Tools](https://ranatoolbox.com/toolbox?tab=dev_tools&sub=unicode))
+  - [Unicode ↔ Bijoy Converter (ইউনিকোড ↔ বিজয়)](https://ranatoolbox.com/toolbox?tab=dev_tools&sub=unicode)
+  - [Bangladesh Land Unit Converter (শতাংশ, কাঠা, বিঘা)](https://ranatoolbox.com/toolbox?tab=math&sub=land)
+  - [BD Job Photo Resizer (300x300 / 300x80)](https://ranatoolbox.com/toolbox?tab=helpers&sub=resize)
+  - [JSON Formatter](https://ranatoolbox.com/toolbox?tab=dev_tools&sub=json), [Base64](https://ranatoolbox.com/toolbox?tab=dev_tools&sub=base64), [Diff Checker](https://ranatoolbox.com/toolbox?tab=dev_tools&sub=diff), [QR Generator](https://ranatoolbox.com/toolbox?tab=dev_tools&sub=qr), [EMI](https://ranatoolbox.com/toolbox?tab=math&sub=emi), [GPA](https://ranatoolbox.com/toolbox?tab=math&sub=gpa), and [Age Calculator](https://ranatoolbox.com/toolbox?tab=math&sub=age).
 
 ---
 
 ## IT Security Blog, Labs & AI Assistant (Tomla)
 
-- **Technical Security Runbooks:** [https://toolbox-ten-omega.vercel.app/blog](https://toolbox-ten-omega.vercel.app/blog)
-- **SecOps Lab Walkthroughs:** [https://toolbox-ten-omega.vercel.app/portfolio](https://toolbox-ten-omega.vercel.app/portfolio)
-- **Bilingual FAQ (EN / বাংলা):** [https://toolbox-ten-omega.vercel.app/faq](https://toolbox-ten-omega.vercel.app/faq)
-- **About & Credentials:** [https://toolbox-ten-omega.vercel.app/about](https://toolbox-ten-omega.vercel.app/about)
-- **RSS Feed:** [https://toolbox-ten-omega.vercel.app/feed.xml](https://toolbox-ten-omega.vercel.app/feed.xml)
-- **XML Sitemap:** [https://toolbox-ten-omega.vercel.app/sitemap.xml](https://toolbox-ten-omega.vercel.app/sitemap.xml)
-- **AI / LLM Index:** [https://toolbox-ten-omega.vercel.app/llms.txt](https://toolbox-ten-omega.vercel.app/llms.txt)
+- **Technical Security Runbooks:** [https://ranatoolbox.com/blog](https://ranatoolbox.com/blog)
+- **SecOps Lab Walkthroughs:** [https://ranatoolbox.com/portfolio](https://ranatoolbox.com/portfolio)
+- **Bilingual FAQ (EN / বাংলা):** [https://ranatoolbox.com/faq](https://ranatoolbox.com/faq)
+- **About & Credentials:** [https://ranatoolbox.com/about](https://ranatoolbox.com/about)
+- **RSS Feed:** [https://ranatoolbox.com/feed.xml](https://ranatoolbox.com/feed.xml)
+- **XML Sitemap:** [https://ranatoolbox.com/sitemap.xml](https://ranatoolbox.com/sitemap.xml)
+- **AI / LLM Index:** [https://ranatoolbox.com/llms.txt](https://ranatoolbox.com/llms.txt)
 
 ---
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { labsData } from '@/data/labs';
 import LabDetailClient from './LabDetailClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 type Params = Promise<{ slug: string }>;
 

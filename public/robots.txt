@@ -53,4 +53,4 @@ Allow: /
 Disallow: /_next/
 Disallow: /api/
 
-Sitemap: https://toolbox-ten-omega.vercel.app/sitemap.xml
+Sitemap: https://ranatoolbox.com/sitemap.xml

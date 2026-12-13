@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { blogPosts } from '@/data/blog';
 import BlogPostClient from './BlogPostClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 type Params = Promise<{ slug: string }>;
 

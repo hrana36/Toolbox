@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { blogPosts } from '@/data/blog';
 import { labsData } from '@/data/labs';
 
-const HOST = 'toolbox-ten-omega.vercel.app';
+const HOST = 'ranatoolbox.com';
 const BASE_URL = `https://${HOST}`;
 const INDEXNOW_KEY = 'rana7f9b2c4e8a1d3e5f';
 

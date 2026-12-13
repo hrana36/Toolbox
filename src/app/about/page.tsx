@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import AboutClient from './AboutClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'About Habibur Rahaman Rana | AZ-104, MD-102 & Systems Administration Experience | পরিচিতি',

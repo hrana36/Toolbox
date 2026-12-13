@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ContactClient from './ContactClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Contact Habibur Rahaman Rana | Hire a Systems & Cloud Security Specialist | যোগাযোগ',

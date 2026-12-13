@@ -1,7 +1,7 @@
 import { blogPosts } from '@/data/blog';
 import { labsData } from '@/data/labs';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 function escapeXml(str: string): string {
   return str

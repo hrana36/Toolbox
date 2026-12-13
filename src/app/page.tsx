@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import HomeClient from './HomeClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Rana - Systems Operations, Cloud Security & Free Online Toolbox | রানা পোর্টফোলিও',

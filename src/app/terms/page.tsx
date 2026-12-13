@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import TermsClient from './TermsClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | ব্যবহারের শর্তাবলি',

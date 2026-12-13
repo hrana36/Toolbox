@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import PrivacyClient from './PrivacyClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | প্রাইভেসি পলিসি',

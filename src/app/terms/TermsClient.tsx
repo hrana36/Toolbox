@@ -31,8 +31,8 @@ export default function TermsClient() {
               </h2>
               <p className="leading-relaxed">
                 {lang === 'en'
-                  ? 'By accessing or using https://toolbox-ten-omega.vercel.app/ ("the Site"), including our free client-side Toolbox utilities, blog articles, labs, and Tomla AI assistant, you agree to be bound by these Terms of Service.'
-                  : 'https://toolbox-ten-omega.vercel.app/ ওয়েবসাইট ও এর ফ্রি টুলবক্স, ব্লগ, ল্যাব এবং টমলা এআই অ্যাসিস্ট্যান্ট ব্যবহার করার মাধ্যমে আপনি এই শর্তাবলি মেনে নিচ্ছেন।'}
+                  ? 'By accessing or using https://ranatoolbox.com/ ("the Site"), including our free client-side Toolbox utilities, blog articles, labs, and Tomla AI assistant, you agree to be bound by these Terms of Service.'
+                  : 'https://ranatoolbox.com/ ওয়েবসাইট ও এর ফ্রি টুলবক্স, ব্লগ, ল্যাব এবং টমলা এআই অ্যাসিস্ট্যান্ট ব্যবহার করার মাধ্যমে আপনি এই শর্তাবলি মেনে নিচ্ছেন।'}
               </p>
             </section>
 

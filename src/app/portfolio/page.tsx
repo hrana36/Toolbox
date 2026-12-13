@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import PortfolioClient from './PortfolioClient';
 import { labsData } from '@/data/labs';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Portfolio & SecOps Labs — Network Segmentation, AD Security, SIEM & Cloud Hardening | পোর্টফোলিও',

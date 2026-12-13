@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ToolboxClient from './ToolboxClient';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'Free PDF & Tech Toolbox — ATS Checker, Merge PDF, Bijoy Converter, SSL Inspector | বাংলা ও ইংরেজি',

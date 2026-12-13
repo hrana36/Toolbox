@@ -3,7 +3,7 @@ import FaqClient from './FaqClient';
 import en from '@/locales/en.json';
 import bn from '@/locales/bn.json';
 
-const BASE_URL = 'https://toolbox-ten-omega.vercel.app';
+const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
   title: 'FAQ — Systems Operations, Privacy & Toolbox Questions | প্রশ্নোত্তর | Rana',
