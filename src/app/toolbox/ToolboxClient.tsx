@@ -372,41 +372,72 @@ function ToolboxContent({
   };
 
   const executePingProbe = async (targetHost: string, targetPort: string) => {
-    const cleanHost = targetHost.trim();
+    const cleanHost = targetHost.trim().replace(/^https?:\/\//i, '').split('/')[0].split(':')[0].trim();
     if (!cleanHost) return;
     const portNum = Number(targetPort) || 443;
     const timestamp = new Date().toLocaleTimeString();
-    try {
-      const res = await fetch(
-        `/api/ping?host=${encodeURIComponent(cleanHost)}&port=${encodeURIComponent(String(portNum))}`,
-        { cache: 'no-store' }
-      );
-      const data = await res.json();
+
+    const recordLog = (entry: {
+      host: string;
+      port: number;
+      reachable: boolean;
+      latencyMs: number | null;
+      error?: string;
+    }) => {
       setPingLogs((prev) => [
         {
           seq: (prev[0]?.seq || 0) + 1,
           time: timestamp,
+          ...entry
+        },
+        ...prev.slice(0, 29)
+      ]);
+    };
+
+    try {
+      const res = await fetch('/api/net-probe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'tcp', target: cleanHost, port: portNum }),
+        cache: 'no-store'
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        recordLog({
           host: data.host || cleanHost,
           port: data.port || portNum,
           reachable: Boolean(data.reachable),
           latencyMs: typeof data.latencyMs === 'number' ? data.latencyMs : null,
           error: data.error
-        },
-        ...prev.slice(0, 29)
-      ]);
+        });
+        return;
+      }
+      throw new Error(`HTTP ${res.status}`);
     } catch (e: any) {
-      setPingLogs((prev) => [
-        {
-          seq: (prev[0]?.seq || 0) + 1,
-          time: timestamp,
-          host: cleanHost,
-          port: portNum,
-          reachable: false,
-          latencyMs: null,
-          error: e?.message || 'Probe failed'
-        },
-        ...prev.slice(0, 29)
-      ]);
+      // Browser-native HTTPS/HTTP timing fallback if an upstream proxy blocks the probe route
+      if (portNum === 443 || portNum === 80) {
+        try {
+          const scheme = portNum === 80 ? 'http' : 'https';
+          const start = performance.now();
+          await fetch(`${scheme}://${cleanHost}/?probe=${Date.now()}`, {
+            mode: 'no-cors',
+            cache: 'no-store'
+          });
+          const latencyMs = Math.max(1, Math.round(performance.now() - start));
+          recordLog({ host: cleanHost, port: portNum, reachable: true, latencyMs });
+          return;
+        } catch {
+          // Fall through to failure log below
+        }
+      }
+      recordLog({
+        host: cleanHost,
+        port: portNum,
+        reachable: false,
+        latencyMs: null,
+        error: e?.message || 'Probe failed'
+      });
     }
   };
 
@@ -425,14 +456,23 @@ function ToolboxContent({
     setSslError('');
     setSslDetails(null);
     try {
-      const res = await fetch(`/api/ssl-inspect?domain=${encodeURIComponent(sslDomain.trim())}`);
+      const res = await fetch('/api/net-probe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'tls', target: sslDomain.trim() })
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setSslError(`Unexpected response (${res.status}). Please try again.`);
+        return;
+      }
       const data = await res.json();
       if (data.error) {
         setSslError(data.error);
       } else {
         setSslDetails(data);
       }
-    } catch (e: any) {
+    } catch {
       setSslError('Failed to retrieve certificate details.');
     } finally {
       setSslLoading(false);
