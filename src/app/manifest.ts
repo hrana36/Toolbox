@@ -13,12 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['utilities', 'productivity', 'security', 'developer'],
     icons: [
       {
-        src: '/md-102.png',
-        sizes: '512x512',
+        src: '/az-104.png',
+        sizes: '340x340',
         type: 'image/png'
       },
       {
-        src: '/az-104.png',
+        src: '/md-102.png',
         sizes: '512x512',
         type: 'image/png'
       }

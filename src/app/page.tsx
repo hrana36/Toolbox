@@ -36,13 +36,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     alternateLocale: ['bn_BD'],
-    images: [{ url: `${BASE_URL}/md-102.png`, alt: 'Rana Systems Operations & Cloud Security' }]
+    images: [{ url: `${BASE_URL}/az-104.png`, alt: 'AZ-104 Microsoft Certified Azure Administrator Associate — Rana Systems Operations & Cloud Security' }]
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Rana - Systems Operations & Cloud Security Specialist',
     description: 'Bilingual IT operations portfolio & 30+ private client-side web utilities.',
-    images: [`${BASE_URL}/md-102.png`]
+    images: [`${BASE_URL}/az-104.png`]
   }
 };
 

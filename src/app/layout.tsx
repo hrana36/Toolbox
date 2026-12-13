@@ -78,10 +78,10 @@ export const metadata: Metadata = {
       'Enterprise systems security labs, Azure/M365 engineering guides, and 30+ zero-upload client-side tools in English & বাংলা.',
     images: [
       {
-        url: '/md-102.png',
-        width: 1200,
-        height: 630,
-        alt: 'Habibur Rahaman Rana — Systems & Security Operations Center'
+        url: '/az-104.png',
+        width: 340,
+        height: 340,
+        alt: 'AZ-104 Microsoft Certified Azure Administrator Associate — Habibur Rahaman Rana'
       }
     ]
   },
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
     title: 'Rana | Systems Operations, Cloud Security & Free Online Toolbox',
     description:
       'Bilingual IT security portfolio & 30+ private browser-side PDF, ATS Resume, Security & BD tools.',
-    images: ['/md-102.png']
+    images: ['/az-104.png']
   },
   category: 'technology'
 };
