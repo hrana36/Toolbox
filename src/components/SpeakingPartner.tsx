@@ -130,6 +130,7 @@ export default function SpeakingPartner() {
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [browserSpeechSupported, setBrowserSpeechSupported] = useState(false);
+  const [micPermission, setMicPermission] = useState<'unknown' | 'prompt' | 'granted' | 'denied' | 'unsupported'>('unknown');
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -145,6 +146,20 @@ export default function SpeakingPartner() {
     setBrowserSpeechSupported(supported);
     if (!supported) {
       setMicEngine('whisper');
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: 'microphone' as PermissionName })
+        .then((status) => {
+          setMicPermission(status.state);
+          status.onchange = () => setMicPermission(status.state);
+        })
+        .catch(() => {
+          if (!navigator.mediaDevices?.getUserMedia) setMicPermission('unsupported');
+        });
+    } else if (typeof navigator !== 'undefined' && !navigator.mediaDevices?.getUserMedia) {
+      setMicPermission('unsupported');
     }
   }, []);
 
@@ -291,7 +306,48 @@ export default function SpeakingPartner() {
     }
   };
 
-  const startBrowserMic = () => {
+  const requestMicPermission = async (): Promise<boolean> => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setMicPermission('unsupported');
+      setStatusNote(
+        lang === 'en'
+          ? 'Microphone API is unavailable on this browser/HTTP context. Ensure HTTPS and type your reply below.'
+          : 'এই ব্রাউজারে মাইক্রোফোন সাপোর্ট নেই। নিচে টাইপ করেও কথা বলতে পারবেন।'
+      );
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setMicPermission('granted');
+      setStatusNote('');
+      return true;
+    } catch (err: unknown) {
+      const errName = err instanceof Error ? err.name : '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || errName === 'SecurityError') {
+        setMicPermission('denied');
+        setStatusNote(
+          lang === 'en'
+            ? 'Microphone blocked by browser/site settings. Tap the 🔒 icon in your browser address bar → Permissions → Microphone → Allow, then reload.'
+            : 'ব্রাউজার থেকে মাইক্রোফোন ব্লক করা আছে। অ্যাড্রেস বারের 🔒 আইকনে ট্যাপ করে Microphone → Allow দিয়ে পেজ রিলোড করুন।'
+        );
+      } else {
+        setStatusNote(
+          lang === 'en'
+            ? `Could not access microphone (${errName || 'device unavailable'}). Check if another app is using your mic.`
+            : 'মাইক্রোফোন চালু করা যায়নি। অন্য কোনো অ্যাপ মাইক্রোফোন ব্যবহার করছে কিনা দেখুন।'
+        );
+      }
+      return false;
+    }
+  };
+
+  const startBrowserMic = async () => {
+    if (micPermission !== 'granted') {
+      const allowed = await requestMicPermission();
+      if (!allowed) return;
+    }
+
     const w = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionLike;
       webkitSpeechRecognition?: new () => SpeechRecognitionLike;
@@ -348,6 +404,7 @@ export default function SpeakingPartner() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setMicPermission('granted');
       const recorder = new MediaRecorder(stream);
       mediaChunksRef.current = [];
       recorder.ondataavailable = (e) => {
@@ -400,7 +457,7 @@ export default function SpeakingPartner() {
       return;
     }
     if (micEngine === 'browser') {
-      startBrowserMic();
+      void startBrowserMic();
     } else {
       void startWhisperMic();
     }
@@ -554,9 +611,24 @@ export default function SpeakingPartner() {
         {/* Voice Engine & Playback */}
         <div className="space-y-2">
           <div>
-            <label className="block text-[10px] font-mono text-slate-400 uppercase mb-1">
-              {lang === 'en' ? 'Mic Recognition' : 'ভয়েস ইনপুট'}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-[10px] font-mono text-slate-400 uppercase">
+                {lang === 'en' ? 'Mic Recognition' : 'ভয়েস ইনপুট'}
+              </label>
+              {micPermission === 'granted' ? (
+                <span className="text-[10px] font-mono text-emerald-400">✓ Mic Ready</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void requestMicPermission()}
+                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/50 text-amber-300 hover:bg-amber-500/25 transition"
+                >
+                  {micPermission === 'denied'
+                    ? (lang === 'en' ? '⚠ Mic Blocked (Retry)' : '⚠ ব্লক করা (চেষ্টা করুন)')
+                    : (lang === 'en' ? '🔓 Allow Mic' : '🔓 মাইক অনুমতি দিন')}
+                </button>
+              )}
+            </div>
             <div className="flex gap-1.5">
               {browserSpeechSupported && (
                 <button
