@@ -1,24 +1,27 @@
-# Rana | Systems Operations, Cloud Security & Free Client-Side Toolbox (English & বাংলা)
+# Rana | Systems Operations, Cloud Security, AI Speaking Partner & Free Client-Side Toolbox (English & বাংলা)
 
-> Bilingual (English & Bengali / বাংলা) Systems Operations & Cloud Security Center by Habibur Rahaman Rana (AZ-104). Features 31 dedicated, 100% private client-side PDF Editor, ATS Resume, Security, Developer, and Bangladeshi utility tools, plus SecOps lab walkthroughs and engineering articles.
+> Bilingual (English & Bengali / বাংলা) Systems & Security Operations Center and Utility Platform by Habibur Rahaman Rana (IT Operations Center Administrator at Gildan · AZ-104 Azure Administrator · Meta Front-End Developer · Microsoft Cybersecurity Analyst). Features 33+ free browser-native tools including AI English Speaking Partner, Online PDF Editor (zero server upload), ATS Resume Checker, Security/Network diagnostics, Bangladeshi utilities, and Fresh Graduate Career Launchpad classes.
 
 - Base URL: https://ranatoolbox.com
 - Bengali URL: https://ranatoolbox.com/?lang=bn
-- Author: Habibur Rahaman Rana (Systems & Security Operations Specialist, AZ-104)
+- Author: Habibur Rahaman Rana (IT Operations Center Administrator @ Gildan · Microsoft AZ-104)
 - Full AI Reference: https://ranatoolbox.com/llms-full.txt
 - XML Sitemap: https://ranatoolbox.com/sitemap.xml
+- RSS Feed: https://ranatoolbox.com/feed.xml
 
 ## Core Pages
-- [Home / Operations Console](https://ranatoolbox.com/): Interactive SecOps portfolio, live system labs, and Tomla AI assistant.
-- [Free PDF & Tech Toolbox (টুলবক্স)](https://ranatoolbox.com/toolbox): Unified offline, zero-upload browser suite in English and Bengali.
-- [All 31 Dedicated Tool Pages](https://ranatoolbox.com/tools): Individual landing pages with guides and FAQs for every tool.
-- [About & Verified Credentials](https://ranatoolbox.com/about): Experience (Gildan, Techants Solutions, COBAIT, Quantanite) and Microsoft AZ-104 certification.
+- [Home / Operations Console](https://ranatoolbox.com/): Interactive SecOps portfolio, live system labs, top-used free tools, and Tomla AI assistant.
+- [Free PDF, AI & Tech Toolbox (টুলবক্স)](https://ranatoolbox.com/toolbox): Unified browser-native suite in English and Bengali.
+- [All 33 Dedicated Tool Pages](https://ranatoolbox.com/tools): Individual SEO/AEO landing pages with step-by-step guides and FAQs for every tool.
+- [Fresh Graduate Career Launchpad — Classes & Crash Courses](https://ranatoolbox.com/register): Live evening/weekend classes, IT Support & Cloud Ops bootcamps, and 1-on-1 mentorship to help fresh graduates land their first industry job.
+- [About & Verified Credentials](https://ranatoolbox.com/about): Experience (Gildan, Techants Solutions, COBAIT, Quantanite) and verified Microsoft, Meta & Google certifications.
 - [Security Blog & Runbooks](https://ranatoolbox.com/blog): 12 technical guides on Entra ID Graph auditing, Cloud IAM, eBPF, Post-Quantum TLS, SPF/DKIM/DMARC, LLM/RAG security, and Active Directory hardening.
-- [Operations FAQ (প্রশ্নোত্তর)](https://ranatoolbox.com/faq): 16 detailed Q&As in English and Bengali.
+- [Operations FAQ (প্রশ্নোত্তর)](https://ranatoolbox.com/faq): Detailed Q&As in English and Bengali.
 - [Interactive Portfolio & Labs](https://ranatoolbox.com/portfolio): Interactive terminal and 12 infrastructure/security lab architectures.
-- [Contact / Hire Rana](https://ranatoolbox.com/contact): Direct consultation and hiring inquiries (English & Bengali).
+- [Contact / Hire Rana](https://ranatoolbox.com/contact): Consultation, course inquiries, and hiring contact.
 
-## Dedicated Free Tool Landing Pages (`/tools/<slug>`)
+## Flagship & Dedicated Tool Landing Pages (`/tools/<slug>`)
+- **AI English Speaking Partner (এআই স্পিকিং পার্টনার):** https://ranatoolbox.com/tools/speaking-partner
 - **Online PDF Editor (পিডিএফ এডিটর — Edit/Delete/Add Text, Images & Signature):** https://ranatoolbox.com/tools/online-pdf-editor
 - **ATS Resume Checker (রেজুমে ও ATS স্কোর চেকার):** https://ranatoolbox.com/tools/ats-resume-checker
 - **Merge PDF (পিডিএফ মার্জ):** https://ranatoolbox.com/tools/merge-pdf

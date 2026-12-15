@@ -5,7 +5,7 @@ import { useTranslation } from '@/locales/i18n';
 import Footer from '@/components/Footer';
 
 export default function FAQ() {
-  const { t, lang, toggleLang } = useTranslation();
+  const { t, lang } = useTranslation();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   useEffect(() => {

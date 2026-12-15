@@ -7,7 +7,7 @@ import { blogPosts } from '@/data/blog';
 import Footer from '@/components/Footer';
 
 export default function Blog() {
-  const { t, lang, toggleLang } = useTranslation();
+  const { t, lang } = useTranslation();
 
   useEffect(() => {
     document.title = t('blog.tab_title');

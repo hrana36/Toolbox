@@ -1,9 +1,18 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // 4 MB cap for short voice turns
 
 export async function POST(req: Request) {
   try {
+    const limit = checkRateLimit('speaking-transcribe', getClientIp(req), 30, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many voice transcriptions. Please wait a few minutes.' },
+        { status: 429 }
+      );
+    }
+
     const groqKey = process.env.GROQ_API_KEY;
     if (!groqKey) {
       return NextResponse.json({ fallback: true, reason: 'GROQ_API_KEY not configured' });

@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+Allow: /ads.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /feed.xml
 Disallow: /_next/
 Disallow: /api/
 
@@ -9,6 +13,11 @@ Disallow: /_next/
 Disallow: /api/
 
 User-agent: Bingbot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: DuckDuckBot
 Allow: /
 Disallow: /_next/
 Disallow: /api/
@@ -48,9 +57,15 @@ Allow: /
 Disallow: /_next/
 Disallow: /api/
 
+User-agent: Applebot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /_next/
 Disallow: /api/
 
 Sitemap: https://ranatoolbox.com/sitemap.xml
+Host: https://ranatoolbox.com

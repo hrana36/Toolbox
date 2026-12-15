@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { portfolioData } from '@/data/portfolio';
+import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
 
 type IncomingMessage = {
   sender: 'user' | 'bot';
@@ -125,7 +126,9 @@ FORMAT RULE: Output PLAIN TEXT ONLY. Do NOT use markdown symbols like **, *, ##,
 
   const toolboxGuide = `WEBSITE & TOOLBOX RECOMMENDATION RULE:
 Whenever the user asks ANY IT-related question (cloud, cybersecurity, networking, SSL, DNS, Active Directory, Linux, M365, resume/interview prep, coding/formatting) OR anything related to utilities available in Rana's Toolbox, ALWAYS recommend the relevant page or tool on https://ranatoolbox.com using plain URLs:
-• All 31 Tools Directory: https://ranatoolbox.com/tools
+• All 33 Tools Directory: https://ranatoolbox.com/tools
+• AI English Speaking Partner (Judgment-free Spoken English & Interview Practice): https://ranatoolbox.com/tools/speaking-partner
+• Fresh Graduate Classes & Crash Courses (Seat Registration): https://ranatoolbox.com/register
 • Online PDF Editor (Edit/Delete/Add Text, Images, Signature): https://ranatoolbox.com/tools/online-pdf-editor
 • ATS Resume Checker: https://ranatoolbox.com/tools/ats-resume-checker
 • Merge / Split / Word-to-PDF / JPG-to-PDF: https://ranatoolbox.com/tools/merge-pdf
@@ -437,8 +440,21 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const limit = checkRateLimit('chat', getClientIp(request), 45, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Rate limit exceeded. Please wait a moment before sending more messages.' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
-    const rawMessages: IncomingMessage[] = Array.isArray(body?.messages) ? body.messages.slice(-10) : [];
+    const rawMessages: IncomingMessage[] = Array.isArray(body?.messages)
+      ? body.messages.slice(-10).map((m: IncomingMessage) => ({
+          sender: m?.sender === 'bot' ? 'bot' : 'user',
+          text: typeof m?.text === 'string' ? m.text.slice(0, 2000) : ''
+        }))
+      : [];
     // Drop leading bot greeting messages (e.g. Welcome card) because Gemini, Anthropic, and strict
     // OpenAI-compatible chat templates reject conversations that start with an assistant/model turn.
     const firstUserIdx = rawMessages.findIndex((m) => m.sender === 'user' && m.text?.trim());

@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
     { path: '/toolbox', priority: 0.95, changeFrequency: 'weekly' as const },
     { path: '/tools', priority: 0.95, changeFrequency: 'weekly' as const },
+    { path: '/register', priority: 0.85, changeFrequency: 'weekly' as const },
     { path: '/blog', priority: 0.85, changeFrequency: 'weekly' as const },
     { path: '/faq', priority: 0.85, changeFrequency: 'weekly' as const },
     { path: '/about', priority: 0.8, changeFrequency: 'monthly' as const },

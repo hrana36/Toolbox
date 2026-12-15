@@ -7,7 +7,7 @@ import { portfolioData } from '@/data/portfolio';
 import Footer from '@/components/Footer';
 
 export default function About() {
-  const { t, lang, toggleLang } = useTranslation();
+  const { t, lang } = useTranslation();
 
   useEffect(() => {
     document.title = t('about.tab_title');

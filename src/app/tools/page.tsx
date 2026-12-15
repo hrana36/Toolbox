@@ -6,11 +6,12 @@ import Footer from '@/components/Footer';
 const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
-  title: 'All 32 Free Client-Side Tools — PDF Editor, ATS Checker, Bijoy, Land & SSL | সব ফ্রি টুলস',
+  title: `All ${TOOL_CATALOG.length} Free Client-Side Tools — AI Speaking Partner, PDF Editor, ATS Checker & Security | সব ফ্রি টুলস`,
   description:
-    'Complete directory of 32 free privacy-first browser tools in English & বাংলা: Online PDF Editor, ATS Resume Checker, Merge/Split PDF, Unicode↔Bijoy, BD Land Converter, 300x300 Job Photo Resizer, SSL/DNS/Ping & Calculators.',
+    `Complete directory of ${TOOL_CATALOG.length} free privacy-first browser tools in English & বাংলা: AI Speaking Partner, Online PDF Editor, ATS Resume Checker, Merge/Split PDF, Unicode↔Bijoy, BD Land Converter, 300x300 Job Photo Resizer, SSL/DNS/Ping & Calculators.`,
   keywords: [
     'free online toolbox directory',
+    'ai english speaking partner free',
     'client side web utilities no upload',
     'bangladesh utility tools online',
     'ফ্রি অনলাইন টুলবক্স ডিরেক্টরি',
@@ -25,8 +26,8 @@ export const metadata: Metadata = {
     }
   },
   openGraph: {
-    title: 'All 32 Free Client-Side Tools | Rana Toolbox',
-    description: 'Browse dedicated zero-upload browser tools for PDF editing, ATS scanning, Bangla text, Bangladesh land & job photos, and security diagnostics.',
+    title: `All ${TOOL_CATALOG.length} Free Client-Side Tools | Rana Toolbox`,
+    description: 'Browse dedicated zero-upload browser tools for AI speaking practice, PDF editing, ATS scanning, Bangla text, Bangladesh land & job photos, and security diagnostics.',
     url: `${BASE_URL}/tools`,
     type: 'website',
     locale: 'en_US',

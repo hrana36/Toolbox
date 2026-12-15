@@ -6,7 +6,7 @@ const BASE_URL = 'https://ranatoolbox.com';
 export const metadata: Metadata = {
   title: 'Rana - Systems Operations, Cloud Security & Free Online Toolbox | রানা পোর্টফোলিও',
   description:
-    'Portfolio of Habibur Rahaman Rana (AZ-104, MD-102): enterprise systems administration, cloud security labs, and 30+ free client-side PDF, ATS Resume, Security & Bangladesh utility tools in English and বাংলা.',
+    'Portfolio of Habibur Rahaman Rana (AZ-104, Meta Front-End, Microsoft Cybersecurity): Gildan IT Operations Center, cloud security labs, and 33+ free tools including AI English Speaking Partner, Online PDF Editor, ATS Resume Checker & Bangladesh utilities in English and বাংলা.',
   keywords: [
     'Habibur Rahaman Rana',
     'Rana portfolio',
@@ -71,14 +71,14 @@ export default function Page() {
         jobTitle: 'Systems & Security Operations Specialist',
         knowsLanguage: ['en', 'bn'],
         knowsAbout: [
-          'Systems Administration',
+          'IT Operations Center Management',
           'Cloud Security Engineering',
           'Endpoint Compliance Auditing',
           'Microsoft Azure Administration (AZ-104)',
-          'Microsoft 365 Endpoint Administration (MD-102)',
-          'Active Directory Hardening',
-          'Patch Management',
-          'SSL/TLS & DNS Diagnostics'
+          'Microsoft Cybersecurity Analyst',
+          'Meta Front-End Web Development',
+          'Active Directory & Entra ID Hardening',
+          'SSL/TLS, DNS & Network Diagnostics'
         ],
         sameAs: [
           'https://github.com/hrana36',

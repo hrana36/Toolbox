@@ -46,7 +46,7 @@ export default function ComplianceGauge() {
             mode: 'no-cors',
             cache: 'no-store'
           });
-        } catch (e) {
+        } catch {
           hasAdBlocker = true;
         }
       }

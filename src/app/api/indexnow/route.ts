@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { blogPosts } from '@/data/blog';
 import { labsData } from '@/data/labs';
 import { TOOL_CATALOG } from '@/data/toolsCatalog';
+import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
 
 const HOST = 'ranatoolbox.com';
 const BASE_URL = `https://${HOST}`;
@@ -12,13 +13,15 @@ function getAllSiteUrls(): string[] {
     BASE_URL,
     `${BASE_URL}/toolbox`,
     `${BASE_URL}/tools`,
+    `${BASE_URL}/register`,
     `${BASE_URL}/blog`,
     `${BASE_URL}/faq`,
     `${BASE_URL}/about`,
     `${BASE_URL}/portfolio`,
     `${BASE_URL}/contact`,
     `${BASE_URL}/privacy-policy`,
-    `${BASE_URL}/terms`
+    `${BASE_URL}/terms`,
+    `${BASE_URL}/terms-of-service`
   ];
   const toolUrls = TOOL_CATALOG.map((t) => `${BASE_URL}/tools/${t.slug}`);
   const blogUrls = blogPosts.map((p) => `${BASE_URL}/blog/${p.slug}`);
@@ -27,6 +30,14 @@ function getAllSiteUrls(): string[] {
 }
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit('indexnow', getClientIp(request), 5, 60 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many IndexNow requests. Try again later.' },
+      { status: 429 }
+    );
+  }
+
   const expectedSecret = process.env.INDEXNOW_SECRET;
   if (expectedSecret) {
     const provided = request.headers.get('x-indexnow-secret');

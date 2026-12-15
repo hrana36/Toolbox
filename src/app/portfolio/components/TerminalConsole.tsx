@@ -24,7 +24,7 @@ export default function TerminalConsole() {
       { text: t('portfolio.instructions.body'), type: 'output' },
       { text: '', type: 'output' }
     ]);
-  }, []);
+  }, [t]);
 
 
   const bottomRef = useRef<HTMLDivElement>(null);

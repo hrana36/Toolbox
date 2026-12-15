@@ -9,6 +9,7 @@ import MonetizationBar from '@/components/MonetizationBar';
 import PdfEditor from '@/components/PdfEditor';
 import SpeakingPartner from '@/components/SpeakingPartner';
 import Footer from '@/components/Footer';
+import { evaluateMathExpression } from '@/utils/mathParser';
 
 // Lightweight PEM Certificate decoder (Extract validity dates, issuer, subject)
 function parsePemCertificate(pemText: string) {
@@ -19,9 +20,6 @@ function parsePemCertificate(pemText: string) {
       .replace(/\s+/g, '');
 
     const binaryCert = atob(cleanPem);
-    
-    // Basic heuristic to locate standard ISO UTCTime / GeneralizedTime dates
-    const dateRegex = /(\d{10,12})Z/g;
     
     // Convert binary data to hex for search
     let hex = '';
@@ -69,7 +67,7 @@ function parsePemCertificate(pemText: string) {
       bits: 'N/A',
       type: 'N/A'
     };
-  } catch (e) {
+  } catch {
     return { success: false, error: 'Failed to decode PEM format. Check certificate format.' };
   }
 }
@@ -125,7 +123,6 @@ function ToolboxContent({
   const [atsActiveResultTab, setAtsActiveResultTab] = useState<'content' | 'section' | 'essentials' | 'tailoring'>('content');
   
   // BD Essentials States
-  const [bdSubTab, setBdSubTab] = useState<'unicode' | 'age' | 'resize'>('unicode');
   const [unicodeInput, setUnicodeInput] = useState('');
   const [unicodeOutput, setUnicodeOutput] = useState('');
   const [ageDob, setAgeDob] = useState('');
@@ -291,7 +288,7 @@ function ToolboxContent({
   const handleBase64Encode = () => {
     try {
       setTextResult(btoa(unescape(encodeURIComponent(textInput))));
-    } catch (e) {
+    } catch {
       setTextResult('Error encoding text.');
     }
   };
@@ -299,7 +296,7 @@ function ToolboxContent({
   const handleBase64Decode = () => {
     try {
       setTextResult(decodeURIComponent(escape(atob(textInput))));
-    } catch (e) {
+    } catch {
       setTextResult('Error decoding text. Make sure input is valid Base64.');
     }
   };
@@ -327,7 +324,7 @@ function ToolboxContent({
       } else {
         setIpDetails(data);
       }
-    } catch (e) {
+    } catch {
       setIpDetails({ error: true, reason: 'Failed to query IP database.' });
     } finally {
       setIpLoading(false);
@@ -512,14 +509,14 @@ function ToolboxContent({
       const data = await response.json();
       if (data.status === 'success' || data.status === 'stream' || data.status === 'redirect') {
         setVideoStatus('success');
-        if (data.url) {
-          window.open(data.url, '_blank');
+        if (typeof data.url === 'string' && /^https:\/\//i.test(data.url)) {
+          window.open(data.url, '_blank', 'noopener,noreferrer');
         }
       } else {
         setVideoStatus('error');
         setVideoErrorMsg(data.text || t('helpers.video_api_error'));
       }
-    } catch (e) {
+    } catch {
       setVideoStatus('error');
       setVideoErrorMsg(t('helpers.video_api_error'));
     }
@@ -627,7 +624,7 @@ function ToolboxContent({
       const order = [];
       for (let i = 0; i < totalPages; i++) order.push(i);
       setPdfPagesOrder(order);
-    } catch (e: any) {
+    } catch {
       setPdfStatus('error');
       setPdfErrorMessage(lang === 'en' ? 'Failed to read PDF pages.' : 'পিডিএফ পেজ পড়তে ব্যর্থ হয়েছে।');
     }
@@ -674,11 +671,19 @@ function ToolboxContent({
       const arrayBuffer = await file.arrayBuffer();
       
       const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
-      const htmlContent = result.value;
-      
-      // Render to a temporary offline container to avoid interfering with current page view layout
+      const parsedDoc = new DOMParser().parseFromString(result.value, 'text/html');
+      parsedDoc.querySelectorAll('script, iframe, object, embed, link').forEach((el) => el.remove());
+      parsedDoc.querySelectorAll('*').forEach((el) => {
+        for (const attr of Array.from(el.attributes)) {
+          if (/^on/i.test(attr.name) || (/^(href|src)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      });
+
+      // Render sanitized content to a temporary offline container
       const element = document.createElement('div');
-      element.innerHTML = htmlContent;
+      element.innerHTML = parsedDoc.body.innerHTML;
       element.style.padding = '40px';
       element.style.color = '#000000';
       element.style.backgroundColor = '#ffffff';
@@ -976,7 +981,7 @@ function ToolboxContent({
         const result = await mammoth.extractRawText({ arrayBuffer });
         setAtsResumeText(result.value);
         setAtsStatus('idle');
-      } catch (e: any) {
+      } catch {
         setAtsStatus('error');
         setAtsErrorMessage(lang === 'en' ? 'Failed to read DOCX file.' : 'ডকএক্স ফাইল পড়তে ব্যর্থ হয়েছে।');
       }
@@ -1000,7 +1005,7 @@ function ToolboxContent({
         }
         setAtsResumeText(text);
         setAtsStatus('idle');
-      } catch (e: any) {
+      } catch {
         setAtsStatus('error');
         setAtsErrorMessage(lang === 'en' ? 'Failed to read PDF file. Make sure it is not scanned/image-only.' : 'পিডিএফ ফাইল পড়তে ব্যর্থ হয়েছে। নিশ্চিত করুন এটি স্ক্যান করা/শুধুমাত্র ছবি পিডিএফ নয়।');
       }
@@ -1462,44 +1467,7 @@ function ToolboxContent({
       return;
     }
     try {
-      const toRad = (deg: number) => (deg * Math.PI) / 180;
-      const toDeg = (rad: number) => (rad * 180) / Math.PI;
-      const helpers = {
-        sin: (x: number) => (calcAngleMode === 'DEG' ? Math.sin(toRad(x)) : Math.sin(x)),
-        cos: (x: number) => (calcAngleMode === 'DEG' ? Math.cos(toRad(x)) : Math.cos(x)),
-        tan: (x: number) => (calcAngleMode === 'DEG' ? Math.tan(toRad(x)) : Math.tan(x)),
-        asin: (x: number) => (calcAngleMode === 'DEG' ? toDeg(Math.asin(x)) : Math.asin(x)),
-        acos: (x: number) => (calcAngleMode === 'DEG' ? toDeg(Math.acos(x)) : Math.acos(x)),
-        atan: (x: number) => (calcAngleMode === 'DEG' ? toDeg(Math.atan(x)) : Math.atan(x)),
-        sqrt: Math.sqrt,
-        cbrt: Math.cbrt,
-        abs: Math.abs,
-        log: Math.log10,
-        ln: Math.log,
-        exp: Math.exp,
-        fact: (n: number) => {
-          if (n < 0 || !Number.isInteger(n) || n > 170) throw new Error('Invalid factorial');
-          let acc = 1;
-          for (let i = 2; i <= n; i++) acc *= i;
-          return acc;
-        }
-      };
-
-      const sanitized = formula
-        .replace(/π/g, 'Math.PI')
-        .replace(/\bANS\b/g, calcAns ? `(${calcAns})` : '0')
-        .replace(/\be\b/g, 'Math.E')
-        .replace(/\b(asin|acos|atan|sin|cos|tan|sqrt|cbrt|abs|log|ln|exp|fact)\(/g, 'fn.$1(')
-        .replace(/\^/g, '**');
-
-      const validationStr = sanitized
-        .replace(/Math\.(PI|E)/g, '1')
-        .replace(/fn\.(asin|acos|atan|sin|cos|tan|sqrt|cbrt|abs|log|ln|exp|fact)/g, '1');
-      if (!/^[0-9+\-*/%().\s]+$/.test(validationStr)) {
-        throw new Error('Invalid Input');
-      }
-
-      const result = new Function('fn', `return (${sanitized})`)(helpers);
+      const result = evaluateMathExpression(formula, calcAns, calcAngleMode);
       if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
         const formatted = Number(result.toFixed(8)).toString();
         setCalcOutput(formatted);
@@ -1508,7 +1476,7 @@ function ToolboxContent({
       } else {
         setCalcOutput('Error');
       }
-    } catch (err) {
+    } catch {
       setCalcOutput('Error');
     }
   };
@@ -3555,6 +3523,12 @@ function ToolboxContent({
                 >
                   {t('security.sub_ssl')}
                 </button>
+                <button
+                  onClick={() => { setSecuritySubTab('cipher'); setCipherResult(''); }}
+                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'cipher' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                >
+                  {lang === 'en' ? 'Caesar / ROT13' : 'সিজার / ROT13'}
+                </button>
               </div>
 
               {/* IP Lookup block */}
@@ -3754,6 +3728,72 @@ function ToolboxContent({
                         className="text-slate-500 hover:text-cyan-400 text-xs shrink-0 mt-1"
                       >
                         {copiedKey === 'hash' ? 'COPIED ✓' : 'COPY 📋'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {securitySubTab === 'cipher' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col space-y-1.5">
+                    <label className="text-xs font-mono text-slate-400">
+                      {lang === 'en' ? 'INPUT TEXT FOR CIPHER' : 'সাইফারের জন্য টেক্সট'}
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={cipherInput}
+                      onChange={(e) => setCipherInput(e.target.value)}
+                      placeholder={lang === 'en' ? 'Enter plaintext or ciphertext...' : 'টেক্সট লিখুন...'}
+                      className="w-full bg-slate-950 border border-slate-800 rounded p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 font-mono"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2 text-xs font-mono text-slate-400">
+                      <span>{lang === 'en' ? 'Caesar Shift:' : 'শিফট:'}</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={25}
+                        value={cipherShift}
+                        onChange={(e) => setCipherShift(Math.max(1, Math.min(25, Number(e.target.value) || 3)))}
+                        className="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-cyan-300 font-mono"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleCipherAction('encrypt', 'caesar')}
+                      className="bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-cyan-300 font-mono text-xs px-3 py-1.5 rounded transition-all"
+                    >
+                      Caesar Encrypt
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCipherAction('decrypt', 'caesar')}
+                      className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-mono text-xs px-3 py-1.5 rounded transition-all"
+                    >
+                      Caesar Decrypt
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCipherAction('encrypt', 'rot13')}
+                      className="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-mono text-xs px-3 py-1.5 rounded transition-all"
+                    >
+                      ROT13 Toggle
+                    </button>
+                  </div>
+                  {cipherResult && (
+                    <div className="mt-3 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs break-all flex justify-between items-start gap-4">
+                      <div>
+                        <div className="text-slate-500 mb-1">// CIPHER OUTPUT</div>
+                        <div className="text-cyan-400 select-all">{cipherResult}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyWithFeedback(cipherResult, 'cipher')}
+                        className="text-slate-500 hover:text-cyan-400 text-xs shrink-0 mt-1"
+                      >
+                        {copiedKey === 'cipher' ? 'COPIED ✓' : 'COPY 📋'}
                       </button>
                     </div>
                   )}

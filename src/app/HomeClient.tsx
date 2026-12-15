@@ -55,7 +55,7 @@ function getToolVisualMeta(tool: ToolCatalogItem): ToolVisualMeta {
 }
 
 export default function Home() {
-  const { t, lang, toggleLang } = useTranslation();
+  const { t, lang } = useTranslation();
   const [latency, setLatency] = useState<number>(0);
   const [online, setOnline] = useState<boolean>(true);
   const [isEncrypted, setIsEncrypted] = useState<boolean>(false);
@@ -98,7 +98,7 @@ export default function Home() {
         await fetch('/?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
         const end = performance.now();
         setLatency(Math.round(end - start));
-      } catch (e) {
+      } catch {
         setLatency(0);
       }
     };

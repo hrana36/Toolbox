@@ -6,7 +6,7 @@ import { useTranslation } from '@/locales/i18n';
 import Footer from '@/components/Footer';
 
 export default function TermsClient() {
-  const { t, lang } = useTranslation();
+  const { lang } = useTranslation();
 
   useEffect(() => {
     document.title = lang === 'en' ? 'Rana | Terms of Service' : 'রানা | টার্মস অফ সার্ভিস';

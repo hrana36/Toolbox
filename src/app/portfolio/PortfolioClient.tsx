@@ -8,7 +8,7 @@ import { useTranslation } from '@/locales/i18n';
 import Footer from '@/components/Footer';
 
 export default function Portfolio() {
-  const { t, lang, toggleLang } = useTranslation();
+  const { lang } = useTranslation();
 
   useEffect(() => {
     document.title = lang === 'en' ? 'Rana | Systems Operations Hub' : 'রানা | সিস্টেমস অপারেশনস হাব';

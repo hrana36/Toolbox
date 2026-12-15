@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, FormEvent } from 'react';
-import Link from 'next/link';
 import { useTranslation } from '@/locales/i18n';
 import { portfolioData } from '@/data/portfolio';
 import Footer from '@/components/Footer';

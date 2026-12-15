@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
 
 type ChatTurn = {
   role: 'user' | 'assistant';
@@ -8,23 +9,6 @@ type ChatTurn = {
 type ScenarioId = 'daily' | 'interview' | 'ielts' | 'office';
 type FeedbackMode = 'gentle' | 'coach';
 type LevelId = 'beginner' | 'intermediate' | 'advanced';
-
-// Simple in-memory sliding-window rate limiter per IP (protects serverless quota)
-const rateBuckets = new Map<string, number[]>();
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 45;
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const prev = (rateBuckets.get(ip) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
-  if (prev.length >= RATE_LIMIT_MAX) {
-    rateBuckets.set(ip, prev);
-    return true;
-  }
-  prev.push(now);
-  rateBuckets.set(ip, prev);
-  return false;
-}
 
 const SCENARIO_PROMPTS: Record<ScenarioId, string> = {
   daily: 'Warm, friendly everyday English conversation (hobbies, daily routine, food, travel, friends).',
@@ -175,8 +159,8 @@ function parseJsonResponse(raw: string): {
 
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    if (isRateLimited(ip)) {
+    const limit = checkRateLimit('speaking-partner', getClientIp(req), 45, 10 * 60 * 1000);
+    if (!limit.allowed) {
       return NextResponse.json(
         { error: 'Too many requests. Please take a short breather and try again in a few minutes.' },
         { status: 429 }

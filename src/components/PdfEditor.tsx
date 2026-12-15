@@ -51,6 +51,17 @@ function isWinAnsiSafe(text: string): boolean {
   return true;
 }
 
+function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+  const parts = dataUrl.split(',');
+  const base64 = parts[1] || '';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 function renderUnicodeTextToPngDataUrl(
   text: string,
   fontSizePt: number,
@@ -530,7 +541,7 @@ export default function PdfEditor() {
           } else {
             const png = renderUnicodeTextToPngDataUrl(item.text, size, colorStr, Boolean(item.bold));
             if (png.dataUrl) {
-              const imgBytes = await fetch(png.dataUrl).then((r) => r.arrayBuffer());
+              const imgBytes = dataUrlToUint8Array(png.dataUrl);
               const embedded = await pdfDoc.embedPng(imgBytes);
               page.drawImage(embedded, {
                 x,
@@ -543,7 +554,7 @@ export default function PdfEditor() {
         }
 
         if ((item.kind === 'image' || item.kind === 'signature') && item.dataUrl) {
-          const imgBytes = await fetch(item.dataUrl).then((r) => r.arrayBuffer());
+          const imgBytes = dataUrlToUint8Array(item.dataUrl);
           const isJpg = item.mimeType?.includes('jpeg') || item.mimeType?.includes('jpg');
           const embedded = isJpg ? await pdfDoc.embedJpg(imgBytes) : await pdfDoc.embedPng(imgBytes);
           page.drawImage(embedded, {

@@ -6,7 +6,7 @@ import { useTranslation } from '@/locales/i18n';
 import Footer from '@/components/Footer';
 
 export default function PrivacyClient() {
-  const { t, lang } = useTranslation();
+  const { lang } = useTranslation();
 
   useEffect(() => {
     document.title = lang === 'en' ? 'Rana | Privacy Policy' : 'রানা | প্রাইভেসি পলিসি';

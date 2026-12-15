@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from '@/locales/i18n';
 import { portfolioData } from '@/data/portfolio';
@@ -198,6 +197,11 @@ const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
   land: { label: 'Land Unit Converter', path: '/tools/bangladesh-land-unit-converter' },
   calculator: { label: 'Scientific Calculator', path: '/tools/scientific-calculator' },
   age: { label: 'Age Calculator', path: '/tools/age-calculator-bd-jobs' },
+  speaking: { label: 'AI Speaking Partner', path: '/tools/speaking-partner' },
+  speak: { label: 'AI Speaking Partner', path: '/tools/speaking-partner' },
+  english: { label: 'AI Speaking Partner', path: '/tools/speaking-partner' },
+  register: { label: 'Fresh Graduate Classes', path: '/register' },
+  course: { label: 'Fresh Graduate Classes', path: '/register' },
   youtube: { label: 'YouTube Thumbnail Grabber', path: '/tools/youtube-thumbnail-grabber' },
   videodl: { label: 'Video Downloader', path: '/tools/video-downloader' },
   wordcount: { label: 'Word Counter', path: '/tools/word-character-counter' },
@@ -485,6 +489,24 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
     };
   }
 
+  if (/(speaking|spoken|english|ielts|shy|conversation|স্পিকিং|ইংরেজি)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Practice spoken English privately with our judgment-free AI Speaking Partner (with Bangla hints & Whisper accent support):\nhttps://ranatoolbox.com/tools/speaking-partner'
+          : 'মানুষের সামনে জড়তা বা ভয় ছাড়াই এআই স্পিকিং পার্টনারের সাথে ইংরেজিতে কথা বলার প্র্যাকটিস করুন:\nhttps://ranatoolbox.com/tools/speaking-partner'
+    };
+  }
+
+  if (/(class|course|crash course|bootcamp|fresh grad|graduate|enroll|register|কোর্স|ক্লাস|ভর্তি|রেজিস্ট্রেশন)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Enroll in Fresh Graduate Career Launchpad live classes & crash courses to land your 1st job with industry experts:\nhttps://ranatoolbox.com/register'
+          : 'ফ্রেশ গ্র্যাজুয়েটদের প্রথম চাকরি পাওয়ার লাইভ ক্লাস ও ক্র্যাশ কোর্সে আসন সংরক্ষণ করুন:\nhttps://ranatoolbox.com/register'
+    };
+  }
+
   if (/(pdf|editor|sign|whiteout|merge|split|docx|word to pdf|jpg to pdf|ats|resume|cv|পিডিএফ|এডিটর|রেজুমে|সিভি)/.test(cmd)) {
     return {
       text:
@@ -591,7 +613,6 @@ export default function LiveChatWidget() {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<string>('auto');
-  const [activeModelName, setActiveModelName] = useState<string>('');
   const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
   const [gifPlayCount, setGifPlayCount] = useState<number>(0);
   const [avatarPlayCount, setAvatarPlayCount] = useState<number>(0);
@@ -731,8 +752,6 @@ export default function LiveChatWidget() {
       const isAi = Boolean(data?.reply && !data.fallback);
       const replyText = isAi ? data.reply : getBotReply(trimmed, lang).text;
       if (isAi) {
-        if (data.provider) setActiveModelName(PROVIDER_NAMES[data.provider] || data.provider);
-        else if (data.model) setActiveModelName(data.model);
         if (Array.isArray(data.failedProviders) && data.failedProviders.length > 0) {
           setAvailableModels((prev) => {
             const next = prev.filter((m) => !data.failedProviders.includes(m.provider));
