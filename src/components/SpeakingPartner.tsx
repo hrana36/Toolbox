@@ -67,6 +67,43 @@ const SCENARIOS: Array<{
   }
 ];
 
+const CUE_CARDS: Array<{
+  id: string;
+  scenario: ScenarioId;
+  labelEn: string;
+  labelBn: string;
+  prompt: string;
+}> = [
+  {
+    id: 'ielts-skill',
+    scenario: 'ielts',
+    labelEn: 'IELTS Cue Card: A Skill to Learn',
+    labelBn: 'IELTS: নতুন দক্ষতা শেখা',
+    prompt: 'I want to practice an IELTS Cue Card: "Describe a practical skill you want to learn." Ask me to speak for a few sentences and give gentle feedback.'
+  },
+  {
+    id: 'bd-it-intro',
+    scenario: 'interview',
+    labelEn: 'IT Job: Tell Me About Yourself',
+    labelBn: 'আইটি ইন্টারভিউ: নিজের পরিচয়',
+    prompt: 'Give me an L1 IT Support mock interview starter and ask me to introduce myself.'
+  },
+  {
+    id: 'dns-triage',
+    scenario: 'interview',
+    labelEn: 'IT Scenario: Fix Slow Wi-Fi / DNS',
+    labelBn: 'আইটি: Wi-Fi ও DNS সমস্যা',
+    prompt: 'Pretend you are a user whose internet is slow. Ask me how I would troubleshoot DNS and Wi-Fi step by step.'
+  },
+  {
+    id: 'client-delay',
+    scenario: 'office',
+    labelEn: 'Office Call: Explain a Delay Politely',
+    labelBn: 'অফিস কল: বিনয়ের সাথে সময় নেওয়া',
+    prompt: 'Roleplay a polite remote office call where I need to explain a 1-day task delay professionally.'
+  }
+];
+
 export default function SpeakingPartner() {
   const { lang } = useTranslation();
   const [scenario, setScenario] = useState<ScenarioId>('daily');
@@ -91,6 +128,7 @@ export default function SpeakingPartner() {
   const [statusNote, setStatusNote] = useState('');
   const [sessionSummary, setSessionSummary] = useState<string | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const [browserSpeechSupported, setBrowserSpeechSupported] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -370,6 +408,32 @@ export default function SpeakingPartner() {
 
   const userTurns = messages.filter((m) => m.role === 'user').length;
 
+  const handleShareProgress = async () => {
+    const shareText = `Just practiced ${userTurns} turn${userTurns === 1 ? '' : 's'} of spoken English (${scenario}) on RanaToolbox AI Speaking Partner — zero judgment, built for learners! Try free: https://ranatoolbox.com/tools/speaking-partner`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: 'AI English Speaking Partner | RanaToolbox',
+          text: shareText,
+          url: 'https://ranatoolbox.com/tools/speaking-partner'
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(shareText);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2200);
+    }
+  };
+
+  const handleCueCard = (card: (typeof CUE_CARDS)[number]) => {
+    setScenario(card.scenario);
+    void sendTurn(card.prompt);
+  };
+
   return (
     <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
       {/* Safe Space Banner */}
@@ -543,6 +607,24 @@ export default function SpeakingPartner() {
         </div>
       </div>
 
+      {/* IELTS Cue Cards & BD IT Interview Starter Presets */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          {lang === 'en' ? 'Quick Starters:' : 'দ্রুত শুরু করুন:'}
+        </span>
+        {CUE_CARDS.map((card) => (
+          <button
+            key={card.id}
+            type="button"
+            disabled={isSending}
+            onClick={() => handleCueCard(card)}
+            className="px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-cyan-500/15 border border-slate-700 hover:border-cyan-400/60 text-[11px] font-mono text-cyan-300 transition-colors"
+          >
+            ⚡ {lang === 'en' ? card.labelEn : card.labelBn}
+          </button>
+        ))}
+      </div>
+
       {/* Conversation Feed */}
       <div className="bg-slate-950 border border-slate-800 rounded-lg p-4 h-[340px] overflow-y-auto space-y-4">
         {messages.map((m) => (
@@ -617,11 +699,22 @@ export default function SpeakingPartner() {
         )}
 
         {sessionSummary && (
-          <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-lg p-3.5 text-xs text-slate-200 whitespace-pre-line">
-            <div className="font-mono font-bold text-emerald-400 uppercase mb-1.5">
-              📊 {lang === 'en' ? 'Session Feedback Summary' : 'আজকের প্র্যাকটিস মূল্যায়ন'}
+          <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-lg p-3.5 text-xs text-slate-200 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-mono font-bold text-emerald-400 uppercase">
+                📊 {lang === 'en' ? 'Session Feedback Summary' : 'আজকের প্র্যাকটিস মূল্যায়ন'}
+              </div>
+              <button
+                type="button"
+                onClick={handleShareProgress}
+                className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 font-mono text-[11px] transition-colors"
+              >
+                {copiedShare
+                  ? (lang === 'en' ? '✓ Copied Share Link!' : '✓ লিংক কপি হয়েছে!')
+                  : (lang === 'en' ? '📤 Share Practice' : '📤 শেয়ার করুন')}
+              </button>
             </div>
-            {sessionSummary}
+            <div className="whitespace-pre-line">{sessionSummary}</div>
           </div>
         )}
         <div ref={feedEndRef} />

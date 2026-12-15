@@ -2075,6 +2075,45 @@ function ToolboxContent({
 
               {mathSubTab === 'emi' && (
                 <div className="space-y-4">
+                  {/* Popular BD Bank Loan Presets */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                      {lang === 'en' ? 'Quick BD Presets:' : 'জনপ্রিয় ব্যাংক প্রিসেট:'}
+                    </span>
+                    {[
+                      { id: 'brac-home', bank: 'brac', amount: '5000000', months: '180', labelEn: 'BRAC Home Loan (৳50L · 15Y)', labelBn: 'ব্র্যাক হোম লোন (৫০ লাখ · ১৫ বছর)' },
+                      { id: 'city-pers', bank: 'city', amount: '500000', months: '36', labelEn: 'City Personal (৳5L · 3Y)', labelBn: 'সিটি পার্সোনাল (৫ লাখ · ৩ বছর)' },
+                      { id: 'dbbl-car', bank: 'dbbl', amount: '1500000', months: '60', labelEn: 'DBBL Car Loan (৳15L · 5Y)', labelBn: 'ডাচ-বাংলা কার লোন (১৫ লাখ · ৫ বছর)' },
+                      { id: 'ebl-sme', bank: 'ebl', amount: '1000000', months: '48', labelEn: 'EBL SME (৳10L · 4Y)', labelBn: 'ইবিএল এসএমই (১০ লাখ · ৪ বছর)' }
+                    ].map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          setEmiBank(preset.bank);
+                          setEmiPrincipal(preset.amount);
+                          setEmiTenure(preset.months);
+                          const mappedRate = getBankRateForMonths(preset.bank, preset.months) || emiRate;
+                          setEmiRate(mappedRate);
+                          const p = Number(preset.amount);
+                          const r = Number(mappedRate) / 12 / 100;
+                          const n = Number(preset.months);
+                          if (p > 0 && n > 0) {
+                            const emi = r === 0 ? p / n : (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                            const totalPayment = emi * n;
+                            setEmiResult({
+                              emi: emi.toFixed(2),
+                              totalPayment: totalPayment.toFixed(2),
+                              totalInterest: (totalPayment - p).toFixed(2)
+                            });
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-cyan-500/15 border border-slate-700 hover:border-cyan-400/50 text-[11px] font-mono text-cyan-300 transition-colors"
+                      >
+                        {lang === 'en' ? preset.labelEn : preset.labelBn}
+                      </button>
+                    ))}
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="flex flex-col space-y-1.5">
                       <label className="text-xs font-mono text-slate-400">SELECT BANK</label>
@@ -2652,6 +2691,39 @@ function ToolboxContent({
               )}
               {helperSubTab === 'resize' && (
                 <div className="space-y-4">
+                  {/* Popular BD Job & Admission Circular Presets */}
+                  <div className="bg-slate-950/70 border border-slate-800/90 rounded-lg p-3 space-y-2">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+                      {lang === 'en' ? 'Popular Bangladesh Circular Specs (Zero Upload)' : 'জনপ্রিয় সরকারি চাকরি ও ভর্তি ছবির মাপ'}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { id: 'bcs-photo', mode: 'photo' as const, labelEn: 'BCS / Teletalk Photo (300×300 · <100KB)', labelBn: 'বিসিএস / টেলিটক ছবি (৩০০×৩০০)' },
+                        { id: 'bcs-sig', mode: 'sig' as const, labelEn: 'Teletalk Signature (300×80 · <60KB)', labelBn: 'টেলিটক স্বাক্ষর (৩০০×৮০)' },
+                        { id: 'bb-photo', mode: 'photo' as const, labelEn: 'Bangladesh Bank Photo (300×300)', labelBn: 'বাংলাদেশ ব্যাংক ছবি (৩০০×৩০০)' },
+                        { id: 'univ-photo', mode: 'photo' as const, labelEn: 'DU / GST Admission (300×300)', labelBn: 'বিশ্ববিদ্যালয় ভর্তি (৩০০×৩০০)' }
+                      ].map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => {
+                            if (resizeImgFile) {
+                              handleResizeImage(preset.mode);
+                            } else {
+                              setResizeStatus(
+                                lang === 'en'
+                                  ? `Preset selected: ${preset.labelEn}. Upload your image below to convert immediately.`
+                                  : `নির্বাচিত মাপ: ${preset.labelBn}। রূপান্তর করতে নিচে ছবি আপলোড করুন।`
+                              );
+                            }
+                          }}
+                          className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-emerald-500/15 border border-slate-700 hover:border-emerald-400/50 text-[11px] font-mono text-emerald-300 transition-colors"
+                        >
+                          {lang === 'en' ? preset.labelEn : preset.labelBn}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="flex flex-col space-y-1.5">
                     <label className="text-xs font-mono text-slate-400">{t('bd.label_upload_img')}</label>
                     <input
@@ -3174,11 +3246,31 @@ function ToolboxContent({
                                 }`}>
                                   {atsResults.score}/100
                                 </div>
-                                <span className="text-xs text-slate-400">
+                                <span className="text-xs text-slate-400 block">
                                   {totalIssues === 0 
                                     ? (lang === 'en' ? 'No issues found!' : 'কোনো সমস্যা পাওয়া যায়নি!') 
                                     : (lang === 'en' ? `${totalIssues} Issues` : `${totalIssues}টি সমস্যা`)}
                                 </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const shareMsg = `Scored ${atsResults.score}/100 on RanaToolbox's 100% offline ATS Resume Checker! Test your CV free (no server upload): https://ranatoolbox.com/tools/ats-resume-checker`;
+                                    if (typeof navigator !== 'undefined' && navigator.share) {
+                                      navigator.share({
+                                        title: 'My ATS Resume Score | RanaToolbox',
+                                        text: shareMsg,
+                                        url: 'https://ranatoolbox.com/tools/ats-resume-checker'
+                                      }).catch(() => {});
+                                    } else {
+                                      copyWithFeedback(shareMsg, 'ats_share');
+                                    }
+                                  }}
+                                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono transition-colors"
+                                >
+                                  {copiedKey === 'ats_share'
+                                    ? (lang === 'en' ? '✓ Share Text Copied!' : '✓ স্কোর লিংক কপি হয়েছে!')
+                                    : (lang === 'en' ? '📤 Share ATS Score' : '📤 স্কোর শেয়ার করুন')}
+                                </button>
                               </div>
 
                               {/* Accordion Sections list */}

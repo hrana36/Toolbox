@@ -337,6 +337,8 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
       'spoken english practice bangladesh',
       'english speaking practice without human',
       'ielts speaking partner ai online',
+      'ielts cue card speaking practice',
+      'it job interview english practice',
       'bangla to english speaking practice',
       'ইংরেজি কথা বলার প্র্যাকটিস এআই',
       'ফ্রি স্পিকিং পার্টনার বাংলাদেশ'
@@ -384,6 +386,9 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
       'bd govt job photo resizer 300x300',
       'teletalk photo signature resizer 300x80',
       'bcs photo resize online free',
+      'ntrca photo resizer 300x300',
+      'bangladesh bank job photo size maker',
+      'du gst admission photo resizer',
       'সরকারি চাকরির ছবি রিসাইজ ৩০০x৩০০'
     ],
     stepsEn: [
@@ -588,7 +593,14 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
       'Calculate monthly loan EMI, total interest, and repayment breakdown for Bangladeshi banks (BRAC Bank, City Bank, DBBL, EBL, Islami Bank) or custom rates.',
     seoDescBn:
       'বাংলাদেশের বিভিন্ন ব্যাংক (ব্র্যাক, সিটি, ডাচ-বাংলা, ইবিএল) বা কাস্টম সুদের হারে মাসিক কিস্তি (EMI) ও মোট সুদ হিসাব করুন।',
-    keywords: ['bangladesh bank loan emi calculator', 'brac bank loan calculator', 'ব্যাংক লোন কিস্তি ক্যালকুলেটর'],
+    keywords: [
+      'bangladesh bank loan emi calculator',
+      'brac bank home loan emi calculator',
+      'city bank personal loan emi calculator',
+      'dbbl car loan emi calculator',
+      'ebl sme loan emi calculator',
+      'ব্যাংক লোন কিস্তি ক্যালকুলেটর'
+    ],
     stepsEn: ['Select a bank preset or custom rate.', 'Enter principal amount and tenure in months.', 'Click Calculate to view monthly EMI and total interest.'],
     stepsBn: ['ব্যাংক বা কাস্টম রেট বেছে নিন।', 'ঋণের পরিমাণ ও সময়কাল (মাস) দিন।', 'মাসিক কিস্তি ও মোট সুদের হিসাব দেখুন।'],
     faqs: [
