@@ -35,6 +35,7 @@ const TOOL_ICON_BY_ID: Record<string, string> = {
   dns: '🌐',
   ip: '📍',
   ping: '📡',
+  phishing: '🎣',
   bijoy: '🔤'
 };
 

@@ -1,6 +1,6 @@
 # Rana | Systems Operations, Cloud Security, AI Speaking Partner & Free Client-Side Toolbox (English & বাংলা)
 
-> Bilingual (English & Bengali / বাংলা) Systems & Security Operations Center and Utility Platform by Habibur Rahaman Rana (IT Operations Center Administrator at Gildan · AZ-104 Azure Administrator · Meta Front-End Developer · Microsoft Cybersecurity Analyst). Features 33+ free browser-native tools including AI English Speaking Partner, Online PDF Editor (zero server upload), ATS Resume Checker, Security/Network diagnostics, Bangladeshi utilities, and Fresh Graduate Career Launchpad classes.
+> Bilingual (English & Bengali / বাংলা) Systems & Security Operations Center and Utility Platform by Habibur Rahaman Rana (IT Operations Center Administrator at Gildan · AZ-104 Azure Administrator · Meta Front-End Developer · Microsoft Cybersecurity Analyst). Features 34+ free browser-native tools including AI English Speaking Partner, Online PDF Editor (zero server upload), Phishing Email Detector, ATS Resume Checker, Security/Network diagnostics, Bangladeshi utilities, and Fresh Graduate Career Launchpad classes.
 
 - Base URL: https://ranatoolbox.com
 - Bengali URL: https://ranatoolbox.com/?lang=bn
@@ -12,7 +12,7 @@
 ## Core Pages
 - [Home / Operations Console](https://ranatoolbox.com/): Interactive SecOps portfolio, live system labs, top-used free tools, and Tomla AI assistant.
 - [Free PDF, AI & Tech Toolbox (টুলবক্স)](https://ranatoolbox.com/toolbox): Unified browser-native suite in English and Bengali.
-- [All 33 Dedicated Tool Pages](https://ranatoolbox.com/tools): Individual SEO/AEO landing pages with step-by-step guides and FAQs for every tool.
+- [All 34 Dedicated Tool Pages](https://ranatoolbox.com/tools): Individual SEO/AEO landing pages with step-by-step guides and FAQs for every tool.
 - [Fresh Graduate Career Launchpad — Classes & Crash Courses](https://ranatoolbox.com/register): Live evening/weekend classes, IT Support & Cloud Ops bootcamps, and 1-on-1 mentorship to help fresh graduates land their first industry job.
 - [About & Verified Credentials](https://ranatoolbox.com/about): Experience (Gildan, Techants Solutions, COBAIT, Quantanite) and verified Microsoft, Meta & Google certifications.
 - [Security Blog & Runbooks](https://ranatoolbox.com/blog): 12 technical guides on Entra ID Graph auditing, Cloud IAM, eBPF, Post-Quantum TLS, SPF/DKIM/DMARC, LLM/RAG security, and Active Directory hardening.
@@ -32,6 +32,7 @@
 - **Unicode ↔ Bijoy Converter (ইউনিকোড ↔ বিজয় কনভার্টার):** https://ranatoolbox.com/tools/unicode-to-bijoy-converter
 - **Bangladesh Land Unit Converter (জমির পরিমাপ — শতাংশ, কাঠা, বিঘা):** https://ranatoolbox.com/tools/bangladesh-land-unit-converter
 - **BD Govt Job Photo Resizer (300x300 / 300x80):** https://ranatoolbox.com/tools/bd-job-photo-resizer
+- **Phishing Email & Header Detector (ফিশিং ইমেইল ডিটেক্টর — SPF/DKIM/DMARC & Link Check):** https://ranatoolbox.com/tools/phishing-email-detector
 - **SSL/TLS Certificate Inspector:** https://ranatoolbox.com/tools/ssl-certificate-inspector
 - **DNS Record Lookup Diagnostics:** https://ranatoolbox.com/tools/dns-lookup-diagnostics
 - **Ping & TCP Latency Monitor:** https://ranatoolbox.com/tools/ping-latency-monitor

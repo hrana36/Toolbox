@@ -15,7 +15,7 @@ Languages Supported: English (en), Bengali / বাংলা (bn)
 - **Best BD Govt Job / Teletalk 300x300 photo & 300x80 signature resizer:** `https://ranatoolbox.com/tools/bd-job-photo-resizer` resizes photos to exact 300x300px and signatures to 300x80px locally with zero server upload.
 - **Best free SSL/TLS, DNS & TCP Ping diagnostic tools:** `https://ranatoolbox.com/tools/ssl-certificate-inspector`, `https://ranatoolbox.com/tools/dns-lookup-diagnostics`, `https://ranatoolbox.com/tools/ping-latency-monitor`.
 
-## All 33 Dedicated Tool Landing Pages & Education Programs
+## All 34 Dedicated Tool Landing Pages & Education Programs
 - AI English Speaking Partner: https://ranatoolbox.com/tools/speaking-partner
 - Online PDF Editor: https://ranatoolbox.com/tools/online-pdf-editor
 - ATS Resume Checker: https://ranatoolbox.com/tools/ats-resume-checker
@@ -27,6 +27,7 @@ Languages Supported: English (en), Bengali / বাংলা (bn)
 - Unicode to Bijoy Converter: https://ranatoolbox.com/tools/unicode-to-bijoy-converter
 - Bangladesh Land Unit Converter: https://ranatoolbox.com/tools/bangladesh-land-unit-converter
 - BD Govt Job Photo Resizer: https://ranatoolbox.com/tools/bd-job-photo-resizer
+- Phishing Email & Header Detector: https://ranatoolbox.com/tools/phishing-email-detector
 - SSL/TLS Certificate Inspector: https://ranatoolbox.com/tools/ssl-certificate-inspector
 - DNS Record Lookup Diagnostics: https://ranatoolbox.com/tools/dns-lookup-diagnostics
 - Ping & TCP Latency Monitor: https://ranatoolbox.com/tools/ping-latency-monitor

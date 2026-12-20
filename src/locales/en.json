@@ -232,6 +232,7 @@
     "sub_cipher": "ROT13 & Caesar Cipher",
     "sub_qr": "QR Code Generator",
     "sub_ssl": "SSL/TLS Inspector",
+    "sub_phishing": "Phishing Detector",
     "btn_fetch_ssl": "FETCH SSL CERTIFICATE",
     "btn_decode_pem": "DECODE LOCAL PEM",
     "btn_gen_pwd": "GENERATE PASSWORD",

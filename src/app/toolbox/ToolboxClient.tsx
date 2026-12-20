@@ -8,6 +8,7 @@ import { recordToolClick } from '@/data/toolsCatalog';
 import MonetizationBar from '@/components/MonetizationBar';
 import PdfEditor from '@/components/PdfEditor';
 import SpeakingPartner from '@/components/SpeakingPartner';
+import PhishingDetector from '@/components/PhishingDetector';
 import Footer from '@/components/Footer';
 import { evaluateMathExpression } from '@/utils/mathParser';
 
@@ -149,7 +150,7 @@ function ToolboxContent({
   const [qrCodeUrl, setQrCodeUrl] = useState('');
 
   // Security & Cryptography States
-  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping'>(
+  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping' | 'phishing'>(
     (initialTab === 'security' && initialSub ? initialSub : 'ping') as any
   );
   const [pwdLength, setPwdLength] = useState(16);
@@ -247,7 +248,7 @@ function ToolboxContent({
           if (['ats_checker', 'editor', 'word_to_pdf', 'jpg_to_pdf', 'merge', 'split', 'organize'].includes(sub)) setPdfSubTab(sub as any);
           break;
         case 'security':
-          if (['ip', 'dns', 'pwd', 'hash', 'cipher', 'ssl', 'ping'].includes(sub)) setSecuritySubTab(sub as any);
+          if (['ip', 'dns', 'pwd', 'hash', 'cipher', 'ssl', 'ping', 'phishing'].includes(sub)) setSecuritySubTab(sub as any);
           break;
       }
     }
@@ -3616,6 +3617,12 @@ function ToolboxContent({
                   {t('security.sub_ssl')}
                 </button>
                 <button
+                  onClick={() => setSecuritySubTab('phishing')}
+                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'phishing' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'border-emerald-500/30 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-400/60'}`}
+                >
+                  🛡 {t('security.sub_phishing')}
+                </button>
+                <button
                   onClick={() => { setSecuritySubTab('cipher'); setCipherResult(''); }}
                   className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'cipher' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
@@ -3890,6 +3897,10 @@ function ToolboxContent({
                     </div>
                   )}
                 </div>
+              )}
+
+              {securitySubTab === 'phishing' && (
+                <PhishingDetector />
               )}
 
               {securitySubTab === 'ssl' && (

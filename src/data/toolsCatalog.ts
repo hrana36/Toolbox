@@ -407,6 +407,53 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
     ]
   },
   {
+    id: 'phishing',
+    slug: 'phishing-email-detector',
+    tab: 'security',
+    sub: 'phishing',
+    labelEn: 'Phishing Email Detector',
+    labelBn: 'ফিশিং ইমেইল ডিটেক্টর',
+    href: '/tools/phishing-email-detector',
+    seoTitleEn: 'Free Phishing Email & Header Detector — Check SPF, DKIM, DMARC & Malicious Links',
+    seoTitleBn: 'ফ্রি ফিশিং ইমেইল ডিটেক্টর — জাল ইমেইল, লিংক ও স্পুফিং পরীক্ষা করুন',
+    seoDescEn:
+      'Analyze suspicious emails, .eml files, and raw headers 100% locally in your browser. Detects SPF/DKIM/DMARC failures, Reply-To spoofing, punycode lookalike URLs, brand impersonation, and phishing risk score.',
+    seoDescBn:
+      'সন্দেহজনক ইমেইল, হেডার বা .eml ফাইল সার্ভারে আপলোড ছাড়াই ব্রাউজার থেকে পরীক্ষা করুন। SPF/DKIM/DMARC ব্যর্থতা, জাল লিংক ও ফিশিং ঝুঁকি স্কোর দেখুন।',
+    keywords: [
+      'phishing email detector free',
+      'check suspicious email online',
+      'email header analyzer spf dkim dmarc',
+      'detect spoofed email free',
+      'ফিশিং ইমেইল চেকার',
+      'ইমেইল হেডার বিশ্লেষণ'
+    ],
+    stepsEn: [
+      'Paste raw email source ("Show original" in Gmail), suspicious email text, or upload an .eml file.',
+      'Click Analyze Email for Phishing (100% local in your browser—zero data leaves your device).',
+      'Review the 0–100 Risk Score, SPF/DKIM/DMARC status, Reply-To mismatches, and flagged URLs.'
+    ],
+    stepsBn: [
+      'সন্দেহজনক ইমেইলের লেখা, মূল হেডার অথবা .eml ফাইল আপলোড করুন।',
+      'Analyze Email বাটনে ক্লিক করুন (সব প্রসেসিং সম্পূর্ণ অফলাইনে ব্রাউজারেই হয়)।',
+      '০–১০০ ঝুঁকি স্কোর, SPF/DKIM/DMARC অবস্থা এবং সন্দেহজনক লিংকের তালিকা দেখুন।'
+    ],
+    faqs: [
+      {
+        qEn: 'Are my emails uploaded to a server when using this phishing detector?',
+        aEn: 'No. All header parsing, SPF/DKIM/DMARC inspection, URL checks, and risk scoring run 100% offline inside your browser.',
+        qBn: 'ইমেইল পরীক্ষা করার সময় কি তথ্য সার্ভারে পাঠানো হয়?',
+        aBn: 'না। সম্পূর্ণ বিশ্লেষণ আপনার ব্রাউজারের ভেতরেই হয়, কোনো ইমেইল বা লিংক সার্ভারে পাঠানো হয় না।'
+      },
+      {
+        qEn: 'How do I check full SPF, DKIM, and DMARC headers from Gmail or Outlook?',
+        aEn: 'In Gmail, open the email, click the three-dot menu and choose "Show original", then copy or download the .eml file and paste or upload it here.',
+        qBn: 'Gmail বা Outlook থেকে সম্পূর্ণ ইমেইল হেডার কীভাবে বের করবো?',
+        aBn: 'Gmail-এ ইমেইল খুলে ডানদিকের ৩-ডট মেনু থেকে "Show original" নির্বাচন করে কপি বা .eml ডাউনলোড করে এখানে দিন।'
+      }
+    ]
+  },
+  {
     id: 'ssl',
     slug: 'ssl-certificate-inspector',
     tab: 'security',

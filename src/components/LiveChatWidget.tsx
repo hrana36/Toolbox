@@ -220,7 +220,8 @@ const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
   dns: { label: 'DNS Diagnostics', path: '/tools/dns-lookup-diagnostics' },
   password: { label: 'Password Generator', path: '/tools/strong-password-generator' },
   hash: { label: 'Hash Generator', path: '/tools/sha-hash-generator' },
-  ssl: { label: 'SSL/TLS Inspector', path: '/tools/ssl-certificate-inspector' }
+  ssl: { label: 'SSL/TLS Inspector', path: '/tools/ssl-certificate-inspector' },
+  phishing: { label: 'Phishing Email Detector', path: '/tools/phishing-email-detector' }
 };
 
 function getNeofetchOutput(): string {
@@ -531,6 +532,15 @@ function getBotReply(query: string, lang: string): { text: string; isMono?: bool
         lang === 'en'
           ? 'Use our free Bangladesh Land Unit Converter, Loan EMI, GPA, Age Calculator, and 300x300 BD Job Photo Resizer:\n• Land Converter: https://ranatoolbox.com/tools/bangladesh-land-unit-converter\n• 300x300 Job Photo: https://ranatoolbox.com/tools/bd-job-photo-resizer\n• Bank EMI Calculator: https://ranatoolbox.com/tools/emi-loan-calculator'
           : 'জমির পরিমাপ, লোন EMI, GPA, চাকরির বয়স হিসাব এবং ৩০০x৩০০ ছবি রিসাইজার ব্যবহার করুন এখানে:\n• জমির হিসাব: https://ranatoolbox.com/tools/bangladesh-land-unit-converter\n• ৩০০x৩০০ ছবি রিসাইজার: https://ranatoolbox.com/tools/bd-job-photo-resizer\n• লোন EMI ক্যালকুলেটর: https://ranatoolbox.com/tools/emi-loan-calculator'
+    };
+  }
+
+  if (/(phishing|spoof|spam|eml|dkim|dmarc|spf|ফিশিং|স্পুফিং)/.test(cmd)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Analyze suspicious emails, raw headers (SPF/DKIM/DMARC), and phishing links 100% locally in your browser:\nhttps://ranatoolbox.com/tools/phishing-email-detector'
+          : 'সন্দেহজনক ইমেইল, হেডার (SPF/DKIM/DMARC) ও জাল লিংক অফলাইনে পরীক্ষা করুন এখানে:\nhttps://ranatoolbox.com/tools/phishing-email-detector'
     };
   }
 
