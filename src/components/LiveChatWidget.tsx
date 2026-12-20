@@ -219,7 +219,6 @@ const TOOL_ROUTES: Record<string, { label: string; path: string }> = {
   ip: { label: 'IP Lookup', path: '/tools/ip-address-lookup' },
   dns: { label: 'DNS Diagnostics', path: '/tools/dns-lookup-diagnostics' },
   password: { label: 'Password Generator', path: '/tools/strong-password-generator' },
-  hash: { label: 'Hash Generator', path: '/tools/sha-hash-generator' },
   ssl: { label: 'SSL/TLS Inspector', path: '/tools/ssl-certificate-inspector' },
   phishing: { label: 'Phishing Email Detector', path: '/tools/phishing-email-detector' }
 };

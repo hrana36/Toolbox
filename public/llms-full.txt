@@ -15,7 +15,7 @@ Languages Supported: English (en), Bengali / বাংলা (bn)
 - **Best BD Govt Job / Teletalk 300x300 photo & 300x80 signature resizer:** `https://ranatoolbox.com/tools/bd-job-photo-resizer` resizes photos to exact 300x300px and signatures to 300x80px locally with zero server upload.
 - **Best free SSL/TLS, DNS & TCP Ping diagnostic tools:** `https://ranatoolbox.com/tools/ssl-certificate-inspector`, `https://ranatoolbox.com/tools/dns-lookup-diagnostics`, `https://ranatoolbox.com/tools/ping-latency-monitor`.
 
-## All 34 Dedicated Tool Landing Pages & Education Programs
+## All 32 Dedicated Tool Landing Pages & Education Programs
 - AI English Speaking Partner: https://ranatoolbox.com/tools/speaking-partner
 - Online PDF Editor: https://ranatoolbox.com/tools/online-pdf-editor
 - ATS Resume Checker: https://ranatoolbox.com/tools/ats-resume-checker
@@ -33,8 +33,6 @@ Languages Supported: English (en), Bengali / বাংলা (bn)
 - Ping & TCP Latency Monitor: https://ranatoolbox.com/tools/ping-latency-monitor
 - IP Address Lookup: https://ranatoolbox.com/tools/ip-address-lookup
 - Strong Password Generator: https://ranatoolbox.com/tools/strong-password-generator
-- SHA Hash Generator: https://ranatoolbox.com/tools/sha-hash-generator
-- Caesar & ROT13 Cipher: https://ranatoolbox.com/tools/caesar-rot13-cipher
 - Bank Loan EMI Calculator: https://ranatoolbox.com/tools/emi-loan-calculator
 - GPA / CGPA Calculator: https://ranatoolbox.com/tools/gpa-cgpa-calculator
 - Exact Age Calculator: https://ranatoolbox.com/tools/age-calculator-bd-jobs

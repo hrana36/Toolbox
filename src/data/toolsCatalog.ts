@@ -579,54 +579,6 @@ export const TOOL_CATALOG: ToolCatalogItem[] = [
     ]
   },
   {
-    id: 'hash',
-    slug: 'sha-hash-generator',
-    tab: 'security',
-    sub: 'hash',
-    labelEn: 'Hash Generator',
-    labelBn: 'SHA হ্যাশ জেনারেটর',
-    href: '/tools/sha-hash-generator',
-    seoTitleEn: 'Free SHA-1, SHA-256 & SHA-512 Hash Generator Offline',
-    seoTitleBn: 'ফ্রি SHA-256 ও SHA-512 হ্যাশ জেনারেটর',
-    seoDescEn: 'Compute SHA-1, SHA-256, and SHA-512 cryptographic digests locally in browser using Web Crypto.',
-    seoDescBn: 'ব্রাউজারেই অফলাইনে SHA-1, SHA-256 ও SHA-512 হ্যাশ তৈরি করুন।',
-    keywords: ['sha256 hash generator online offline', 'sha512 checksum generator', 'হ্যাশ জেনারেটর'],
-    stepsEn: ['Enter text to hash.', 'Select SHA-256 / SHA-512 algorithm.', 'Generate and copy the hex digest.'],
-    stepsBn: ['টেক্সট লিখুন।', 'SHA অ্যালগরিদম বেছে নিন।', 'হ্যাশ তৈরি করে কপি করুন।'],
-    faqs: [
-      {
-        qEn: 'Which hash algorithms are supported?',
-        aEn: 'SHA-1, SHA-256, and SHA-512 via native browser Web Crypto.',
-        qBn: 'কোন কোন হ্যাশ অ্যালগরিদম সমর্থিত?',
-        aBn: 'SHA-1, SHA-256 এবং SHA-512 সরাসরি ব্রাউজারে সমর্থিত।'
-      }
-    ]
-  },
-  {
-    id: 'cipher',
-    slug: 'caesar-rot13-cipher',
-    tab: 'security',
-    sub: 'cipher',
-    labelEn: 'Text Cipher',
-    labelBn: 'টেক্সট সাইফার',
-    href: '/tools/caesar-rot13-cipher',
-    seoTitleEn: 'Free ROT13 & Caesar Cipher Encoder / Decoder',
-    seoTitleBn: 'ফ্রি ROT13 ও সিজার সাইফার কনভার্টার',
-    seoDescEn: 'Encrypt and decrypt text using ROT13 or custom Caesar shift ciphers offline in browser.',
-    seoDescBn: 'অফলাইনে ROT13 ও সিজার সাইফার দিয়ে টেক্সট এনক্রিপ্ট ও ডিক্রিপ্ট করুন।',
-    keywords: ['rot13 caesar cipher tool', 'caesar cipher decoder online'],
-    stepsEn: ['Enter plaintext or ciphertext.', 'Set shift value.', 'Encrypt or decrypt instantly.'],
-    stepsBn: ['টেক্সট লিখুন।', 'শিফট মান দিন।', 'এনক্রিপ্ট বা ডিক্রিপ্ট করুন।'],
-    faqs: [
-      {
-        qEn: 'Is ROT13 reversible?',
-        aEn: 'Yes, applying ROT13 twice restores the original text.',
-        qBn: 'ROT13 কি পুনরায় আসল লেখায় ফিরিয়ে আনা যায়?',
-        aBn: 'হ্যাঁ, একই অ্যালগরিদম পুনরায় চালালে মূল লেখা ফিরে আসে।'
-      }
-    ]
-  },
-  {
     id: 'emi',
     slug: 'emi-loan-calculator',
     tab: 'math',

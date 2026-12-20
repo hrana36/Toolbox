@@ -150,19 +150,13 @@ function ToolboxContent({
   const [qrCodeUrl, setQrCodeUrl] = useState('');
 
   // Security & Cryptography States
-  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping' | 'phishing'>(
+  const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'ssl' | 'ping' | 'phishing'>(
     (initialTab === 'security' && initialSub ? initialSub : 'phishing') as any
   );
   const [pwdLength, setPwdLength] = useState(16);
   const [pwdNumbers, setPwdNumbers] = useState(true);
   const [pwdSymbols, setPwdSymbols] = useState(true);
   const [pwdResult, setPwdResult] = useState('');
-  const [hashInput, setHashInput] = useState('');
-  const [hashAlgo, setHashAlgo] = useState<'SHA-256' | 'SHA-1' | 'SHA-512'>('SHA-256');
-  const [hashResult, setHashResult] = useState('');
-  const [cipherInput, setCipherInput] = useState('');
-  const [cipherShift, setCipherShift] = useState(3);
-  const [cipherResult, setCipherResult] = useState('');
   const [sslDomain, setSslDomain] = useState('');
   const [sslDetails, setSslDetails] = useState<any>(null);
   const [sslError, setSslError] = useState('');
@@ -248,7 +242,7 @@ function ToolboxContent({
           if (['ats_checker', 'editor', 'word_to_pdf', 'jpg_to_pdf', 'merge', 'split', 'organize'].includes(sub)) setPdfSubTab(sub as any);
           break;
         case 'security':
-          if (['ip', 'dns', 'pwd', 'hash', 'cipher', 'ssl', 'ping', 'phishing'].includes(sub)) setSecuritySubTab(sub as any);
+          if (['ip', 'dns', 'pwd', 'ssl', 'ping', 'phishing'].includes(sub)) setSecuritySubTab(sub as any);
           break;
       }
     }
@@ -1523,42 +1517,6 @@ function ToolboxContent({
     setPwdResult(result);
   };
 
-  const handleGenerateHash = async () => {
-    if (!hashInput) return;
-    try {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(hashInput);
-      const hashBuffer = await crypto.subtle.digest(hashAlgo, data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      setHashResult(hashHex);
-    } catch (e: any) {
-      setHashResult(e.message || 'Error hashing input');
-    }
-  };
-
-  const handleCipherAction = (mode: 'encrypt' | 'decrypt', cipherType: 'rot13' | 'caesar') => {
-    let shift = cipherShift;
-    if (cipherType === 'rot13') shift = 13;
-    if (mode === 'decrypt') shift = 26 - shift;
-    
-    let result = '';
-    for (let i = 0; i < cipherInput.length; i++) {
-      const char = cipherInput[i];
-      if (char.match(/[a-z]/i)) {
-        const code = cipherInput.charCodeAt(i);
-        if (code >= 65 && code <= 90) {
-          result += String.fromCharCode(((code - 65 + shift) % 26) + 65);
-        } else if (code >= 97 && code <= 122) {
-          result += String.fromCharCode(((code - 97 + shift) % 26) + 97);
-        }
-      } else {
-        result += char;
-      }
-    }
-    setCipherResult(result);
-  };
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
 
@@ -1624,8 +1582,6 @@ function ToolboxContent({
               setDnsInput('');
               setDnsDetails(null);
               setPwdResult('');
-              setHashResult('');
-              setCipherResult('');
             }}
             className={`px-2 py-2 border-b-2 text-center transition-all ${
               activeTab === 'security'
@@ -3611,22 +3567,10 @@ function ToolboxContent({
                   {t('security.sub_pwd')}
                 </button>
                 <button
-                  onClick={() => { setSecuritySubTab('hash'); setHashResult(''); }}
-                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'hash' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
-                >
-                  {t('security.sub_hash')}
-                </button>
-                <button
                   onClick={() => { setSecuritySubTab('ssl'); setSslDomain(''); setSslDetails(null); setSslError(''); setSslPemInput(''); }}
                   className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ssl' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('security.sub_ssl')}
-                </button>
-                <button
-                  onClick={() => { setSecuritySubTab('cipher'); setCipherResult(''); }}
-                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'cipher' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
-                >
-                  {lang === 'en' ? 'Caesar / ROT13' : 'সিজার / ROT13'}
                 </button>
               </div>
 
@@ -3781,118 +3725,6 @@ function ToolboxContent({
                         className="text-slate-500 hover:text-cyan-400 text-xs ml-4 shrink-0"
                       >
                         {copiedKey === 'pwd' ? 'COPIED ✓' : 'COPY 📋'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Hash Generator */}
-              {securitySubTab === 'hash' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col space-y-1.5">
-                    <label className="text-xs font-mono text-slate-400">HASH INPUT DATA</label>
-                    <textarea
-                      value={hashInput}
-                      onChange={(e) => setHashInput(e.target.value)}
-                      placeholder="Type text to hash..."
-                      className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 min-h-[100px] font-mono"
-                    />
-                  </div>
-                  <div className="flex gap-4 items-center">
-                    <select
-                      value={hashAlgo}
-                      onChange={(e) => setHashAlgo(e.target.value as any)}
-                      className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-400/50"
-                    >
-                      <option value="SHA-256">SHA-256</option>
-                      <option value="SHA-1">SHA-1</option>
-                      <option value="SHA-512">SHA-512</option>
-                    </select>
-                    <button
-                      onClick={handleGenerateHash}
-                      className="bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/50 text-cyan-400 text-xs font-mono px-5 py-2.5 rounded transition-all flex-1"
-                    >
-                      {t('security.btn_gen_hash')}
-                    </button>
-                  </div>
-                  {hashResult && (
-                    <div className="mt-4 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs break-all flex justify-between items-start gap-4">
-                      <div>
-                        <div className="text-slate-500 mb-1">// {hashAlgo} HASH CHECKSUM</div>
-                        <div className="text-cyan-400 font-bold select-all">{hashResult}</div>
-                      </div>
-                      <button
-                        onClick={() => copyWithFeedback(hashResult, 'hash')}
-                        className="text-slate-500 hover:text-cyan-400 text-xs shrink-0 mt-1"
-                      >
-                        {copiedKey === 'hash' ? 'COPIED ✓' : 'COPY 📋'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {securitySubTab === 'cipher' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col space-y-1.5">
-                    <label className="text-xs font-mono text-slate-400">
-                      {lang === 'en' ? 'INPUT TEXT FOR CIPHER' : 'সাইফারের জন্য টেক্সট'}
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={cipherInput}
-                      onChange={(e) => setCipherInput(e.target.value)}
-                      placeholder={lang === 'en' ? 'Enter plaintext or ciphertext...' : 'টেক্সট লিখুন...'}
-                      className="w-full bg-slate-950 border border-slate-800 rounded p-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 font-mono"
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                      <span>{lang === 'en' ? 'Caesar Shift:' : 'শিফট:'}</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={25}
-                        value={cipherShift}
-                        onChange={(e) => setCipherShift(Math.max(1, Math.min(25, Number(e.target.value) || 3)))}
-                        className="w-16 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs text-cyan-300 font-mono"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => handleCipherAction('encrypt', 'caesar')}
-                      className="bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-cyan-300 font-mono text-xs px-3 py-1.5 rounded transition-all"
-                    >
-                      Caesar Encrypt
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCipherAction('decrypt', 'caesar')}
-                      className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-mono text-xs px-3 py-1.5 rounded transition-all"
-                    >
-                      Caesar Decrypt
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCipherAction('encrypt', 'rot13')}
-                      className="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-mono text-xs px-3 py-1.5 rounded transition-all"
-                    >
-                      ROT13 Toggle
-                    </button>
-                  </div>
-                  {cipherResult && (
-                    <div className="mt-3 p-4 bg-slate-950 border border-slate-850 rounded font-mono text-xs break-all flex justify-between items-start gap-4">
-                      <div>
-                        <div className="text-slate-500 mb-1">// CIPHER OUTPUT</div>
-                        <div className="text-cyan-400 select-all">{cipherResult}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => copyWithFeedback(cipherResult, 'cipher')}
-                        className="text-slate-500 hover:text-cyan-400 text-xs shrink-0 mt-1"
-                      >
-                        {copiedKey === 'cipher' ? 'COPIED ✓' : 'COPY 📋'}
                       </button>
                     </div>
                   )}
