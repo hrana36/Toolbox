@@ -104,6 +104,19 @@ const CUE_CARDS: Array<{
   }
 ];
 
+type NeuralVoiceId =
+  | 'en-US-AriaNeural'
+  | 'en-US-GuyNeural'
+  | 'en-GB-SoniaNeural'
+  | 'en-US-AndrewMultilingualNeural';
+
+const NEURAL_VOICES: Array<{ id: NeuralVoiceId; label: string }> = [
+  { id: 'en-US-AriaNeural', label: 'Aria (Warm US Female)' },
+  { id: 'en-US-GuyNeural', label: 'Guy (Friendly US Male)' },
+  { id: 'en-GB-SoniaNeural', label: 'Sonia (Clear UK Female)' },
+  { id: 'en-US-AndrewMultilingualNeural', label: 'Andrew (Smooth US Male)' }
+];
+
 export default function SpeakingPartner() {
   const { lang } = useTranslation();
   const [scenario, setScenario] = useState<ScenarioId>('daily');
@@ -112,6 +125,7 @@ export default function SpeakingPartner() {
   const [micEngine, setMicEngine] = useState<MicEngine>('browser');
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [speechRate, setSpeechRate] = useState<0.85 | 1>(1);
+  const [neuralVoice, setNeuralVoice] = useState<NeuralVoiceId>('en-US-AriaNeural');
 
   const [messages, setMessages] = useState<TurnMessage[]>([
     {
@@ -136,6 +150,8 @@ export default function SpeakingPartner() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaChunksRef = useRef<Blob[]>([]);
   const feedEndRef = useRef<HTMLDivElement | null>(null);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlCacheRef = useRef<Map<string, string>>(new Map());
 
   useEffect(() => {
     const w = window as unknown as {
@@ -168,6 +184,7 @@ export default function SpeakingPartner() {
   }, [messages, sessionSummary]);
 
   useEffect(() => {
+    const cacheMap = audioUrlCacheRef.current;
     return () => {
       try {
         recognitionRef.current?.stop();
@@ -177,10 +194,18 @@ export default function SpeakingPartner() {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
+      if (activeAudioRef.current) {
+        activeAudioRef.current.pause();
+        activeAudioRef.current = null;
+      }
+      for (const objUrl of Array.from(cacheMap.values())) {
+        URL.revokeObjectURL(objUrl);
+      }
+      cacheMap.clear();
     };
   }, []);
 
-  const speakText = (text: string) => {
+  const speakWithBrowserFallback = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text.trim()) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -192,6 +217,45 @@ export default function SpeakingPartner() {
       voices.find((v) => v.lang.startsWith('en'));
     if (preferredVoice) utterance.voice = preferredVoice;
     window.speechSynthesis.speak(utterance);
+  };
+
+  const speakText = async (text: string) => {
+    const clean = text.trim();
+    if (typeof window === 'undefined' || !clean) return;
+
+    if (activeAudioRef.current) {
+      activeAudioRef.current.pause();
+      activeAudioRef.current = null;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    const cacheKey = `${neuralVoice}|${speechRate}|${clean}`;
+    try {
+      let audioUrl = audioUrlCacheRef.current.get(cacheKey);
+      if (!audioUrl) {
+        const res = await fetch('/api/speaking-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, voice: neuralVoice, rate: speechRate })
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('audio')) {
+          speakWithBrowserFallback(clean);
+          return;
+        }
+        const blob = await res.blob();
+        audioUrl = URL.createObjectURL(blob);
+        audioUrlCacheRef.current.set(cacheKey, audioUrl);
+      }
+
+      const audio = new Audio(audioUrl);
+      activeAudioRef.current = audio;
+      await audio.play();
+    } catch {
+      speakWithBrowserFallback(clean);
+    }
   };
 
   const resetSession = (nextScenario: ScenarioId) => {
@@ -207,7 +271,7 @@ export default function SpeakingPartner() {
         encouragement: 'Safe Space · Zero Judgment'
       }
     ]);
-    if (autoSpeak) speakText(meta.starterEn);
+    if (autoSpeak) void speakText(meta.starterEn);
   };
 
   const sendTurn = async (textOverride?: string) => {
@@ -252,7 +316,7 @@ export default function SpeakingPartner() {
         encouragement: data.encouragement || null
       };
       setMessages((prev) => [...prev, aiMsg]);
-      if (autoSpeak) speakText(aiMsg.text);
+      if (autoSpeak) void speakText(aiMsg.text);
     } catch {
       setStatusNote(
         lang === 'en'
@@ -675,6 +739,22 @@ export default function SpeakingPartner() {
             >
               {speechRate === 0.85 ? '🐢 0.85× Slow' : '⚡ 1.0× Normal'}
             </button>
+          </div>
+          <div>
+            <label className="block text-[10px] font-mono text-slate-400 uppercase mb-1">
+              {lang === 'en' ? 'Human Neural Voice' : 'ন্যাচারাল ভয়েস'}
+            </label>
+            <select
+              value={neuralVoice}
+              onChange={(e) => setNeuralVoice(e.target.value as NeuralVoiceId)}
+              className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-cyan-400/50"
+            >
+              {NEURAL_VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>

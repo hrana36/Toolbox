@@ -79,6 +79,14 @@ async function callProvider(
       model: process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct'
     });
   }
+  if (process.env.DEEPSEEK_API_KEY) {
+    candidates.push({
+      name: 'deepseek',
+      url: 'https://api.deepseek.com/v1/chat/completions',
+      key: process.env.DEEPSEEK_API_KEY,
+      model: process.env.DEEPSEEK_MODEL || 'deepseek-chat'
+    });
+  }
   if (process.env.OPENROUTER_API_KEY) {
     candidates.push({
       name: 'openrouter',
