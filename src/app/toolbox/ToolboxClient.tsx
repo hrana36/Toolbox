@@ -151,7 +151,7 @@ function ToolboxContent({
 
   // Security & Cryptography States
   const [securitySubTab, setSecuritySubTab] = useState<'ip' | 'dns' | 'pwd' | 'hash' | 'cipher' | 'ssl' | 'ping' | 'phishing'>(
-    (initialTab === 'security' && initialSub ? initialSub : 'ping') as any
+    (initialTab === 'security' && initialSub ? initialSub : 'phishing') as any
   );
   const [pwdLength, setPwdLength] = useState(16);
   const [pwdNumbers, setPwdNumbers] = useState(true);
@@ -1618,7 +1618,7 @@ function ToolboxContent({
           <button
             onClick={() => {
               setActiveTab('security');
-              setSecuritySubTab('ping');
+              setSecuritySubTab('phishing');
               setIpInput('');
               setIpDetails(null);
               setDnsInput('');
@@ -3581,6 +3581,12 @@ function ToolboxContent({
               {/* Security Subtabs */}
               <div className="flex space-x-2 border-b border-slate-900 pb-2 overflow-x-auto scrollbar-none whitespace-nowrap">
                 <button
+                  onClick={() => setSecuritySubTab('phishing')}
+                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'phishing' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'border-emerald-500/30 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-400/60'}`}
+                >
+                  🛡 {t('security.sub_phishing')}
+                </button>
+                <button
                   onClick={() => setSecuritySubTab('ping')}
                   className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ping' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
@@ -3615,12 +3621,6 @@ function ToolboxContent({
                   className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'ssl' ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
                   {t('security.sub_ssl')}
-                </button>
-                <button
-                  onClick={() => setSecuritySubTab('phishing')}
-                  className={`px-3 py-1 text-xs font-mono border ${securitySubTab === 'phishing' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'border-emerald-500/30 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-400/60'}`}
-                >
-                  🛡 {t('security.sub_phishing')}
                 </button>
                 <button
                   onClick={() => { setSecuritySubTab('cipher'); setCipherResult(''); }}
