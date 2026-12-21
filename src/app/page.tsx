@@ -4,10 +4,14 @@ import HomeClient from './HomeClient';
 const BASE_URL = 'https://ranatoolbox.com';
 
 export const metadata: Metadata = {
-  title: 'Rana - Systems Operations, Cloud Security & Free Online Toolbox | রানা পোর্টফোলিও',
+  title: 'Rana Toolbox — Free Online PDF Editor, AI Speaking Partner & Cyber Utilities',
   description:
-    'Portfolio of Habibur Rahaman Rana (AZ-104, Meta Front-End, Microsoft Cybersecurity): Gildan IT Operations Center, cloud security labs, and 33+ free tools including AI English Speaking Partner, Online PDF Editor, ATS Resume Checker & Bangladesh utilities in English and বাংলা.',
+    'Rana Toolbox (ranatoolbox.com) by Habibur Rahaman Rana (AZ-104, Meta Front-End, Microsoft Cybersecurity): 33+ free, zero-upload browser tools including AI English Speaking Partner, Online PDF Editor, Phishing Email Detector, ATS Resume Checker & Bangladesh utilities.',
   keywords: [
+    'Rana Toolbox',
+    'ranatoolbox',
+    'Rana Toolbox Bangladesh',
+    'রানা টুলবক্স',
     'Habibur Rahaman Rana',
     'Rana portfolio',
     'Systems Operations Specialist',
@@ -29,7 +33,7 @@ export const metadata: Metadata = {
     }
   },
   openGraph: {
-    title: 'Rana - Systems Operations, Cloud Security & Free Online Toolbox',
+    title: 'Rana Toolbox — Free Online PDF Editor, AI Speaking Partner & Cyber Utilities',
     description:
       'Systems security engineering portfolio, interactive SecOps console, Microsoft credentials, and 30+ private offline utilities in English & বাংলা.',
     url: BASE_URL,
@@ -54,7 +58,7 @@ export default function Page() {
         '@type': 'ProfilePage',
         '@id': `${BASE_URL}/#home`,
         url: BASE_URL,
-        name: 'Rana | Systems & Security Operations Center (English & বাংলা)',
+        name: 'Rana Toolbox — Systems & Security Operations Center (English & বাংলা)',
         inLanguage: ['en', 'bn'],
         mainEntity: { '@id': `${BASE_URL}/#person` },
         speakable: {

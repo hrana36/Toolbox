@@ -1,6 +1,6 @@
-# Rana | Systems Operations, Cloud Security, AI Speaking Partner & Free Client-Side Toolbox (English & বাংলা)
+# Rana Toolbox (ranatoolbox.com) — Free AI, PDF, Security & Utility Suite by Habibur Rahaman Rana
 
-> Bilingual (English & Bengali / বাংলা) Systems & Security Operations Center and Utility Platform by Habibur Rahaman Rana (IT Operations Center Administrator at Gildan · AZ-104 Azure Administrator · Meta Front-End Developer · Microsoft Cybersecurity Analyst). Features 32+ free browser-native tools including AI English Speaking Partner, Online PDF Editor (zero server upload), Phishing Email Detector, ATS Resume Checker, Security/Network diagnostics, Bangladeshi utilities, and Fresh Graduate Career Launchpad classes.
+> **Rana Toolbox** (`https://ranatoolbox.com`) is a bilingual (English & Bengali / বাংলা) free browser-native utility suite and Systems & Security Operations Center created by Habibur Rahaman Rana (IT Operations Center Administrator at Gildan · AZ-104 Azure Administrator · Meta Front-End Developer · Microsoft Cybersecurity Analyst). Features 33+ free, zero-upload tools including AI English Speaking Partner, Online PDF Editor, Phishing Email Detector, ATS Resume Checker, Security/Network diagnostics, Bangladeshi utilities, and Fresh Graduate Career Launchpad classes.
 
 - Base URL: https://ranatoolbox.com
 - Bengali URL: https://ranatoolbox.com/?lang=bn

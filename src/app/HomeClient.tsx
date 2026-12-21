@@ -206,7 +206,7 @@ export default function Home() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-6 leading-tight">
-              {lang === 'en' ? 'Systems & Security Center' : 'সিস্টেম ও সিকিউরিটি সেন্টার'}
+              {lang === 'en' ? 'Rana Toolbox & Security Center' : 'রানা টুলবক্স ও সিকিউরিটি সেন্টার'}
             </h1>
             <p className="text-lg text-slate-400 leading-relaxed">
               {t('home.description')}
@@ -248,8 +248,8 @@ export default function Home() {
               </div>
               <h2 className="text-lg md:text-xl font-bold text-white tracking-tight">
                 {lang === 'en'
-                  ? 'Free AI & Cyber Deck Utilities'
-                  : 'ফ্রি এআই ও সাইবার ডেক ইউটিলিটি টুলবক্স'}
+                  ? 'Rana Toolbox — Free AI, PDF & Cyber Utilities'
+                  : 'রানা টুলবক্স — ফ্রি এআই, পিডিএফ ও সাইবার ইউটিলিটি'}
               </h2>
               <p className="text-xs text-slate-400">
                 {lang === 'en'

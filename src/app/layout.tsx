@@ -13,12 +13,23 @@ const BASE_URL = 'https://ranatoolbox.com';
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'Rana | Systems Operations, Cloud Security & Free Online Toolbox (EN / বাংলা)',
-    template: '%s | Rana'
+    default: 'Rana Toolbox — Free Online PDF Editor, AI Speaking Partner & Cyber Utilities',
+    template: '%s | Rana Toolbox'
   },
   description:
-    'Bilingual (English & বাংলা) Systems Operations, Cloud Security & AI hub by Habibur Rahaman Rana (AZ-104) with 33+ free tools: AI English Speaking Partner, Online PDF Editor, ATS Resume Checker, Security/Network diagnostics & Fresh Graduate crash courses.',
+    'Rana Toolbox (ranatoolbox.com) by Habibur Rahaman Rana (AZ-104) — 33+ free, zero-upload browser tools: AI English Speaking Partner, Online PDF Editor, Phishing Email Detector, ATS Resume Checker, Bangladesh utilities & Fresh Graduate crash courses.',
+  icons: {
+    icon: [
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' }
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }]
+  },
   keywords: [
+    'Rana Toolbox',
+    'ranatoolbox',
+    'Rana Toolbox Bangladesh',
     'Habibur Rahaman Rana',
     'Systems Operations Specialist',
     'Cloud Security Engineer',
@@ -77,8 +88,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     alternateLocale: ['bn_BD'],
     url: BASE_URL,
-    siteName: 'Rana | Systems & Security Center & Toolbox',
-    title: 'Rana | Systems Operations, Cloud Security & Free Online Toolbox',
+    siteName: 'Rana Toolbox',
+    title: 'Rana Toolbox — Free Online PDF Editor, AI Speaking Partner & Cyber Utilities',
     description:
       'Enterprise systems security labs, Azure/M365 engineering guides, and 30+ zero-upload client-side tools in English & বাংলা.',
     images: [
@@ -112,14 +123,35 @@ export default function RootLayout({
         '@type': 'WebSite',
         '@id': `${BASE_URL}/#website`,
         url: BASE_URL,
-        name: 'Rana | Systems & Security Center & Free Toolbox',
-        alternateName: ['রানা | সিস্টেম ও সিকিউরিটি সেন্টার', 'Cyber Deck Toolbox'],
+        name: 'Rana Toolbox',
+        alternateName: ['ranatoolbox.com', 'Rana Toolbox Bangladesh', 'রানা টুলবক্স', 'Rana Systems & Security Center'],
         description:
-          'Bilingual English and Bengali IT operations center, cybersecurity lab library, and 100% client-side PDF, ATS Resume, Security, and Bangladesh utility toolbox.',
+          'Rana Toolbox is a bilingual (English & Bengali) free browser-native utility suite, AI English Speaking Partner, Online PDF Editor, and Cloud Security Operations Center by Habibur Rahaman Rana.',
         inLanguage: ['en', 'bn'],
         publisher: {
-          '@id': `${BASE_URL}/#person`
+          '@id': `${BASE_URL}/#organization`
         }
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${BASE_URL}/#organization`,
+        name: 'Rana Toolbox',
+        alternateName: ['ranatoolbox.com', 'রানা টুলবক্স'],
+        url: BASE_URL,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${BASE_URL}/icon-192.png`,
+          width: 192,
+          height: 192
+        },
+        founder: {
+          '@id': `${BASE_URL}/#person`
+        },
+        sameAs: [
+          'https://github.com/hrana36',
+          'https://github.com/hrana36/Toolbox',
+          'https://www.linkedin.com/in/hrana36/'
+        ]
       },
       {
         '@type': 'Person',
