@@ -46,7 +46,7 @@ export default function Header() {
               >
                 {link.label}
                 {link.showHot && (
-                  <img src="/hot.png" alt="hot" className="w-4 h-4 object-contain" />
+                  <img src="/hot.png" alt="hot" width={16} height={16} className="w-4 h-4 object-contain" />
                 )}
               </Link>
             );

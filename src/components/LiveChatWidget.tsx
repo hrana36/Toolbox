@@ -625,6 +625,7 @@ export default function LiveChatWidget() {
   const [activeTokenPct, setActiveTokenPct] = useState<number | null>(null);
   const [gifPlayCount, setGifPlayCount] = useState<number>(0);
   const [avatarPlayCount, setAvatarPlayCount] = useState<number>(0);
+  const [showLauncherGif, setShowLauncherGif] = useState<boolean>(false);
   const [chipMode, setChipMode] = useState<ChipMode>('default');
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -640,6 +641,11 @@ export default function LiveChatWidget() {
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const chipBarRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowLauncherGif(true), 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     setGifPlayCount((c) => c + 1);
@@ -1103,11 +1109,22 @@ export default function LiveChatWidget() {
           aria-label="Open Tomla"
           className="ml-auto block bg-transparent border-0 p-0 hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-xl"
         >
-          <img
-            src={`/live-agent-btn.gif?p=${gifPlayCount}`}
-            alt={lang === 'en' ? 'Tomla' : 'টমলা'}
-            className="w-[168px] h-auto object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
-          />
+          {showLauncherGif ? (
+            <img
+              src={`/live-agent-btn.gif?p=${gifPlayCount}`}
+              alt={lang === 'en' ? 'Tomla' : 'টমলা'}
+              width={168}
+              height={112}
+              loading="lazy"
+              decoding="async"
+              className="w-[168px] h-[112px] object-contain block drop-shadow-[0_0_14px_rgba(34,211,238,0.35)]"
+            />
+          ) : (
+            <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 border border-cyan-400/50 text-cyan-300 font-mono text-xs font-bold shadow-[0_0_14px_rgba(34,211,238,0.35)]">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{lang === 'en' ? 'Ask Tomla AI' : 'টমলা AI'}</span>
+            </span>
+          )}
         </button>
       )}
     </div>
