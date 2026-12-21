@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Rana | Systems & Security Center & Free Toolbox',
+    name: 'Rana Toolbox',
     short_name: 'Rana Toolbox',
     description:
       'Bilingual (English & বাংলা) Systems Operations & Cloud Security hub with 30+ zero-upload browser utilities for PDF, ATS Resume, SSL/DNS, Developer, and Bangladesh essentials.',
@@ -13,14 +13,19 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['utilities', 'productivity', 'security', 'developer'],
     icons: [
       {
-        src: '/az-104.png',
-        sizes: '340x340',
+        src: '/favicon-48x48.png',
+        sizes: '48x48',
         type: 'image/png'
       },
       {
-        src: '/md-102.png',
-        sizes: '512x512',
+        src: '/icon-192.png',
+        sizes: '192x192',
         type: 'image/png'
+      },
+      {
+        src: '/icon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml'
       }
     ]
   };

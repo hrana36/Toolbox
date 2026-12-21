@@ -20,10 +20,12 @@ export const metadata: Metadata = {
     'Rana Toolbox (ranatoolbox.com) by Habibur Rahaman Rana (AZ-104) — 33+ free, zero-upload browser tools: AI English Speaking Partner, Online PDF Editor, Phishing Email Detector, ATS Resume Checker, Bangladesh utilities & Fresh Graduate crash courses.',
   icons: {
     icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
       { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icon.svg', type: 'image/svg+xml' }
     ],
+    shortcut: ['/favicon.ico'],
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }]
   },
   keywords: [

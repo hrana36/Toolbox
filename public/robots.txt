@@ -12,6 +12,11 @@ Allow: /
 Disallow: /_next/
 Disallow: /api/
 
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
 User-agent: Bingbot
 Allow: /
 Disallow: /_next/
