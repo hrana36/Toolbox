@@ -20,8 +20,7 @@ function getAllSiteUrls(): string[] {
     `${BASE_URL}/portfolio`,
     `${BASE_URL}/contact`,
     `${BASE_URL}/privacy-policy`,
-    `${BASE_URL}/terms`,
-    `${BASE_URL}/terms-of-service`
+    `${BASE_URL}/terms`
   ];
   const toolUrls = TOOL_CATALOG.map((t) => `${BASE_URL}/tools/${t.slug}`);
   const blogUrls = blogPosts.map((p) => `${BASE_URL}/blog/${p.slug}`);
