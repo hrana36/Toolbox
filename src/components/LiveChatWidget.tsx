@@ -643,9 +643,14 @@ export default function LiveChatWidget() {
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowLauncherGif(true), 1200);
-    return () => clearTimeout(timer);
-  }, []);
+    if (showLauncherGif) return;
+    const activate = () => setShowLauncherGif(true);
+    const events = ['pointerdown', 'mousemove', 'scroll', 'keydown', 'touchstart'] as const;
+    events.forEach((ev) => window.addEventListener(ev, activate, { once: true, passive: true }));
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, activate));
+    };
+  }, [showLauncherGif]);
 
   useEffect(() => {
     setGifPlayCount((c) => c + 1);

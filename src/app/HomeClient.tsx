@@ -275,7 +275,7 @@ export default function Home() {
                   key={tool.id}
                   href={tool.href}
                   onClick={() => recordToolClick(tool.id)}
-                  className={`group relative flex flex-col justify-between min-h-[150px] rounded-xl p-4 border transition-all duration-200 hover:-translate-y-0.5 ${
+                  className={`group relative flex flex-col justify-between min-h-[168px] rounded-xl p-4 border transition-all duration-200 hover:-translate-y-0.5 ${
                     isFeatured
                       ? 'bg-gradient-to-br from-emerald-950/35 via-slate-900/90 to-slate-950 border-emerald-500/40 hover:border-emerald-400 hover:shadow-[0_0_22px_rgba(16,185,129,0.18)]'
                       : 'bg-slate-950/80 border-slate-800/90 hover:border-cyan-400/60 hover:bg-slate-900/80 hover:shadow-[0_0_20px_rgba(34,211,238,0.12)]'
@@ -313,7 +313,7 @@ export default function Home() {
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 min-h-[2.45rem]">
                       {lang === 'en' ? tool.seoDescEn : tool.seoDescBn}
                     </p>
                   </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect } from 'react';
+import enTranslations from './en.json';
 
 // Define the shape of our translation object
 type Translation = {
@@ -17,7 +18,7 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   const [lang, setLang] = useState<'en' | 'bn'>('en');
-  const [translations, setTranslations] = useState<Translation>({});
+  const [translations, setTranslations] = useState<Translation>(enTranslations);
 
   // Load language from URL query param (?lang=bn/en) or localStorage on client side
   useEffect(() => {
@@ -36,19 +37,19 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Load translations when language changes
   useEffect(() => {
+    if (lang === 'en') {
+      setTranslations(enTranslations);
+      return;
+    }
+
     const loadTranslation = async () => {
       try {
         const localeMod = await import(`./${lang}.json`);
         setTranslations(localeMod.default);
       } catch (error) {
         console.error(`Failed to load translation for language: ${lang}`, error);
-        // Fallback to English if Bengali fails and vice versa
-        if (lang === 'bn') {
-          import('./en.json').then((localeMod) => {
-            setTranslations(localeMod.default);
-            setLang('en');
-          });
-        }
+        setTranslations(enTranslations);
+        setLang('en');
       }
     };
 
