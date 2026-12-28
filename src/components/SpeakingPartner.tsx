@@ -205,10 +205,6 @@ export default function SpeakingPartner() {
   const [speechRate, setSpeechRate] = useState<0.85 | 1>(1);
   const [neuralVoice, setNeuralVoice] = useState<NeuralVoiceId>('en-US-AriaNeural');
   const [previewingVoice, setPreviewingVoice] = useState(false);
-  const [inCall, setInCall] = useState(false);
-  const [callMuted, setCallMuted] = useState(false);
-  const [callSeconds, setCallSeconds] = useState(0);
-  const [isAiSpeaking, setIsAiSpeaking] = useState(false);
 
   const [messages, setMessages] = useState<TurnMessage[]>([
     {
@@ -236,13 +232,6 @@ export default function SpeakingPartner() {
   const feedEndRef = useRef<HTMLDivElement | null>(null);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlCacheRef = useRef<Map<string, string>>(new Map());
-  const callActiveRef = useRef(false);
-  const callMutedRef = useRef(false);
-  const messagesRef = useRef<TurnMessage[]>(messages);
-
-  useEffect(() => {
-    messagesRef.current = messages;
-  }, [messages]);
 
   useEffect(() => {
     const w = window as unknown as {
@@ -277,9 +266,6 @@ export default function SpeakingPartner() {
   useEffect(() => {
     const id = setInterval(() => {
       setSessionSeconds((s) => s + 1);
-      if (callActiveRef.current) {
-        setCallSeconds((c) => c + 1);
-      }
       if (timerMode !== 'idle') {
         setTimerSeconds((prev) => {
           if (prev <= 1) {
@@ -315,11 +301,8 @@ export default function SpeakingPartner() {
     };
   }, []);
 
-  const speakWithBrowserFallback = (text: string, onDone?: () => void) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text.trim()) {
-      onDone?.();
-      return;
-    }
+  const speakWithBrowserFallback = (text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text.trim()) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
@@ -329,24 +312,12 @@ export default function SpeakingPartner() {
       voices.find((v) => v.lang.startsWith('en') && /natural|google|aria|jenny|zira/i.test(v.name)) ||
       voices.find((v) => v.lang.startsWith('en'));
     if (preferredVoice) utterance.voice = preferredVoice;
-    setIsAiSpeaking(true);
-    utterance.onend = () => {
-      setIsAiSpeaking(false);
-      onDone?.();
-    };
-    utterance.onerror = () => {
-      setIsAiSpeaking(false);
-      onDone?.();
-    };
     window.speechSynthesis.speak(utterance);
   };
 
-  const speakText = async (text: string, onDone?: () => void) => {
+  const speakText = async (text: string) => {
     const clean = text.trim();
-    if (typeof window === 'undefined' || !clean) {
-      onDone?.();
-      return;
-    }
+    if (typeof window === 'undefined' || !clean) return;
 
     if (activeAudioRef.current) {
       activeAudioRef.current.pause();
@@ -367,7 +338,7 @@ export default function SpeakingPartner() {
         });
         const contentType = res.headers.get('content-type') || '';
         if (!res.ok || !contentType.includes('audio')) {
-          speakWithBrowserFallback(clean, onDone);
+          speakWithBrowserFallback(clean);
           return;
         }
         const blob = await res.blob();
@@ -377,18 +348,9 @@ export default function SpeakingPartner() {
 
       const audio = new Audio(audioUrl);
       activeAudioRef.current = audio;
-      setIsAiSpeaking(true);
-      audio.onended = () => {
-        setIsAiSpeaking(false);
-        onDone?.();
-      };
-      audio.onerror = () => {
-        setIsAiSpeaking(false);
-        onDone?.();
-      };
       await audio.play();
     } catch {
-      speakWithBrowserFallback(clean, onDone);
+      speakWithBrowserFallback(clean);
     }
   };
 
@@ -457,7 +419,7 @@ export default function SpeakingPartner() {
       role: 'user',
       text: content
     };
-    const nextHistory = [...messagesRef.current, userMsg];
+    const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
     if (!textOverride) setInputText('');
     setIsSending(true);
@@ -491,17 +453,7 @@ export default function SpeakingPartner() {
         encouragement: data.encouragement || null
       };
       setMessages((prev) => [...prev, aiMsg]);
-      if (autoSpeak || callActiveRef.current) {
-        void speakText(aiMsg.text, () => {
-          if (callActiveRef.current && !callMutedRef.current) {
-            if (micEngine === 'browser' && browserSpeechSupported) {
-              void startBrowserMic();
-            } else {
-              void startWhisperMic();
-            }
-          }
-        });
-      }
+      if (autoSpeak) void speakText(aiMsg.text);
     } catch {
       setStatusNote(
         lang === 'en'
@@ -637,12 +589,7 @@ export default function SpeakingPartner() {
     recognition.onend = () => {
       setIsListening(false);
       if (latestTranscript.trim()) {
-        if (callActiveRef.current) {
-          setInputText('');
-          void sendTurn(latestTranscript.trim());
-        } else {
-          setInputText(latestTranscript.trim());
-        }
+        setInputText(latestTranscript.trim());
       }
     };
 
@@ -677,13 +624,8 @@ export default function SpeakingPartner() {
           const res = await fetch('/api/speaking-transcribe', { method: 'POST', body: form });
           const data = await res.json();
           if (data?.text) {
-            if (callActiveRef.current) {
-              setStatusNote('');
-              void sendTurn(data.text);
-            } else {
-              setInputText((prev) => (prev ? `${prev} ${data.text}` : data.text));
-              setStatusNote('');
-            }
+            setInputText((prev) => (prev ? `${prev} ${data.text}` : data.text));
+            setStatusNote('');
           } else {
             setStatusNote(
               lang === 'en'
@@ -761,203 +703,8 @@ export default function SpeakingPartner() {
     void sendTurn(card.prompt);
   };
 
-  const startAiCall = async () => {
-    const allowed = micPermission === 'granted' ? true : await requestMicPermission();
-    if (!allowed) return;
-    callActiveRef.current = true;
-    callMutedRef.current = false;
-    setInCall(true);
-    setCallMuted(false);
-    setCallSeconds(0);
-    setAutoSpeak(true);
-    const lastAssistant = [...messagesRef.current].reverse().find((m) => m.role === 'assistant');
-    const opener = lastAssistant?.text || SCENARIOS[0].starterEn;
-    void speakText(opener, () => {
-      if (callActiveRef.current && !callMutedRef.current) {
-        if (micEngine === 'browser' && browserSpeechSupported) {
-          void startBrowserMic();
-        } else {
-          void startWhisperMic();
-        }
-      }
-    });
-  };
-
-  const endAiCall = () => {
-    callActiveRef.current = false;
-    setInCall(false);
-    setIsAiSpeaking(false);
-    if (isListening) {
-      if (micEngine === 'browser') recognitionRef.current?.stop();
-      else mediaRecorderRef.current?.stop();
-      setIsListening(false);
-    }
-    if (activeAudioRef.current) {
-      activeAudioRef.current.pause();
-      activeAudioRef.current = null;
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  };
-
-  const toggleCallMute = () => {
-    const next = !callMuted;
-    callMutedRef.current = next;
-    setCallMuted(next);
-    if (next && isListening) {
-      if (micEngine === 'browser') recognitionRef.current?.stop();
-      else mediaRecorderRef.current?.stop();
-      setIsListening(false);
-    } else if (!next && callActiveRef.current && !isAiSpeaking && !isSending) {
-      if (micEngine === 'browser' && browserSpeechSupported) void startBrowserMic();
-      else void startWhisperMic();
-    }
-  };
-
-  const activeVoiceLabel =
-    NEURAL_VOICES.find((v) => v.id === neuralVoice)?.label.split(' (')[0] || 'Aria';
-
   return (
     <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
-      {/* IELTSly-Style AI Calling Card (Hands-Free Live Voice Partner) */}
-      <div
-        className={`rounded-xl border p-4 transition-all ${
-          inCall
-            ? 'bg-gradient-to-br from-emerald-950/40 via-slate-900/95 to-cyan-950/30 border-emerald-400/60 shadow-[0_0_28px_rgba(16,185,129,0.18)]'
-            : 'bg-slate-900/60 border-slate-800'
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div
-              className={`relative w-12 h-12 rounded-full flex items-center justify-center font-mono font-bold text-lg border ${
-                isAiSpeaking
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 ring-4 ring-cyan-400/20 animate-pulse'
-                  : inCall
-                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                    : 'bg-slate-950 border-slate-700 text-cyan-300'
-              }`}
-            >
-              {activeVoiceLabel[0]}
-              {inCall && (
-                <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950" />
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-white">
-                  {activeVoiceLabel} AI · {lang === 'en' ? 'Speaking Partner' : 'স্পিকিং পার্টনার'}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${
-                    inCall
-                      ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
-                      : 'bg-slate-950 border-slate-700 text-slate-400'
-                  }`}
-                >
-                  {inCall
-                    ? isAiSpeaking
-                      ? '🔊 AI Speaking...'
-                      : isSending
-                        ? '⏳ Thinking...'
-                        : callMuted
-                          ? '🔇 Muted'
-                          : isListening
-                            ? '🎙 Listening...'
-                            : `📞 Live · ${formatTimer(callSeconds)}`
-                    : lang === 'en'
-                      ? 'Hands-Free AI Call'
-                      : 'হ্যান্ডস-ফ্রি এআই কল'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {inCall
-                  ? lang === 'en'
-                    ? 'Just talk naturally—AI replies aloud and automatically listens for your next turn.'
-                    : 'স্বাভাবিকভাবে কথা বলুন—এআই উত্তর দিয়ে আবার নিজে থেকেই আপনার কথা শুনবে।'
-                  : lang === 'en'
-                    ? 'Talk like a real phone call—no clicking Send every turn. Zero judgment, 100% private.'
-                    : 'ফোন কলের মতো কথা বলুন—প্রতিবার সেন্ড চাপতে হবে না। সম্পূর্ণ নিরাপদ ও ফ্রি।'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {!inCall ? (
-              <button
-                type="button"
-                onClick={() => void startAiCall()}
-                className="px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.35)] transition flex items-center gap-2"
-              >
-                <span>📞</span>
-                <span>{lang === 'en' ? 'Start AI Call' : 'এআই কল শুরু করুন'}</span>
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={toggleCallMute}
-                  className={`px-3 py-2 rounded-lg font-mono text-xs font-bold border transition ${
-                    callMuted
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-300'
-                      : 'bg-slate-950 border-slate-700 text-slate-200 hover:border-cyan-400/50'
-                  }`}
-                >
-                  {callMuted ? '🔇 Unmute' : '🎙 Mute'}
-                </button>
-                {isListening && micEngine === 'whisper' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      mediaRecorderRef.current?.stop();
-                      setIsListening(false);
-                    }}
-                    className="px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono text-xs font-bold transition"
-                  >
-                    ⏭ Send Turn
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={endAiCall}
-                  className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold uppercase tracking-wider transition"
-                >
-                  📵 {lang === 'en' ? 'End Call' : 'কল শেষ'}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {inCall && (
-          <div className="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-4">
-            <span className="text-[11px] font-mono text-slate-400">
-              {lang === 'en' ? 'Call Timer:' : 'কল সময়:'}{' '}
-              <strong className="text-emerald-300">{formatTimer(callSeconds)}</strong>
-            </span>
-            <div className="flex items-center gap-1 h-6" aria-hidden="true">
-              {[35, 75, 50, 95, 65, 100, 45, 85, 60, 90, 40, 70, 55, 80].map((h, idx) => (
-                <span
-                  key={idx}
-                  className={`w-1 rounded-full transition-all ${
-                    isAiSpeaking
-                      ? 'bg-cyan-400 animate-pulse'
-                      : isListening && !callMuted
-                        ? 'bg-emerald-400 animate-pulse'
-                        : 'bg-slate-700'
-                  }`}
-                  style={{
-                    height: isAiSpeaking || (isListening && !callMuted) ? `${h}%` : '22%',
-                    animationDelay: `${idx * 65}ms`
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Safe Space Banner */}
       <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
