@@ -110,6 +110,22 @@ async function callProvider(
       model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free'
     });
   }
+  if (process.env.KIMI_API_KEY) {
+    candidates.push({
+      name: 'kimi',
+      url: 'https://api.moonshot.cn/v1/chat/completions',
+      key: process.env.KIMI_API_KEY,
+      model: process.env.KIMI_MODEL || 'moonshot-v1-8k'
+    });
+  }
+  if (process.env.ZAI_API_KEY) {
+    candidates.push({
+      name: 'zai',
+      url: 'https://api.z.ai/api/paas/v4/chat/completions',
+      key: process.env.ZAI_API_KEY,
+      model: process.env.ZAI_MODEL || 'glm-4.5-flash'
+    });
+  }
   if (process.env.OPENAI_API_KEY) {
     candidates.push({
       name: 'openai',
@@ -120,9 +136,12 @@ async function callProvider(
   }
 
   for (const p of candidates) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch(p.url, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${p.key}`
@@ -134,15 +153,103 @@ async function callProvider(
           max_tokens: maxTokens
         })
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        console.warn(`[speaking-partner] ${p.name} returned HTTP ${res.status}`);
+        continue;
+      }
       const data = await res.json();
       const text = data?.choices?.[0]?.message?.content?.trim();
       if (text) return { text, provider: p.name };
-    } catch {
-      // Try next provider
+    } catch (err) {
+      console.warn(`[speaking-partner] ${p.name} error:`, err instanceof Error ? err.message : 'unknown');
+    } finally {
+      clearTimeout(timer);
     }
   }
+
+  if (process.env.GEMINI_API_KEY) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+        {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: messages.map((m) => ({
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: m.content }]
+            })),
+            generationConfig: { temperature: 0.65, maxOutputTokens: maxTokens }
+          })
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) return { text, provider: 'gemini' };
+      } else {
+        console.warn(`[speaking-partner] gemini returned HTTP ${res.status}`);
+      }
+    } catch (err) {
+      console.warn('[speaking-partner] gemini error:', err instanceof Error ? err.message : 'unknown');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   return null;
+}
+
+function buildSmartFallback(lastUserText: string, scenario: ScenarioId, turnCount: number) {
+  const lower = lastUserText.toLowerCase();
+  if (/\b(test|testing|mic|mike|hello|hi|hey)\b/.test(lower) && lower.split(/\s+/).length <= 5) {
+    return {
+      reply:
+        "Loud and clear! Your microphone is working great. Now let's start—what is one thing you enjoyed doing today or this week?",
+      betterWay: null,
+      tipBn: 'মাইক ঠিকমতো কাজ করছে! এখন সহজভাবে আপনার দিনের কথা বলুন।',
+      encouragement: 'Mic Ready!'
+    };
+  }
+  if (/\b(good|fine|great|okay|ok|nice|well)\b/.test(lower) && lower.split(/\s+/).length <= 6) {
+    return {
+      reply:
+        "I'm glad to hear that! Try expanding your answer into a full sentence—for example, tell me WHY it's going well or what you're working on right now.",
+      betterWay: 'Things are going really well today because I am practicing my spoken English.',
+      tipBn: 'এক শব্দে উত্তর না দিয়ে "because..." যোগ করে একটু বড় বাক্যে বলার চেষ্টা করুন।',
+      encouragement: 'Nice start!'
+    };
+  }
+
+  const scenarioReplies: Record<ScenarioId, string[]> = {
+    daily: [
+      'That sounds interesting! What part of it did you enjoy the most, and would you do it again?',
+      'Thanks for sharing that! How does that usually fit into your daily routine?'
+    ],
+    interview: [
+      'Good point! Can you give one short real example of how you handled a problem or helped someone?',
+      'Nice! What specific technical or communication skill are you focusing on improving this month?'
+    ],
+    ielts: [
+      'That is a clear start. For a higher IELTS Band, try adding one specific example—why do you feel that way?',
+      'Good effort! How do you think this topic has changed compared to 10 years ago?'
+    ],
+    office: [
+      'Got it, that makes sense. What is your next step, and do you need anything from the team?',
+      'Clear update! When do you expect to wrap that up?'
+    ]
+  };
+  const pool = scenarioReplies[scenario] || scenarioReplies.daily;
+  return {
+    reply: pool[turnCount % pool.length],
+    betterWay: null,
+    tipBn: 'এআই সার্ভার ব্যস্ত থাকায় অফলাইন প্র্যাকটিস মোড চলছে—নির্ভয়ে উত্তর দিয়ে যান!',
+    encouragement: 'Keep going!'
+  };
 }
 
 function parseJsonResponse(raw: string): {
@@ -297,12 +404,10 @@ Keep lineUpgrades to at most 3 items. Be realistic, warm, and constructive.`,
     const result = await callProvider(systemPrompt, chatMessages, 260);
 
     if (!result) {
+      const lastUser = [...chatMessages].reverse().find((m) => m.role === 'user')?.content || '';
+      const userTurnCount = chatMessages.filter((m) => m.role === 'user').length;
       return NextResponse.json({
-        reply:
-          "Hi! I'm your English Speaking Partner. Don't worry about mistakes here—just speak naturally. How has your day been so far?",
-        betterWay: null,
-        tipBn: 'ভুল হওয়া নিয়ে চিন্তা করবেন না—সহজভাবে উত্তর দিন।',
-        encouragement: 'You got this!',
+        ...buildSmartFallback(lastUser, scenario, userTurnCount),
         provider: 'offline-fallback'
       });
     }
