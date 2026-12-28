@@ -171,11 +171,11 @@ export default function Home() {
 
           {/* Center Content */}
           <div className="text-center max-w-3xl flex-1">
-            <div className="relative inline-block min-h-[38px] bg-slate-900/60 border border-slate-800 rounded px-4 py-2 font-mono text-xs text-emerald-400 mb-6 cyber-glow text-left">
+            <div className="relative inline-block max-w-full min-h-[34px] bg-slate-900/60 border border-slate-800 rounded px-3 sm:px-4 py-2 font-mono text-[11px] sm:text-xs sm:whitespace-nowrap text-emerald-400 mb-6 cyber-glow text-left">
               <span className="invisible select-none" aria-hidden="true">
                 {heroSubText}_
               </span>
-              <span className="absolute inset-0 px-4 py-2">
+              <span className="absolute inset-0 px-3 sm:px-4 py-2">
                 {displayText}
                 <span className="animate-pulse ml-0.5 font-bold">_</span>
               </span>
