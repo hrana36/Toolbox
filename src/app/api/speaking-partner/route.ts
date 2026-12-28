@@ -7,6 +7,7 @@ type ChatTurn = {
 };
 
 type ScenarioId = 'daily' | 'interview' | 'ielts' | 'office';
+type IeltsPartId = 'part1' | 'part2' | 'part3';
 type FeedbackMode = 'gentle' | 'coach';
 type LevelId = 'beginner' | 'intermediate' | 'advanced';
 
@@ -15,12 +16,17 @@ const SCENARIO_PROMPTS: Record<ScenarioId, string> = {
   interview:
     'Supportive mock job & IT interview practice (self-introduction, strengths, handling deadlines, basic troubleshooting).',
   ielts:
-    'Encouraging IELTS Speaking Part 1–3 partner asking natural follow-up questions without sounding robotic.',
+    'Encouraging IELTS Speaking examiner (Parts 1, 2 & 3) asking natural, authentic Cambridge-style questions.',
   office:
     'Polite remote workplace & client communication practice (status updates, explaining a delay, asking clarifying questions).'
 };
 
-function buildSpeakingPrompt(scenario: ScenarioId, feedbackMode: FeedbackMode, level: LevelId): string {
+function buildSpeakingPrompt(
+  scenario: ScenarioId,
+  feedbackMode: FeedbackMode,
+  level: LevelId,
+  ieltsPart?: IeltsPartId
+): string {
   const levelGuide =
     level === 'beginner'
       ? 'Use very simple, everyday English words and short sentences (CEFR A2–B1).'
@@ -33,9 +39,18 @@ function buildSpeakingPrompt(scenario: ScenarioId, feedbackMode: FeedbackMode, l
       ? 'Only fill "betterWay" if there is a clear grammar/phrasing mistake that changes meaning or sounds unnatural; otherwise set "betterWay" to null. Keep tone super encouraging and never criticize.'
       : 'Always provide a cleaner, more natural "betterWay" phrasing if the user wrote/spoke a sentence, plus a concise 1-sentence "tipBn" in simple Bengali.';
 
+  const ieltsGuide =
+    scenario === 'ielts'
+      ? ieltsPart === 'part2'
+        ? '\nIELTS Part 2 (Cue Card Long Turn): Acknowledge the candidate\'s long-turn response warmly and ask ONE brief rounding-off follow-up question.'
+        : ieltsPart === 'part3'
+          ? '\nIELTS Part 3 (Two-Way Discussion): Ask ONE abstract, analytical follow-up question exploring broader ideas, comparisons, or future trends related to what they just said.'
+          : '\nIELTS Part 1 (Interview): Ask ONE short, friendly personal question about familiar topics (hometown, work/study, hobbies, books, daily life).'
+      : '';
+
   return `You are "Tomla Speaking Partner", a warm, patient, judgment-free English conversation partner helping a Bangladeshi learner who may feel shy or afraid of making mistakes.
 
-Scenario: ${SCENARIO_PROMPTS[scenario]}
+Scenario: ${SCENARIO_PROMPTS[scenario]}${ieltsGuide}
 Level: ${levelGuide}
 Coaching style: ${feedbackGuide}
 
@@ -180,6 +195,9 @@ export async function POST(req: Request) {
     const scenario = (['daily', 'interview', 'ielts', 'office'].includes(body?.scenario)
       ? body.scenario
       : 'daily') as ScenarioId;
+    const ieltsPart = (['part1', 'part2', 'part3'].includes(body?.ieltsPart)
+      ? body.ieltsPart
+      : 'part1') as IeltsPartId;
     const feedbackMode = (body?.feedbackMode === 'coach' ? 'coach' : 'gentle') as FeedbackMode;
     const level = (['beginner', 'intermediate', 'advanced'].includes(body?.level)
       ? body.level
@@ -208,15 +226,53 @@ export async function POST(req: Request) {
         .map((m) => `${m.role === 'user' ? 'Learner' : 'Partner'}: ${String(m.text || '').slice(0, 400)}`)
         .join('\n');
       const res = await callProvider(
-        `You are an encouraging English speaking coach for a Bangladeshi learner. Review this short practice conversation and give:
-1) 2 specific strengths (what they did well)
-2) 2 gentle phrases/habits to improve next time
-3) 1 short motivating message in English + Bengali.
-Keep it concise, warm, and bulleted.`,
+        `You are an encouraging IELTS-certified English speaking examiner & coach for a Bangladeshi learner.
+Evaluate the learner's turns in this transcript and return ONLY valid JSON (no markdown fences) matching this exact schema:
+{
+  "overallBand": 6.0,
+  "criteria": {
+    "fluency": { "score": 6.0, "note": "short 1-sentence note" },
+    "lexical": { "score": 6.0, "note": "short 1-sentence note" },
+    "grammar": { "score": 5.5, "note": "short 1-sentence note" },
+    "pronunciation": { "score": 6.0, "note": "short 1-sentence note based on clarity/rhythm" }
+  },
+  "strengths": ["specific strength 1", "specific strength 2"],
+  "improvements": ["actionable fix 1", "actionable fix 2"],
+  "lineUpgrades": [
+    {
+      "original": "exact or close sentence from Learner",
+      "status": "needs_correction" | "could_be_stronger" | "working_well",
+      "criterion": "FC" | "LR" | "GRA",
+      "improved": "Band 7.5-8.5 natural rewrite",
+      "why": "brief 1-sentence explanation"
+    }
+  ],
+  "summaryBn": "Warm 2-sentence summary & encouragement in simple Bangladeshi Bengali"
+}
+Keep lineUpgrades to at most 3 items. Be realistic, warm, and constructive.`,
         [{ role: 'user', content: transcript || 'Short introductory session.' }],
-        340
+        650
       );
+
+      let bandReport: Record<string, unknown> | null = null;
+      if (res?.text) {
+        const cleaned = res.text
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/\s*```$/i, '')
+          .trim();
+        try {
+          const parsed = JSON.parse(cleaned);
+          if (typeof parsed?.overallBand === 'number' && parsed?.criteria) {
+            bandReport = parsed;
+          }
+        } catch {
+          // Fall back to text summary
+        }
+      }
+
       return NextResponse.json({
+        bandReport,
         summary:
           res?.text ||
           'Great job practicing today! Every sentence you speak builds confidence. Keep practicing 5 minutes a day!',
@@ -237,7 +293,7 @@ Keep it concise, warm, and bulleted.`,
             }
           ];
 
-    const systemPrompt = buildSpeakingPrompt(scenario, feedbackMode, level);
+    const systemPrompt = buildSpeakingPrompt(scenario, feedbackMode, level, ieltsPart);
     const result = await callProvider(systemPrompt, chatMessages, 260);
 
     if (!result) {

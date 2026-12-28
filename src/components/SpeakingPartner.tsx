@@ -4,9 +4,81 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/locales/i18n';
 
 type ScenarioId = 'daily' | 'interview' | 'ielts' | 'office';
+type IeltsPartId = 'part1' | 'part2' | 'part3';
 type FeedbackMode = 'gentle' | 'coach';
 type LevelId = 'beginner' | 'intermediate' | 'advanced';
 type MicEngine = 'browser' | 'whisper';
+
+type BandCriterion = { score: number; note: string };
+type LineUpgrade = {
+  original: string;
+  status: 'needs_correction' | 'could_be_stronger' | 'working_well';
+  criterion: 'FC' | 'LR' | 'GRA';
+  improved: string;
+  why: string;
+};
+type BandReport = {
+  overallBand: number;
+  criteria: {
+    fluency: BandCriterion;
+    lexical: BandCriterion;
+    grammar: BandCriterion;
+    pronunciation: BandCriterion;
+  };
+  strengths: string[];
+  improvements: string[];
+  lineUpgrades: LineUpgrade[];
+  summaryBn: string;
+};
+
+const IELTS_CUE_CARDS: Array<{
+  title: string;
+  titleBn: string;
+  bullets: string[];
+}> = [
+  {
+    title: 'Describe a practical skill you have learned recently',
+    titleBn: 'সম্প্রতি শেখা একটি বাস্তব দক্ষতা বর্ণনা করুন',
+    bullets: [
+      'What the skill is and when you learned it',
+      'How you learned it (online, mentor, practice)',
+      'What difficulties you faced at first',
+      'And explain how this skill helps you now'
+    ]
+  },
+  {
+    title: 'Describe a place you visited that left a strong impression on you',
+    titleBn: 'ভ্রমণ করা এমন একটি জায়গা বর্ণনা করুন যা আপনার মনে দাগ কেটেছে',
+    bullets: [
+      'Where the place is and when you went there',
+      'Who you went with and what you saw',
+      'What made the atmosphere memorable',
+      'And explain why you would recommend it to others'
+    ]
+  },
+  {
+    title: 'Describe a piece of technology you find very useful in daily life',
+    titleBn: 'দৈনন্দিন জীবনে খুবই দরকারি এমন একটি প্রযুক্তি বর্ণনা করুন',
+    bullets: [
+      'What the technology or app is',
+      'How often you use it and what for',
+      'How it saves you time or solves a problem',
+      'And explain how your routine would change without it'
+    ]
+  },
+  {
+    title: 'Describe a person who inspired you to improve yourself',
+    titleBn: 'এমন একজন মানুষের কথা বলুন যিনি আপনাকে অনুপ্রাণিত করেছেন',
+    bullets: [
+      'Who this person is and how you know them',
+      'What qualities or achievements they have',
+      'What specific advice or example they set',
+      'And explain how they influenced your goals'
+    ]
+  }
+];
+
+const FILLER_REGEX = /\b(um+|uh+|er+|ah+|like|you know|actually|basically|literally|very very)\b/gi;
 
 type TurnMessage = {
   id: string;
@@ -120,12 +192,19 @@ const NEURAL_VOICES: Array<{ id: NeuralVoiceId; label: string }> = [
 export default function SpeakingPartner() {
   const { lang } = useTranslation();
   const [scenario, setScenario] = useState<ScenarioId>('daily');
+  const [ieltsPart, setIeltsPart] = useState<IeltsPartId>('part1');
+  const [cueCardIdx, setCueCardIdx] = useState(0);
+  const [prepNotes, setPrepNotes] = useState('');
+  const [timerMode, setTimerMode] = useState<'idle' | 'prep' | 'speak'>('idle');
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const [sessionSeconds, setSessionSeconds] = useState(0);
   const [feedbackMode, setFeedbackMode] = useState<FeedbackMode>('gentle');
   const [level, setLevel] = useState<LevelId>('beginner');
   const [micEngine, setMicEngine] = useState<MicEngine>('browser');
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [speechRate, setSpeechRate] = useState<0.85 | 1>(1);
   const [neuralVoice, setNeuralVoice] = useState<NeuralVoiceId>('en-US-AriaNeural');
+  const [previewingVoice, setPreviewingVoice] = useState(false);
 
   const [messages, setMessages] = useState<TurnMessage[]>([
     {
@@ -141,6 +220,7 @@ export default function SpeakingPartner() {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [sessionSummary, setSessionSummary] = useState<string | null>(null);
+  const [bandReport, setBandReport] = useState<BandReport | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [browserSpeechSupported, setBrowserSpeechSupported] = useState(false);
@@ -181,7 +261,23 @@ export default function SpeakingPartner() {
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, sessionSummary]);
+  }, [messages, sessionSummary, bandReport]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSessionSeconds((s) => s + 1);
+      if (timerMode !== 'idle') {
+        setTimerSeconds((prev) => {
+          if (prev <= 1) {
+            setTimerMode('idle');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [timerMode]);
 
   useEffect(() => {
     const cacheMap = audioUrlCacheRef.current;
@@ -261,6 +357,10 @@ export default function SpeakingPartner() {
   const resetSession = (nextScenario: ScenarioId) => {
     setScenario(nextScenario);
     setSessionSummary(null);
+    setBandReport(null);
+    setTimerMode('idle');
+    setTimerSeconds(0);
+    setSessionSeconds(0);
     setStatusNote('');
     const meta = SCENARIOS.find((s) => s.id === nextScenario) || SCENARIOS[0];
     setMessages([
@@ -272,6 +372,42 @@ export default function SpeakingPartner() {
       }
     ]);
     if (autoSpeak) void speakText(meta.starterEn);
+  };
+
+  const switchIeltsPart = (part: IeltsPartId) => {
+    setIeltsPart(part);
+    setTimerMode('idle');
+    setTimerSeconds(0);
+    const card = IELTS_CUE_CARDS[cueCardIdx];
+    const starter =
+      part === 'part1'
+        ? "Let's begin IELTS Part 1. Tell me about your hometown—what do you enjoy most about living there?"
+        : part === 'part2'
+          ? `This is IELTS Part 2 (Cue Card). Take 1 minute to prepare notes on: "${card.title}". When ready, tap Speak and talk for 1–2 minutes.`
+          : "Now let's move to IELTS Part 3 (Discussion). Why do you think some people find it harder to learn new practical skills as they get older?";
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `part-${Date.now()}`,
+        role: 'assistant',
+        text: starter,
+        encouragement: `IELTS ${part.toUpperCase()}`
+      }
+    ]);
+    if (autoSpeak) void speakText(starter);
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const previewSelectedVoice = async () => {
+    if (previewingVoice) return;
+    setPreviewingVoice(true);
+    await speakText("Hi there! I'm your AI speaking partner. Let's practice together with zero pressure.");
+    setPreviewingVoice(false);
   };
 
   const sendTurn = async (textOverride?: string) => {
@@ -296,6 +432,7 @@ export default function SpeakingPartner() {
         body: JSON.stringify({
           action: 'reply',
           scenario,
+          ieltsPart: scenario === 'ielts' ? ieltsPart : undefined,
           feedbackMode,
           level,
           messages: nextHistory.map((m) => ({ role: m.role, text: m.text }))
@@ -362,6 +499,7 @@ export default function SpeakingPartner() {
         })
       });
       const data = await res.json();
+      setBandReport(data?.bandReport || null);
       setSessionSummary(data?.summary || 'Great practice session!');
     } catch {
       setStatusNote('Could not generate session summary right now.');
@@ -527,7 +665,17 @@ export default function SpeakingPartner() {
     }
   };
 
-  const userTurns = messages.filter((m) => m.role === 'user').length;
+  const userMessages = messages.filter((m) => m.role === 'user');
+  const userTurns = userMessages.length;
+  const totalUserWords = userMessages.reduce(
+    (sum, m) => sum + m.text.trim().split(/\s+/).filter(Boolean).length,
+    0
+  );
+  const fillerCount = userMessages.reduce(
+    (sum, m) => sum + (m.text.match(FILLER_REGEX)?.length ?? 0),
+    0
+  );
+  const avgWordsPerTurn = userTurns > 0 ? Math.round(totalUserWords / userTurns) : 0;
 
   const handleShareProgress = async () => {
     const shareText = `Just practiced ${userTurns} turn${userTurns === 1 ? '' : 's'} of spoken English (${scenario}) on RanaToolbox AI Speaking Partner — zero judgment, built for learners! Try free: https://ranatoolbox.com/tools/speaking-partner`;
@@ -586,8 +734,8 @@ export default function SpeakingPartner() {
               {summaryLoading
                 ? '...'
                 : lang === 'en'
-                  ? 'Finish & Get Feedback'
-                  : 'ফিডব্যাক দেখুন'}
+                  ? 'Finish & Get Band Score'
+                  : 'ব্যান্ড স্কোর ও ফিডব্যাক'}
             </button>
           )}
         </div>
@@ -744,20 +892,150 @@ export default function SpeakingPartner() {
             <label className="block text-[10px] font-mono text-slate-400 uppercase mb-1">
               {lang === 'en' ? 'Human Neural Voice' : 'ন্যাচারাল ভয়েস'}
             </label>
-            <select
-              value={neuralVoice}
-              onChange={(e) => setNeuralVoice(e.target.value as NeuralVoiceId)}
-              className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-cyan-400/50"
-            >
-              {NEURAL_VOICES.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
+            <div className="flex gap-1.5">
+              <select
+                value={neuralVoice}
+                onChange={(e) => setNeuralVoice(e.target.value as NeuralVoiceId)}
+                className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-cyan-400/50"
+              >
+                {NEURAL_VOICES.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => void previewSelectedVoice()}
+                disabled={previewingVoice}
+                title="Hear voice preview"
+                className="px-2 py-1 rounded bg-slate-950 border border-slate-800 hover:border-cyan-400/50 text-[11px] font-mono text-cyan-300 shrink-0 transition"
+              >
+                {previewingVoice ? '...' : '🔊'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* IELTS Exam Room (Parts 1 · 2 · 3 + Cue Card Prep/Speak Timers) */}
+      {scenario === 'ielts' && (
+        <div className="bg-slate-900/50 border border-cyan-500/30 rounded-xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'part1', label: '1 · Interview' },
+                  { id: 'part2', label: '2 · Cue Card (1m + 2m)' },
+                  { id: 'part3', label: '3 · Discussion' }
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => switchIeltsPart(p.id)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-mono border transition ${
+                    ieltsPart === p.id
+                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-bold'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-slate-950 border border-slate-800 text-emerald-300">
+              ⏱ {formatTimer(sessionSeconds)}
+            </span>
+          </div>
+
+          {ieltsPart === 'part2' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div className="bg-slate-950/90 border border-slate-800 rounded-lg p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300">
+                    IELTS Part 2 · Cue Card
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCueCardIdx((i) => (i + 1) % IELTS_CUE_CARDS.length)}
+                    className="text-[10px] font-mono text-cyan-300 hover:underline"
+                  >
+                    ↻ Next Cue Card
+                  </button>
+                </div>
+                <p className="text-sm font-bold text-white">
+                  {IELTS_CUE_CARDS[cueCardIdx].title}
+                </p>
+                {lang === 'bn' && (
+                  <p className="text-xs text-emerald-300">{IELTS_CUE_CARDS[cueCardIdx].titleBn}</p>
+                )}
+                <ul className="list-disc list-inside text-xs text-slate-300 space-y-1">
+                  {IELTS_CUE_CARDS[cueCardIdx].bullets.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTimerMode('prep');
+                      setTimerSeconds(60);
+                    }}
+                    className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+                      timerMode === 'prep'
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400/50'
+                    }`}
+                  >
+                    {timerMode === 'prep' ? `📝 Prep ${formatTimer(timerSeconds)}` : '📝 1-Min Prep'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTimerMode('speak');
+                      setTimerSeconds(120);
+                      if (!isListening) toggleMic();
+                    }}
+                    className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+                      timerMode === 'speak'
+                        ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-400/50'
+                    }`}
+                  >
+                    {timerMode === 'speak' ? `🎙 Speak ${formatTimer(timerSeconds)}` : '🎙 2-Min Speak'}
+                  </button>
+                  {timerMode !== 'idle' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTimerMode('idle');
+                        setTimerSeconds(0);
+                      }}
+                      className="text-[11px] font-mono text-slate-400 hover:text-white"
+                    >
+                      Stop Timer
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col">
+                <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">
+                  {lang === 'en' ? 'Cue Card Scratchpad (Jot down bullet points)' : 'নোটস (বলবার আগে মূল পয়েন্ট লিখুন)'}
+                </label>
+                <textarea
+                  value={prepNotes}
+                  onChange={(e) => setPrepNotes(e.target.value)}
+                  rows={6}
+                  placeholder="• Who / When / Where&#10;• 2–3 strong adjectives&#10;• Reason & personal reflection..."
+                  className="flex-1 w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-400/50 resize-none"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* IELTS Cue Cards & BD IT Interview Starter Presets */}
       <div className="flex flex-wrap items-center gap-2">
@@ -850,11 +1128,26 @@ export default function SpeakingPartner() {
           </div>
         )}
 
-        {sessionSummary && (
-          <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-lg p-3.5 text-xs text-slate-200 space-y-3">
+        {(bandReport || sessionSummary) && (
+          <div className="bg-slate-900/90 border border-emerald-500/40 rounded-xl p-4 text-xs text-slate-200 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono font-bold text-emerald-400 uppercase">
-                📊 {lang === 'en' ? 'Session Feedback Summary' : 'আজকের প্র্যাকটিস মূল্যায়ন'}
+              <div className="flex items-center gap-3">
+                {bandReport && (
+                  <div className="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-center">
+                    <div className="text-[10px] font-mono uppercase text-emerald-300">Est. Band</div>
+                    <div className="text-xl font-extrabold text-white">{bandReport.overallBand.toFixed(1)}</div>
+                  </div>
+                )}
+                <div>
+                  <div className="font-mono font-bold text-emerald-400 uppercase">
+                    📊 {lang === 'en' ? 'IELTSly-Style Band Scorecard & Feedback' : 'ব্যান্ড স্কোর ও বিস্তারিত মূল্যায়ন'}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-1 text-[11px] font-mono text-slate-400">
+                    <span>Words: <strong className="text-cyan-300">{totalUserWords}</strong></span>
+                    <span>· Avg/Turn: <strong className="text-cyan-300">{avgWordsPerTurn}w</strong></span>
+                    <span>· Fillers: <strong className={fillerCount > 3 ? 'text-amber-300' : 'text-emerald-300'}>{fillerCount}</strong></span>
+                  </div>
+                </div>
               </div>
               <button
                 type="button"
@@ -866,7 +1159,109 @@ export default function SpeakingPartner() {
                   : (lang === 'en' ? '📤 Share Practice' : '📤 শেয়ার করুন')}
               </button>
             </div>
-            <div className="whitespace-pre-line">{sessionSummary}</div>
+
+            {bandReport ? (
+              <div className="space-y-4">
+                {/* 4 Cambridge Criteria */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      { key: 'fluency', label: 'Fluency & Coherence (FC)' },
+                      { key: 'lexical', label: 'Lexical Resource (LR)' },
+                      { key: 'grammar', label: 'Grammar Range & Accuracy (GRA)' },
+                      { key: 'pronunciation', label: 'Pronunciation & Clarity (PRON)' }
+                    ] as const
+                  ).map(({ key, label }) => {
+                    const item = bandReport.criteria[key];
+                    const pct = Math.min(100, Math.max(10, Math.round((item.score / 9) * 100)));
+                    return (
+                      <div key={key} className="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-mono">
+                          <span className="text-slate-300">{label}</span>
+                          <span className="text-cyan-300 font-bold">{item.score.toFixed(1)}</span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style={{ width: `${pct}%` }} />
+                        </div>
+                        <p className="text-[11px] text-slate-400">{item.note}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Line-by-Line Upgrades */}
+                {Array.isArray(bandReport.lineUpgrades) && bandReport.lineUpgrades.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-mono uppercase text-cyan-300">
+                      ✨ Line-by-Line Band 8 Upgrade Suggestions
+                    </div>
+                    {bandReport.lineUpgrades.map((u, idx) => {
+                      const badgeClass =
+                        u.status === 'needs_correction'
+                          ? 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                          : u.status === 'could_be_stronger'
+                            ? 'bg-amber-500/15 border-amber-400/50 text-amber-300'
+                            : 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300';
+                      const statusLabel =
+                        u.status === 'needs_correction'
+                          ? 'Needs correction'
+                          : u.status === 'could_be_stronger'
+                            ? 'Could be stronger'
+                            : 'Working well';
+                      return (
+                        <div key={idx} className="bg-slate-950/90 border border-slate-800 rounded-lg p-3 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-mono border ${badgeClass}`}>
+                              {statusLabel}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">
+                              {u.criterion}
+                            </span>
+                          </div>
+                          <div className="text-slate-400">
+                            <span className="font-mono text-[10px] uppercase mr-1.5">You said:</span>
+                            &ldquo;{u.original}&rdquo;
+                          </div>
+                          <div className="text-emerald-300">
+                            <span className="font-mono text-[10px] uppercase mr-1.5">Band 8 Upgrade:</span>
+                            &ldquo;{u.improved}&rdquo;
+                          </div>
+                          <div className="text-[11px] text-slate-400">💡 {u.why}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Strengths & Next Fixes */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="bg-emerald-950/25 border border-emerald-500/30 rounded-lg p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-emerald-300 mb-1">✓ Strengths</div>
+                    <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-0.5">
+                      {bandReport.strengths?.map((s, i) => (
+                        <li key={i}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="bg-amber-950/20 border border-amber-500/30 rounded-lg p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-amber-300 mb-1">🎯 Next Focus</div>
+                    <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-0.5">
+                      {bandReport.improvements?.map((s, i) => (
+                        <li key={i}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {bandReport.summaryBn && (
+                  <div className="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-emerald-300 text-xs">
+                    🇧🇩 {bandReport.summaryBn}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="whitespace-pre-line">{sessionSummary}</div>
+            )}
           </div>
         )}
         <div ref={feedEndRef} />
@@ -876,6 +1271,28 @@ export default function SpeakingPartner() {
       {statusNote && (
         <div className="text-xs font-mono text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded px-3 py-2">
           {statusNote}
+        </div>
+      )}
+
+      {/* Live Audio Waveform Strip */}
+      {isListening && (
+        <div className="flex items-center justify-between gap-3 bg-rose-950/25 border border-rose-500/40 rounded-lg px-3.5 py-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-rose-300">
+            <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping" />
+            <span>{lang === 'en' ? 'Listening live...' : 'শোনা হচ্ছে...'}</span>
+          </div>
+          <div className="flex items-center gap-1 h-5" aria-hidden="true">
+            {[40, 85, 55, 100, 65, 90, 45, 80, 60, 95, 50, 75].map((h, idx) => (
+              <span
+                key={idx}
+                className="w-1 rounded-full bg-gradient-to-t from-rose-400 to-cyan-300 animate-pulse"
+                style={{
+                  height: `${h}%`,
+                  animationDelay: `${idx * 70}ms`
+                }}
+              />
+            ))}
+          </div>
         </div>
       )}
 
