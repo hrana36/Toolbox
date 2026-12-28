@@ -160,7 +160,8 @@ async function callProvider(
           max_tokens: maxTokens,
           ...(jsonMode && (p.name.startsWith('groq') || p.name === 'openai')
             ? { response_format: { type: 'json_object' } }
-            : {})
+            : {}),
+          ...(p.model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {})
         })
       });
       if (!res.ok) {
@@ -425,7 +426,7 @@ Keep lineUpgrades to at most 3 items. Be realistic, warm, and constructive.`,
           ];
 
     const systemPrompt = buildSpeakingPrompt(scenario, feedbackMode, level, ieltsPart);
-    const result = await callProvider(systemPrompt, chatMessages, 800, true);
+    const result = await callProvider(systemPrompt, chatMessages, 1600, true);
 
     if (!result) {
       const lastUser = [...chatMessages].reverse().find((m) => m.role === 'user')?.content || '';
