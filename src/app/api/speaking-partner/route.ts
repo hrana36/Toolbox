@@ -55,7 +55,7 @@ Level: ${levelGuide}
 Coaching style: ${feedbackGuide}
 
 Rules:
-1. Keep "reply" concise (2 to 3 short, natural spoken sentences) and ALWAYS end with ONE easy, engaging follow-up question so the user keeps talking.
+1. React directly and enthusiastically to the exact topic, word, or detail the learner just shared (never give a generic template reply). Keep "reply" concise (2 to 3 natural spoken sentences) and ALWAYS end with ONE engaging, topic-specific follow-up question.
 2. Never say "wrong" or make the user feel embarrassed. Acknowledge their idea warmly first.
 3. Return ONLY valid JSON (no markdown fences, no extra prose) matching this exact schema:
 {
@@ -83,7 +83,13 @@ async function callProvider(
       name: 'groq',
       url: 'https://api.groq.com/openai/v1/chat/completions',
       key: process.env.GROQ_API_KEY,
-      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+      model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b'
+    });
+    candidates.push({
+      name: 'groq-fast',
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      key: process.env.GROQ_API_KEY,
+      model: 'openai/gpt-oss-20b'
     });
   }
   if (process.env.NVIDIA_API_KEY) {

@@ -38,7 +38,7 @@ function getConfiguredModels(): ProviderMeta[] {
     list.push({ provider: 'nvidia', model, label: `NVIDIA · ${model}`, contextLimit: 128000 });
   }
   if (process.env.GROQ_API_KEY) {
-    const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+    const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
     list.push({ provider: 'groq', model, label: `Groq · ${model}`, contextLimit: 128000 });
   }
   if (process.env.OPENROUTER_API_KEY) {
