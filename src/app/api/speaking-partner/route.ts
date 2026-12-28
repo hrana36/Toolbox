@@ -69,7 +69,8 @@ Rules:
 async function callProvider(
   systemPrompt: string,
   messages: { role: 'user' | 'assistant'; content: string }[],
-  maxTokens = 260
+  maxTokens = 800,
+  jsonMode = false
 ): Promise<{ text: string; provider: string } | null> {
   const candidates: Array<{
     name: string;
@@ -156,7 +157,10 @@ async function callProvider(
           model: p.model,
           messages: [{ role: 'system', content: systemPrompt }, ...messages],
           temperature: 0.65,
-          max_tokens: maxTokens
+          max_tokens: maxTokens,
+          ...(jsonMode && (p.name.startsWith('groq') || p.name === 'openai')
+            ? { response_format: { type: 'json_object' } }
+            : {})
         })
       });
       if (!res.ok) {
@@ -282,7 +286,20 @@ function parseJsonResponse(raw: string): {
       };
     }
   } catch {
-    // Fall back to plain text below
+    // Extract fields if JSON was slightly truncated
+    const replyMatch = cleaned.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    if (replyMatch?.[1]) {
+      const unescape = (s: string) => s.replace(/\\"/g, '"').replace(/\\n/g, ' ').trim();
+      const betterMatch = cleaned.match(/"betterWay"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      const tipMatch = cleaned.match(/"tipBn"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      const encMatch = cleaned.match(/"encouragement"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      return {
+        reply: unescape(replyMatch[1]),
+        betterWay: betterMatch?.[1] ? unescape(betterMatch[1]) : null,
+        tipBn: tipMatch?.[1] ? unescape(tipMatch[1]) : null,
+        encouragement: encMatch?.[1] ? unescape(encMatch[1]) : 'Keep going!'
+      };
+    }
   }
 
   return {
@@ -364,7 +381,8 @@ Evaluate the learner's turns in this transcript and return ONLY valid JSON (no m
 }
 Keep lineUpgrades to at most 3 items. Be realistic, warm, and constructive.`,
         [{ role: 'user', content: transcript || 'Short introductory session.' }],
-        650
+        1200,
+        true
       );
 
       let bandReport: Record<string, unknown> | null = null;
@@ -407,7 +425,7 @@ Keep lineUpgrades to at most 3 items. Be realistic, warm, and constructive.`,
           ];
 
     const systemPrompt = buildSpeakingPrompt(scenario, feedbackMode, level, ieltsPart);
-    const result = await callProvider(systemPrompt, chatMessages, 260);
+    const result = await callProvider(systemPrompt, chatMessages, 800, true);
 
     if (!result) {
       const lastUser = [...chatMessages].reverse().find((m) => m.role === 'user')?.content || '';
